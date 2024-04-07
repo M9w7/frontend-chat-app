@@ -32,3 +32,70 @@ For Docker image creation, run `docker build -t frontend .`.
 
 To launch the Docker container from the image run `docker run -d -p 4200:4200 frontend`.
 
+# Development in a Docker container
+Quick guide to developing in a Docker container in Visual Studio Code
+
+
+To do this, the Remote Explorer plugin must be installed in Visual Studio Code
+
+```
+mkdir .devcontainer
+cd .devcontainer
+touch devcontainer.json
+touch docker-compose.yml
+touch Dockerfile
+```
+
+devcontainer.json
+```
+{
+    "name": "Frontend Development Container",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "frontend",
+    "workspaceFolder": "/usr/src/app",
+    "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+    },
+    "forwardPorts": [4200]
+}
+```
+
+docker-compose.yml
+```
+version: '3.8'
+services:
+  frontend:
+    container_name: frontend_dev_container
+    build:
+      context: ..
+      dockerfile: ./.devcontainer/Dockerfile
+    ports:
+      - "4200:4200"
+    volumes:
+      - ..:/usr/src/app
+      - /usr/src/app/node_modules
+    command: ng serve --host 0.0.0.0
+```
+
+Dockerfile
+```
+FROM node:alpine
+
+WORKDIR /usr/src/app
+
+COPY . /usr/src/app
+
+RUN apk update && \
+    apk upgrade && \
+    apk add git
+
+RUN npm install -g @angular/cli
+
+RUN npm install
+
+EXPOSE 4200
+
+CMD ["ng", "serve", "--host", "0.0.0.0"]
+```
+
+Then click on Remote Explorer on the left in Visual Studio Code > + (plus symbol) > Open Folder in container... > Select the frontend

@@ -39,6 +39,8 @@ yarn-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 .history/*
+.devcontainer/*
+.devcontainer/
 
 # Miscellaneous
 /.angular/cache
