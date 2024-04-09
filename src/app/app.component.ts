@@ -14,5 +14,12 @@ import { CommonModule } from '@angular/common';
 export class AppComponent {
   title = 'frontend';
 
-  constructor(public auth: AuthService) {}
+  constructor(public auth: AuthService) {
+    console.log('userInformation:', auth);
+  }
+
+  getObjectKeys(obj: any): string[] {
+    return Object.keys(obj);
+  }
+
 }

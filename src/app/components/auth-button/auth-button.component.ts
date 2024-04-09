@@ -22,5 +22,8 @@ import { CommonModule } from '@angular/common';
   styleUrl: './auth-button.component.css'
 })
 export class AuthButtonComponent {
-  constructor(@Inject(DOCUMENT) public document: Document, public auth: AuthService) {}
+  constructor(@Inject(DOCUMENT) public document: Document, public auth: AuthService) {
+    console.log('userInformation:', auth);
+  }
+  
 }

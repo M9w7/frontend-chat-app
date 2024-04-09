@@ -229,8 +229,9 @@
       <app-auth-button></app-auth-button>
       <ul *ngIf="auth.user$ | async as user; else notLoggedIn">
         <p>Dieser Inhalt ist nur eingeloggt sichtbar</p>
-        <li>{{ user.name }}</li>
-        <li>{{ user.email }}</li>
+        <li *ngFor="let property of getObjectKeys(user)">
+          {{ property }}: {{ user[property] }}
+        </li>
       </ul>
       <ng-template #notLoggedIn>
         <p>Sie müssen eingeloggt sein, um diesen Inhalt zu sehen.</p>
