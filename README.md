@@ -46,7 +46,7 @@ touch docker-compose.yml
 touch Dockerfile
 ```
 
-devcontainer.json
+Sample devcontainer.json
 ```
 {
     "name": "Frontend Development Container",
@@ -60,7 +60,7 @@ devcontainer.json
 }
 ```
 
-docker-compose.yml
+Sample docker-compose.yml
 ```
 version: '3.8'
 services:
@@ -77,7 +77,7 @@ services:
     command: ng serve --host 0.0.0.0
 ```
 
-Dockerfile
+Sample Dockerfile
 ```
 FROM node:alpine
 
