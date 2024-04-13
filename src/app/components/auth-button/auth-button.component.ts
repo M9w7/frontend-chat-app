@@ -35,6 +35,8 @@ export class AuthButtonComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+this.fetchPublicInfo();
+
     this.auth.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
         this.auth.user$.subscribe(user => {
@@ -42,7 +44,7 @@ export class AuthButtonComponent implements OnInit {
             const userId = user.sub ?? '';
             const userEmail = user.email ?? '';
             console.log('User ID is', userId, 'email is', user.email);
-            //this.sendUserIdToBackend(userId, userEmail);
+            this.sendUserIdToBackend(userId, userEmail);
             this.fetchPublicInfo();
           }
         });
