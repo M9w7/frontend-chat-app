@@ -25,6 +25,8 @@ import { HttpClient } from '@angular/common/http';
 })
 export class AuthButtonComponent implements OnInit {
   private backendUrl: string = 'http://localhost:3000/api/user-database-insert';
+  publicData: string = '';
+  privateData: string = '';
 
   constructor(
     @Inject(DOCUMENT) public document: Document, 
@@ -40,20 +42,42 @@ export class AuthButtonComponent implements OnInit {
             const userId = user.sub ?? '';
             const userEmail = user.email ?? '';
             console.log('User ID is', userId, 'email is', user.email);
-            this.sendUserIdToBackend(userId, userEmail);
+            //this.sendUserIdToBackend(userId, userEmail);
+            this.fetchPublicInfo();
           }
         });
       }
     });
   }
 
+  fetchPublicInfo(): void {
+    const publicInfoUrl = 'http://localhost:3000/public-info';
+    this.http.get<any>(publicInfoUrl).subscribe({
+      next: (data) => {
+        this.publicData = data.message;
+        console.log('Public info fetched successfully:', data);
+        // Sie können auch eine Benachrichtigung oder ein Alert hinzufügen, wenn gewünscht
+        alert('Public info fetched successfully: ' + data.message);
+      },
+      error: (error) => {
+        console.error('Error fetching public info', error);
+        alert('Failed to fetch public info');
+      }
+    });
+  }
+  
+
   sendUserIdToBackend(userId: string, userEmail: string): void {
-    const payload = { userId: userId, userEmail: userEmail};
+    const payload = { userId: userId, userEmail: userEmail };
     this.http.post(this.backendUrl, payload).subscribe({
-      next: (response) => console.log('User ID sent to backend', response),
+      next: (response) => {
+        console.log('User ID sent to backend', response);
+        this.privateData = 'Data sent to backend';
+      },
       error: (error) => console.error('Error sending user ID to backend', error)
     });
   }
+
 
   login() {
     this.auth.loginWithRedirect();
