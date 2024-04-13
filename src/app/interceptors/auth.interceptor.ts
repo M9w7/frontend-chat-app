@@ -45,7 +45,6 @@ export class AuthInterceptor implements HttpInterceptor {
     const excludedUrls = [
       'http://localhost:3000/api/free',
       'http://localhost:3000/api/free2',
-       // Füge diese URL hinzu, wenn sie nicht authentifiziert werden soll
     ];
 
     // Überprüfen, ob die URL der Anfrage in der Liste der ausgeschlossenen URLs enthalten ist

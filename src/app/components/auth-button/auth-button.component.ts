@@ -35,7 +35,6 @@ export class AuthButtonComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-this.fetchPublicInfo();
 
     this.auth.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
@@ -43,37 +42,20 @@ this.fetchPublicInfo();
           if (user) {
             const userId = user.sub ?? '';
             const userEmail = user.email ?? '';
-            console.log('User ID is', userId, 'email is', user.email);
             this.sendUserIdToBackend(userId, userEmail);
-            this.fetchPublicInfo();
           }
         });
       }
     });
   }
 
-  fetchPublicInfo(): void {
-    const publicInfoUrl = 'http://localhost:3000/public-info';
-    this.http.get<any>(publicInfoUrl).subscribe({
-      next: (data) => {
-        this.publicData = data.message;
-        console.log('Public info fetched successfully:', data);
-        // Sie können auch eine Benachrichtigung oder ein Alert hinzufügen, wenn gewünscht
-        alert('Public info fetched successfully: ' + data.message);
-      },
-      error: (error) => {
-        console.error('Error fetching public info', error);
-        alert('Failed to fetch public info');
-      }
-    });
-  }
+
   
 
   sendUserIdToBackend(userId: string, userEmail: string): void {
     const payload = { userId: userId, userEmail: userEmail };
     this.http.post(this.backendUrl, payload).subscribe({
       next: (response) => {
-        console.log('User ID sent to backend', response);
         this.privateData = 'Data sent to backend';
       },
       error: (error) => console.error('Error sending user ID to backend', error)
