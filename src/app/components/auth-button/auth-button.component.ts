@@ -3,6 +3,7 @@ import { AuthService } from '@auth0/auth0-angular';
 import { DOCUMENT } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '@environments/environment';
 
 @Component({
   selector: 'app-auth-button',
@@ -24,8 +25,6 @@ import { HttpClient } from '@angular/common/http';
   styles: []
 })
 export class AuthButtonComponent implements OnInit {
-  private backendUrl: string = 'http://localhost:3000/api/user-database-insert';
-  publicData: string = '';
   privateData: string = '';
 
   constructor(
@@ -35,7 +34,6 @@ export class AuthButtonComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-
     this.auth.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
         this.auth.user$.subscribe(user => {
@@ -49,12 +47,9 @@ export class AuthButtonComponent implements OnInit {
     });
   }
 
-
-  
-
   sendUserIdToBackend(userId: string, userEmail: string): void {
     const payload = { userId: userId, userEmail: userEmail };
-    this.http.post(this.backendUrl, payload).subscribe({
+    this.http.post(environment.backendUrl + '/api/user-database-insert', payload).subscribe({
       next: (response) => {
         this.privateData = 'Data sent to backend';
       },
