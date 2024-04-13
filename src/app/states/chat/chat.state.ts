@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext } from '@ngxs/store';
 import { ChatAction } from './chat.actions';
+import { Chat , Chats} from '../../models/chat.model';
 
 export class ChatStateModel {
-  public items: string[];
+  public chats!: Chats;
+  status!: "DISPATCHED" | "SUCCESSFUL" | "ERRORED" | "CANCELED" 
 }
 
 const defaults = {

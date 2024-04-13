@@ -1,11 +1,16 @@
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideAuth0 } from '@auth0/auth0-angular';
 
 import { routes } from './app.routes';
 
+import { NgxsModule } from '@ngxs/store';
+import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
+
+
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes),
+  providers: [
+    provideRouter(routes),
     provideAuth0({
       domain: 'dev-jrz1ocswyrel65m0.us.auth0.com',
       clientId: 'DEhqMpJwGPUNXk4Lx5mRf8AB72aKTXLO',
@@ -13,5 +18,14 @@ export const appConfig: ApplicationConfig = {
         redirect_uri: window.location.origin
       }
     }),
+    importProvidersFrom(
+      NgxsModule.forRoot([
+        /* Enter your state here */
+      ], 
+      { developmentMode: true})
+    ),
+    importProvidersFrom(
+      NgxsReduxDevtoolsPluginModule.forRoot({})
+    ),
   ]
 };
