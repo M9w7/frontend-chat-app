@@ -1,4 +1,4 @@
-{
+export const userData = {
     "users": [
       {
         "user_id": "user_1",

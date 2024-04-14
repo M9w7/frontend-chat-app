@@ -1,4 +1,4 @@
-  {
+  export const chatData = {
     "chats": [
       {
         "chat_id": "chat_12345",
@@ -9,7 +9,7 @@
           "timestamp": "2024-04-13T10:00:00",
           "type": "image",
           "content": "https://example.com/images/134981ß0354.jpg"
-        }
+        } 
       },
       {
         "chat_id": "chat_67890",

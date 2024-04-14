@@ -9,7 +9,6 @@ import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
 
 
-
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -20,13 +19,14 @@ import { Observable } from 'rxjs';
 export class AppComponent {
   title = 'frontend';
   chats: Observable<Chats> | null = null; // Update the type of 'chats' to 'Observable<Chats>'
+  url: string = 'src/app/data/demo/messages.json'
   
   constructor(public auth: AuthService, private chatService: ChatService) { // ChatService injizieren
     console.log('userInformation:', auth);
   }
 
 
-  async getChats(): Promise<void> {
+/*   async getChats(): Promise<void> {
     try {
       this.chats = await this.chatService.getChats(); // Chats abrufen und im Zustand speichern
       console.log('Chats:', this.chats);
@@ -34,10 +34,13 @@ export class AppComponent {
       console.error('Fehler beim Abrufen der Chats:', error);
     }
   }
-
+ */
   ngOnInit(): void {
     initFlowbite();
-    this.getChats(); // Chats beim Initialisieren der Komponente abrufen
+
+
+
+
   }
 
 

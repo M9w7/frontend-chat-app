@@ -1,7 +1,6 @@
-
-
-    {
-      "messages": [
+export const messageData = {
+      "chat_id": "chat_12345",
+      "mes sages": [
         {
           "message_id": "msg_1",
           "chat_id": "chat_12345",
