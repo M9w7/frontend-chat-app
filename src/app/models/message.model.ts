@@ -4,8 +4,10 @@ export interface Message {
     sender_id: string;
     reciever_id: string;
     timestamp: Date;
-    type: "text" | "image" | "document";
-    content: string;
+    type: "text" | "image" | "image-gallery" | "document" ;
+    textMessage: string | null;
+    imageUrls: string | string[] | null;
+    documentUrls: string | string[] | null;
   }
   
   export interface Messages {

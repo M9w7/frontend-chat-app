@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { ChatService } from './services/chat.service';
 import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
+import { MessageTextComponent } from './components/message-text/message-text.component';
 
 
 @Component({
@@ -37,12 +38,11 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
-
-
-
-
   }
-
+  
+  ngAfterViewInit() {
+    // initFlowbite();
+  }
 
 
   getObjectKeys(obj: any): string[] {
