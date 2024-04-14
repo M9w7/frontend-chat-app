@@ -1,16 +1,12 @@
-import { TestBed } from '@angular/core/testing';
+import { Chat, Chats } from '../models/chat.model';
+import fs from 'fs';
+import path from 'path';
 
-import { UserService } from './user.service';
+export class ChatService {
+  private readonly CHATS_FILE = path.resolve(__dirname, 'chats.json');
 
-describe('UserService', () => {
-  let service: UserService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(UserService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+  async getChats(): Promise<Chats> {
+    const data = await fs.promises.readFile(this.CHATS_FILE, 'utf-8');
+    return JSON.parse(data);
+  }
+}
