@@ -11,14 +11,10 @@ import { environment } from '@environments/environment';
   imports: [CommonModule],
   template: `
     <ng-container *ngIf="auth.isAuthenticated$ | async; else loggedOut">
-      <button (click)="logout()">
-        Log out
-      </button>
       <p>Authenticated</p>
     </ng-container>
 
     <ng-template #loggedOut>
-      <button (click)="login()">Log in</button>
       <p>Not authenticated</p>
     </ng-template>
   `,
@@ -34,6 +30,9 @@ export class AuthButtonComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+  }
+
+  /*ngOnInit() {
     this.auth.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
         this.auth.user$.subscribe(user => {
@@ -55,7 +54,7 @@ export class AuthButtonComponent implements OnInit {
       },
       error: (error) => console.error('Error sending user ID to backend', error)
     });
-  }
+  }*/
 
 
   login() {
