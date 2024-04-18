@@ -1,6 +1,5 @@
 
       <h1 class="text-xl text-sky-400 underline">Hello, {{ title }}</h1>
-      <app-auth-button></app-auth-button>
       <ul *ngIf="auth.user$ | async as user; else notLoggedIn">
         <p>Dieser Inhalt ist nur eingeloggt sichtbar</p>
         <li *ngFor="let property of getObjectKeys(user)">
