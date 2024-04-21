@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-message-image',
@@ -8,5 +8,10 @@ import { Component } from '@angular/core';
   styleUrl: './message-image.component.css'
 })
 export class MessageImageComponent {
+  @Input() src: string = '';
+  public imageSrc: string = '';
 
+  ngOnInit() {
+    this.imageSrc = this.src;
+  }
 }

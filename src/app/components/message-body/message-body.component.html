@@ -1,0 +1,18 @@
+@if (left) {
+    <div class="flex flex-col leading-1.5 p-3 bg-surface rounded-e-xl rounded-es-xl w-fit">
+        <p class="text-sm font-normal text-onSurface">{{ this.body }}</p>
+        @if (messageType === 'image') {
+            <app-message-image></app-message-image>
+            <!-- <app-message-image [imageSrc]="imageSrc"></app-message-image> -->
+        }
+     </div>
+}
+    @else {
+    <div class="flex flex-col leading-1.5 p-3 bg-primary-3 rounded-b-xl rounded-tl-xl w-fit">
+       <p class="text-sm font-normal text-color-1 ">{{ this.body }}</p>
+       @if (messageType === 'image') {
+            <app-message-image></app-message-image>
+            <!-- <app-message-image [imageSrc]="imageSrc"></app-message-image> -->
+    }
+    </div>
+}

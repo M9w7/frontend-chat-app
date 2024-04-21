@@ -7,6 +7,7 @@ import { routes } from './app.routes';
 
 import { NgxsModule } from '@ngxs/store';
 import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
+import { MessageState } from './states/message/message.state';
 
 
 export const appConfig: ApplicationConfig = {
@@ -21,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(
       NgxsModule.forRoot([
-        /* Enter your state here */
+        MessageState,
       ], 
       { developmentMode: true})
     ),

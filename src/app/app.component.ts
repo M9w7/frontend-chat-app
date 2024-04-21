@@ -10,6 +10,8 @@ import { Observable } from 'rxjs';
 import { MessageTextComponent } from './components/message-text/message-text.component';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
+import { MessageStream } from './states/message/message.actions';
+import { Store } from '@ngxs/store';
 
 
 @Component({
@@ -25,7 +27,7 @@ export class AppComponent {
   url: string = 'src/app/data/demo/messages.json'
   privateData: string = '';
   
-  constructor(public auth: AuthService, private authenticationService: AuthenticationService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
+  constructor(private store: Store, public auth: AuthService, private authenticationService: AuthenticationService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
     console.log('userInformation:', auth);
   }
 
@@ -42,6 +44,7 @@ export class AppComponent {
   ngOnInit(): void {
     initFlowbite();
     this.authenticationService.startAuthFlow();
+    this.store.dispatch(new MessageStream)
   }
   
   ngAfterViewInit() {
