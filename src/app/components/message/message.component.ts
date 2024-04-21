@@ -1,8 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { MessageHeadComponent } from '../message-head/message-head.component';
 import { MessageBodyComponent } from '../message-body/message-body.component';
 import { MessageFooterComponent } from '../message-footer/message-footer.component';
 import { Message, Messages } from 'src/app/models/message.model';
+import { Select, Store } from '@ngxs/store';
+import { Observable } from 'rxjs';
+import { MessageState, MessageStateModel } from 'src/app/states/message/message.state';
 
 @Component({
   selector: 'app-message',
@@ -13,23 +16,41 @@ import { Message, Messages } from 'src/app/models/message.model';
 })
 export class MessageComponent implements OnInit {
   @Input() messages = [];
+  @Input() id = "";
+  public msgId: string ="";
   public alignLeft: boolean = true;
   public messageContent!: Messages
 
+  constructor(private store: Store) { }
+
+  // public messages$: Observable<Message[]> = inject(Store).select(MessageState.getAllMessages);
+
+
   ngOnInit(): void {
-      this.loadMessages();
+      // this.loadMessages();
       console.log("messages", this.messageContent)
   }
 
-  private setAlignment(sender_id: string): void {
-    if (sender_id === "1") {
-      this.alignLeft = true;
-    } else {
-      this.alignLeft = false;
-    }
-  }
+  // private setAlignment(sender_id: string): void {
+  //   this.messages$.subscribe((messages: MessageStateModel[]) => {
+  //     this.messageContent = messages;
+  //   });
 
-  private loadMessages(): void {
+  //   if (sender_id === "1") {
+  //     this.alignLeft = true;
+  //   } else {
+  //     this.alignLeft = false;
+  //   }
+  // }
+
+  // private loadMessages(): void {
+  //   this.store.select(MessageState.getAllMessages).subscribe((messages: Messages) => {
+  //     this.messageContent = messages;
+  //   }
+  // );
+  // }
+
+  private demo(): void {
 
     this.messageContent = [];
 

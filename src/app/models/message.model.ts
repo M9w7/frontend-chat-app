@@ -4,7 +4,7 @@ export interface Message {
   sender_id: string;
   reciever_id: string;
   timestamp: Date;
-  type: "text" | "image" | "image-gallery" | "document" ;
+  type: "text" | "image";
   textMessage: string | null;
   imageUrls: string | string[] | null;
   documentUrls: string | string[] | null;

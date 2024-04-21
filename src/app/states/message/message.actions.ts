@@ -8,3 +8,8 @@ export class AddMessage {
 export class MessageStream {
   static readonly type = '[Message] Stream';
 }
+
+export class LoadMessagesFromDatabase {
+  static readonly type = '[Message] Load messages from database';
+  constructor(public payload: number) { }
+}

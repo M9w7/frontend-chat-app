@@ -10,7 +10,7 @@ import { Observable } from 'rxjs';
 import { MessageTextComponent } from './components/message-text/message-text.component';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
-import { MessageStream } from './states/message/message.actions';
+import { LoadMessagesFromDatabase, MessageStream } from './states/message/message.actions';
 import { Store } from '@ngxs/store';
 
 
@@ -44,7 +44,10 @@ export class AppComponent {
   ngOnInit(): void {
     initFlowbite();
     this.authenticationService.startAuthFlow();
-    this.store.dispatch(new MessageStream)
+    this.store.dispatch(new LoadMessagesFromDatabase(1))
+    setTimeout(() => {
+      this.store.dispatch(new MessageStream)
+    }, 5000);
   }
   
   ngAfterViewInit() {
