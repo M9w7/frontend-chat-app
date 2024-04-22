@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { AppComponent } from './app.component';
 import { ChatOverviewComponent } from './pages/chat-overview/chat-overview.component';
 import { ConversationComponent } from './pages/conversation/conversation.component';
+import { AuthGuard } from '@auth0/auth0-angular';
 import { ProfileComponent as ProfileComponent } from './pages/profile/profile.component';
 import { StartConversationComponent } from './pages/start-conversation/start-conversation/start-conversation.component';
 
@@ -11,8 +12,8 @@ import { StartConversationComponent } from './pages/start-conversation/start-con
 
 export const routes: Routes = [
   { path: '', component: AppComponent },
-  { path: 'overview', component: ChatOverviewComponent },
-  { path: 'chat', component: ConversationComponent },
+  { path: 'overview', component: ChatOverviewComponent, canActivate: [AuthGuard] },
+  { path: 'chat', component: ConversationComponent, canActivate: [AuthGuard] },
   { path: 'profile', component: ProfileComponent },
   { path: 'friends', component: StartConversationComponent },
 ];

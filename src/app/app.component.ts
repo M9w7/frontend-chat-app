@@ -1,19 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { initFlowbite } from 'flowbite';
-import { AuthButtonComponent } from './components/auth-button/auth-button.component';
 import { AuthService } from '@auth0/auth0-angular';
 import { CommonModule } from '@angular/common';
 import { ChatService } from './services/chat.service';
+import { AuthenticationService } from './services/authentication.service';
 import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
 import { MessageTextComponent } from './components/message-text/message-text.component';
+import { HttpClient } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AuthButtonComponent, CommonModule],
+  imports: [RouterOutlet, CommonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -21,8 +23,9 @@ export class AppComponent {
   title = 'frontend';
   chats: Observable<Chats> | null = null; // Update the type of 'chats' to 'Observable<Chats>'
   url: string = 'src/app/data/demo/messages.json'
+  privateData: string = '';
   
-  constructor(public auth: AuthService, private chatService: ChatService) { // ChatService injizieren
+  constructor(public auth: AuthService, private authenticationService: AuthenticationService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
     console.log('userInformation:', auth);
   }
 
@@ -38,6 +41,7 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
+    this.authenticationService.startAuthFlow();
   }
   
   ngAfterViewInit() {
@@ -48,5 +52,6 @@ export class AppComponent {
   getObjectKeys(obj: any): string[] {
     return Object.keys(obj);
   }
+
 
 }
