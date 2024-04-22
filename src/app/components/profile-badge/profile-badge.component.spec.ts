@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProfilButtonComponent } from './profil-button.component';
+import { ProfileBadgeComponent } from './profile-badge.component';
 
-describe('ProfilButtonComponent', () => {
-  let component: ProfilButtonComponent;
-  let fixture: ComponentFixture<ProfilButtonComponent>;
+describe('ProfileBadgeComponent', () => {
+  let component: ProfileBadgeComponent;
+  let fixture: ComponentFixture<ProfileBadgeComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfilButtonComponent]
+      imports: [ProfileBadgeComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(ProfilButtonComponent);
+    fixture = TestBed.createComponent(ProfileBadgeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProfilComponent } from './profil.component';
+import { ProfileStatusComponent } from './profile-status.component';
 
-describe('Profilomponent', () => {
-  let component: ProfilComponent;
-  let fixture: ComponentFixture<ProfilComponent>;
+describe('ProfileStatusComponent', () => {
+  let component: ProfileStatusComponent;
+  let fixture: ComponentFixture<ProfileStatusComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfilComponent]
+      imports: [ProfileStatusComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(ProfilComponent);
+    fixture = TestBed.createComponent(ProfileStatusComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
