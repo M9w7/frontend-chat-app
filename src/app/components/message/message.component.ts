@@ -5,95 +5,41 @@ import { MessageFooterComponent } from '../message-footer/message-footer.compone
 import { Message, Messages } from 'src/app/models/message.model';
 import { Select, Store } from '@ngxs/store';
 import { Observable } from 'rxjs';
-import { MessageState, MessageStateModel } from 'src/app/states/message/message.state';
+import { MessageGroup, MessageState, MessageStateModel } from 'src/app/states/message/message.state';
+import { MessageImageComponent } from '../message-image/message-image.component';
+import { DatePipe } from '@angular/common';
+import { MessageImageGalleryComponent } from '../message-image-gallery/message-image-gallery.component';
 
 @Component({
   selector: 'app-message',
   standalone: true,
-  imports: [MessageHeadComponent, MessageBodyComponent, MessageFooterComponent],
+  imports: [DatePipe, MessageHeadComponent, MessageBodyComponent, MessageFooterComponent, MessageImageComponent, MessageImageGalleryComponent],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css'
 })
 export class MessageComponent implements OnInit {
-  @Input() messages = [];
-  @Input() id = "";
-  public msgId: string ="";
-  public alignLeft: boolean = true;
-  public messageContent!: Messages
 
-  constructor(private store: Store) { }
+  @Input() GroupId: string = "";
+  public groupId: string = "";
+  public msgId: string = "";
+  public messageGroup: MessageGroup = {} as MessageGroup;
+  public messages: Message[] = [];
 
-  // public messages$: Observable<Message[]> = inject(Store).select(MessageState.getAllMessages);
-
+  constructor(private store: Store) {
+   }
 
   ngOnInit(): void {
-      // this.loadMessages();
-      console.log("messages", this.messageContent)
+    this.groupId = this.GroupId
+    // this.msgId = this.MsgId
+    // this.message = this.store.selectSnapshot(MessageState.getMessageById)(this.msgId, this.groupId) as Message
+
+    this.messageGroup = this.store.selectSnapshot(MessageState.getMessageGroupById)(this.groupId) as MessageGroup
+    this.messages = this.messageGroup.messages
+
+    console.log("Message_Component groupId:", this.groupId);
+    console.log("Message_Component msgId:", this.msgId);
+    console.log("Message_Component messageGroup:", this.messageGroup);
+    console.log("Message_Component messages:", this.messages);
   }
-
-  // private setAlignment(sender_id: string): void {
-  //   this.messages$.subscribe((messages: MessageStateModel[]) => {
-  //     this.messageContent = messages;
-  //   });
-
-  //   if (sender_id === "1") {
-  //     this.alignLeft = true;
-  //   } else {
-  //     this.alignLeft = false;
-  //   }
-  // }
-
-  // private loadMessages(): void {
-  //   this.store.select(MessageState.getAllMessages).subscribe((messages: Messages) => {
-  //     this.messageContent = messages;
-  //   }
-  // );
-  // }
-
-  private demo(): void {
-
-    this.messageContent = [];
-
-    let message1: Message = {
-      message_id: "1",
-      chat_id: "1",
-      sender_id: "1",
-      reciever_id: "2",
-      timestamp: new Date(),
-      type: "image",
-      textMessage: "Hallo Moritz 😊",
-      imageUrls: null,
-      documentUrls: null
-    };
-
-    let message2: Message = {
-      message_id: "2",
-      chat_id: "1",
-      sender_id: "1",
-      reciever_id: "2",
-      timestamp: new Date(),
-      type: "text",
-      textMessage: "I'm working from home today! 😅",
-      imageUrls: null,
-      documentUrls: null
-    };
-
-    let message3: Message = {
-      message_id: "3",
-      chat_id: "1",
-      sender_id: "1",
-      reciever_id: "2",
-      timestamp: new Date(),
-      type: "text",
-      textMessage: "That's awesome. I think our users will really appreciate the improvements.",
-      imageUrls: null,
-      documentUrls: null
-    };
-
-
-    this.messageContent.push(message1);
-    this.messageContent.push(message2);
-    this.messageContent.push(message3);
-
 }
-}
+

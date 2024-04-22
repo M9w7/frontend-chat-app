@@ -8,10 +8,10 @@ import { Component, Input } from '@angular/core';
   styleUrl: './message-image.component.css'
 })
 export class MessageImageComponent {
-  @Input() src: string = '';
-  public imageSrc: string = '';
+  @Input() ImageUrls: string[] = [];
+  public imageUrls: string = "";
 
   ngOnInit() {
-    this.imageSrc = this.src;
+    this.imageUrls = this.ImageUrls[0];
   }
 }

@@ -45,9 +45,11 @@ export class AppComponent {
     initFlowbite();
     this.authenticationService.startAuthFlow();
     this.store.dispatch(new LoadMessagesFromDatabase(1))
-    setTimeout(() => {
-      this.store.dispatch(new MessageStream)
-    }, 5000);
+    // setTimeout(() => {
+    //   this.store.dispatch(new MessageStream)
+    // }, 5000);
+
+    this.store.dispatch(new MessageStream)
   }
   
   ngAfterViewInit() {

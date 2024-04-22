@@ -22,13 +22,13 @@ describe('ChatService', () => {
 
     it('should create a chat', async () => {
       const newChat: Chat = {
-        chat_id: 'new_chat_id',
+        chatId: 'new_chatId',
         participant_ids: ['participant_id1', 'participant_id2'], 
         last_message: {
-          message_id: '',
-          chat_id: '',
-          sender_id: '',
-          reciever_id: '',
+          messageId: '',
+          chatId: '',
+          senderId: '',
+          recieverId: '',
           timestamp: new Date(),
           type: 'text',
           content: ''
@@ -42,15 +42,15 @@ describe('ChatService', () => {
     /*
     it('should update a chat', async () => {
       const updatedChat = {
-        chat_id: 'chat_id',
+        chatId: 'chatId',
         // Add other updated chat properties here
       };
-      const chat = await service.updateChat('chat_id', updatedChat);
+      const chat = await service.updateChat('chatId', updatedChat);
       expect(chat).toEqual(updatedChat);
     });
 
     it('should delete a chat', async () => {
-      const result = await service.deleteChat('chat_id');
+      const result = await service.deleteChat('chatId');
       expect(result).toBe(true);
     });
   });
@@ -62,15 +62,15 @@ describe('ChatService', () => {
 
   it('should update a chat', async () => {
     const updatedChat = {
-      chat_id: 'chat_id',
+      chatId: 'chatId',
       // Add other updated chat properties here
     };
-    const chat = await service.updateChat('chat_id', updatedChat);
+    const chat = await service.updateChat('chatId', updatedChat);
     expect(chat).toEqual(updatedChat);
   });
 
   it('should delete a chat', async () => {
-    const result = await service.deleteChat('chat_id');
+    const result = await service.deleteChat('chatId');
     expect(result).toBe(true);
   });
 

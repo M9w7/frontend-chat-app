@@ -8,11 +8,13 @@ import { MessageTextComponent } from 'src/app/components/message-text/message-te
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageGroup, MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
+import { Message } from 'src/app/models/message.model';
+import { AsyncPipe, DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [MessageTextComponent, MessageImageComponent, MessageImageGalleryComponent, MessageDocumentComponent, MessageComponent],
+  imports: [AsyncPipe, DatePipe, MessageTextComponent, MessageImageComponent, MessageImageGalleryComponent, MessageDocumentComponent, MessageComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -21,8 +23,11 @@ export class ConversationComponent {
 
   @Select(MessageState.getAllMessages) messageGroups$: Observable<MessageGroup[]> | undefined;
 
+  public messages: Message[] = [];
+  
   constructor(private store: Store) { 
     this.messageGroups$?.subscribe((messageGroups: MessageGroup[]) => {
+
       console.log("messageGroup:", messageGroups);
     })
 

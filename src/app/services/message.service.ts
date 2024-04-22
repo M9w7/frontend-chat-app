@@ -12,15 +12,31 @@ export class MessageService {
 
   demoEndpoint(): Message {
     const newMessage: Message = {
-      message_id: "4",
-      chat_id: "1",
-      sender_id: "1",
-      reciever_id: "2",
+      messageId: "4",
+      chatId: "1",
+      senderId: "1",
+      recieverId: "2",
       timestamp: new Date(),
       type: "text",
       textMessage: "Test für State 🎉",
-      imageUrls: null,
-      documentUrls: null
+      imageUrls: [],
+      documentUrls: []
+    }
+
+    return newMessage;
+  }
+
+  demoEndpoint2(): Message {
+    const newMessage: Message = {
+      messageId: "4",
+      chatId: "1",
+      senderId: "2",
+      recieverId: "1",
+      timestamp: new Date(),
+      type: "text",
+      textMessage: "Test für State 2 🎉",
+      imageUrls: [],
+      documentUrls: []
     }
 
     return newMessage;

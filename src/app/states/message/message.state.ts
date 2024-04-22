@@ -14,7 +14,7 @@ import { StateOperator, append, patch, updateItem } from '@ngxs/store/operators'
 // })
 
 export type MessageGroup = {
-  groupId: number;
+  groupId: string;
   messages: Message[];
   align: "left" | "right";
   showHeader: boolean;
@@ -46,6 +46,7 @@ const initialState: MessageStateModel = {
 @Injectable()
 export class MessageState {
 
+  //TODO: Use a service to get the userId
   public myId = "1";
   
 
@@ -65,13 +66,13 @@ export class MessageState {
       if (index === 0) {
         // Die erste Nachricht startet eine neue Gruppe
         return [{
-          groupId: groupId,
+          groupId: `${groupId}`,
           messages: [message],
-          align: message.sender_id === this.myId ? "right" : "left",
-          showHeader: message.sender_id !== this.myId,
-          showFooter: message.sender_id === this.myId,
-          footerType: message.sender_id === this.myId ? "sending" : null,
-          avatarUrl: message.sender_id !== this.myId ? `./../../../assets/avatars/${message.sender_id}` : "",
+          align: message.senderId === this.myId ? "right" : "left",
+          showHeader: message.senderId !== this.myId,
+          showFooter: message.senderId === this.myId,
+          footerType: message.senderId === this.myId ? "sending" : null,
+          avatarUrl: message.senderId !== this.myId ? `./../../../assets/avatars/${message.senderId}` : "",
           startTimestamp: message.timestamp,
           endTimestamp: message.timestamp
         }];
@@ -80,7 +81,7 @@ export class MessageState {
       const prevMessage = array[index - 1];
       const timeDiff = Math.abs(message.timestamp.getTime() - prevMessage.timestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
   
-      if (timeDiff < 2 && message.sender_id === prevMessage.sender_id) {
+      if (timeDiff < 2 && message.senderId === prevMessage.senderId) {
         // Fügt die Nachricht zur aktuellen Gruppe hinzu
         const group = groups[groups.length - 1];
         group.messages.push(message);
@@ -89,13 +90,13 @@ export class MessageState {
         // Startet eine neue Gruppe
         groupId++;
         groups.push({
-          groupId: groupId,
+          groupId: `${groupId}`,
           messages: [message],
-          align: message.sender_id === this.myId ? "right" : "left",
-          showHeader: message.sender_id !== this.myId,
-          showFooter: message.sender_id === this.myId,
-          footerType: message.sender_id === this.myId ? "sending" : null,
-          avatarUrl: message.sender_id !== this.myId ? `./../../../assets/avatars/${message.sender_id}` : "",
+          align: message.senderId === this.myId ? "right" : "left",
+          showHeader: message.senderId !== this.myId,
+          showFooter: message.senderId === this.myId,
+          footerType: message.senderId === this.myId ? "sending" : null,
+          avatarUrl: message.senderId !== this.myId ? `./../../../assets/avatars/${message.senderId}` : "",
           startTimestamp: message.timestamp,
           endTimestamp: message.timestamp
         });
@@ -113,11 +114,17 @@ export class MessageState {
   @Action(MessageStream) 
   messageStream({ patchState }: StateContext<MessageStateModel>, state: MessageStateModel) {
 
-    const newMessage = this.messageService.demoEndpoint();
+    setTimeout(() => {
+      const newMessage = this.messageService.demoEndpoint();
+      this.store.dispatch(new AddMessage(newMessage));
+    }, 5000);
 
-    this.store.dispatch(new AddMessage(newMessage));
+    setTimeout(() => {
+      const newMessage = this.messageService.demoEndpoint2();
+      this.store.dispatch(new AddMessage(newMessage));
+    }, 10000);
 
-    console.log("newMessage", newMessage);
+
   }
 
 
@@ -130,7 +137,7 @@ export class MessageState {
   
     if (!state.messages && !lastGroup) {
       // Erstellt eine neue Gruppe
-      const newGroup = this.createMessageGroup(payload, 0);
+      const newGroup = this.createMessageGroup(payload, "0");
       ctx.setState(
         patch<MessageStateModel>({
           messages: append<MessageGroup>([newGroup])
@@ -140,7 +147,7 @@ export class MessageState {
     } else if (lastGroup) {
       const timeDiff = Math.abs(payload.timestamp.getTime() - lastGroup.endTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
   
-      if (timeDiff < 2 && payload.sender_id === lastGroup.messages[0].sender_id) {
+      if (timeDiff < 2 && payload.senderId === lastGroup.messages[0].senderId) {
         // Fügt die Nachricht zur letzten Gruppe hinzu
         ctx.setState(
           patch<MessageStateModel>({
@@ -164,15 +171,15 @@ export class MessageState {
     }
   }
   
-  private createMessageGroup(payload: Message, groupId: number): MessageGroup {
+  private createMessageGroup(payload: Message, groupId: string): MessageGroup {
     return {
       groupId: groupId,
       messages: [payload],
-      align: payload.sender_id === this.myId ? "right" : "left",
-      showHeader: payload.sender_id !== this.myId,
-      showFooter: payload.sender_id === this.myId,
-      footerType: payload.sender_id === this.myId ? "sending" : null,
-      avatarUrl: payload.sender_id !== this.myId ? `./../../../assets/avatars/${payload.sender_id}` : "",
+      align: payload.senderId === this.myId ? "right" : "left",
+      showHeader: payload.senderId !== this.myId,
+      showFooter: payload.senderId === this.myId,
+      footerType: payload.senderId === this.myId ? "sending" : null,
+      avatarUrl: payload.senderId !== this.myId ? `./../../../assets/avatars/${payload.senderId}` : "",
       startTimestamp: payload.timestamp,
       endTimestamp: payload.timestamp
     };
@@ -192,18 +199,21 @@ export class MessageState {
     return state.messages[state.messages.length - 1];
   }
 
-  @Selector([MessageState])
-  static getLastMessage(state: MessageStateModel): Message | null {
-    if (!state.messages) {
-      return null;
-    }
-    return (state.messages[state.messages.length - 1]).messages[state.messages[state.messages.length - 1].messages.length - 1]  ?? null;
-  }
-
-  
-
-  @Selector([MessageState])
-  getMessageById(id: number, state: MessageStateModel): MessageGroup | undefined {
+  @Selector([MessageState]) 
+  static getMessageGroup(state: MessageStateModel, id: string): MessageGroup | undefined {
     return state.messages?.find((message: MessageGroup) => message.groupId === id);
   }
+
+  @Selector([MessageState])
+  static getMessageGroupById(state: MessageStateModel): (groupId: string) => MessageGroup | undefined {
+    // return (groupId: string) => state.messages[0]
+    return (groupId: string) => state.messages?.find((message: MessageGroup) => message.groupId === groupId);
+  }
+
+  @Selector([MessageState])
+  static getMessageById(state: MessageStateModel): (id: string, groupId: string) => Message | undefined {
+    return (msgId: string, groupId: string) => state.messages?.find((message: MessageGroup) => message.groupId === groupId)?.messages.find((msg: Message) => msg.messageId === msgId)  ?? undefined;
+  }
+
+
 }
