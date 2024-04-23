@@ -21,7 +21,8 @@ module.exports = {
         // onSurface: "#E7E8E8",
         onSurface: "#c8c8c8",
         onBackground: "#ffffff",
-        onPrimary: "#d7ebff",
+        // onPrimary: "#d7ebff",
+        onPrimary: "#bde0ff",
         onSecondary: "#ebecfc",
         
         color: {"1": "#FFFFFF", "2": "#B1AFB1", "3": "#635F5F", "4": "#292C2C", "5": "#000000"},

@@ -1,6 +1,6 @@
 <!-- @for (message of messages; track message.messageId) { -->
     
-    <div class="grid gap-4 grid-cols-2 my-2.5">
+    <div class="grid gap-4 grid-cols-2 mt-2.5">
     @for (imageUrl of imageUrls; track imageUrl; let i = $index) {
         <div class="group relative">
             @if (imageUrls.length > 4 && i === 3) {
