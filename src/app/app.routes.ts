@@ -11,7 +11,7 @@ import { ProfileComponent as ProfileComponent } from './pages/profile/profile.co
 
 
 export const routes: Routes = [
-  { path: '', component: AppComponent },
+  { path: '', component: AppComponent, canActivate: [AuthGuard] },
   { path: 'overview', component: ChatOverviewComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ConversationComponent, canActivate: [AuthGuard] },
   { path: 'profile', component: ProfileComponent },
