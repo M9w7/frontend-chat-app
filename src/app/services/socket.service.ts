@@ -10,6 +10,7 @@ export class SocketService {
   private socket: Socket = null!;
   private userId: string = "";
   private eMail: string = "";  
+  private connecting: boolean = false;
 
   constructor(private authService: AuthService) {
     this.authService.user$.subscribe(user => {
@@ -22,17 +23,28 @@ export class SocketService {
   }
 
   private connect(): void {
-    if (!this.socket || this.socket.disconnected) {
+    if (this.socket && !this.socket.disconnected) return; 
+    if (this.connecting) return; 
+  
+    this.connecting = true;
+    this.authService.idTokenClaims$.subscribe(token => {
+      if (!token) {
+        this.connecting = false;
+        return;
+      }
+  
       this.socket = io('http://localhost:3000', {
-        query: { userId: this.userId },
+        query: { token: token?.__raw },
         reconnection: true,
         reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
       });
-
+      this.socket.on('connect', () => {
+        this.connecting = false;
+      });
       this.handleEvents();
-    }
+    });
   }
 
   private handleEvents(): void {
