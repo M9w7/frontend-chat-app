@@ -8,13 +8,15 @@ import { AuthService } from '@auth0/auth0-angular';
 })
 export class SocketService {
   private socket: Socket = null!;
-  private userId: string = "";  // Initial leer, wird gesetzt, sobald verfügbar
+  private userId: string = "";
+  private eMail: string = "";  
 
   constructor(private authService: AuthService) {
     this.authService.user$.subscribe(user => {
-      if (user && user.sub) {
-        this.userId = user.sub;  // Auth0 User ID setzen
-        this.connect();          // Verbinden, sobald die User ID verfügbar ist
+      if (user && user.sub && user.email) {
+        this.userId = user.sub;
+        this.eMail = user.email; 
+        this.connect();        
       }
     });
   }
@@ -34,38 +36,55 @@ export class SocketService {
   }
 
   private handleEvents(): void {
-    this.socket.emit('register', this.userId);
-    console.log(`Registered user ID ${this.userId} with socket`);
-
-
+    this.socket.emit('register', {userId: this.userId, eMail: this.eMail }, function (response: any) {
+      if(response.status === 200) {
+        console.log(response.message);
+      } else {
+        console.error(response.message);
+      }
+    });
 
     this.socket.on('disconnect', (reason: string) => {
       console.log(`Socket has been disconnected. Reason: ${reason}`);
     });
 
-    this.socket.on('reconnect', () => {
-      console.log('Socket has reconnected.');
+  }
+
+  public sendPrivateTextMessage(recipientId: string, message: string, callback: (response: any) => void): void {
+    this.connect();
+    const date: String = this.getCurrentDate();
+    const time: String = this.getCurrentTime();
+    const type: String = "text";
+    this.socket.emit('private text message', { senderId: this.userId, recipientId, message, date, time, type }, (response: any) => {
+      callback(response);
     });
   }
 
-  public isConnected(): boolean {
-    return this.socket && this.socket.connected;
-  }
-
-  public sendPrivateMessage(recipientId: string, message: string): void {
-    this.connect();
-    this.socket.emit('private message', { senderId: this.userId, recipientId, message });
-    console.log("Socket service: id=", recipientId, "message=", message);
-  }
-
-  public onPrivateMessageResponse(): Observable<{ recipientId: string, message: string }> {
+  public receivePrivateTextMessage(): Observable<any> {
     return new Observable(observer => {
-      this.socket.on('privateMessageResponse', (data: { recipientId: string, message: string }) => {
-        console.log("Response from server received:", data.recipientId, data.message);
+      this.socket.on('private text message receive', (data: any) => {
         observer.next(data);
       });
-
-      return () => this.socket.off('privateMessageResponse');
+  
+      return () => {
+        this.socket.off('private text message receive');
+      };
     });
   }
+
+
+  getCurrentDate(): string {
+    const currentDate = new Date();
+    return `${this.padZero(currentDate.getDate())}.${this.padZero(currentDate.getMonth() + 1)}.${currentDate.getFullYear()}`;
+  }
+
+  getCurrentTime(): string {
+    const currentTime = new Date();
+    return `${this.padZero(currentTime.getHours())}:${this.padZero(currentTime.getMinutes())}:${this.padZero(currentTime.getSeconds())}`;
+  }
+
+  private padZero(value: number): string {
+    return value < 10 ? `0${value}` : value.toString();
+  }
+
 }
