@@ -49,7 +49,7 @@ export class SocketService {
 
   private handleEvents(): void {
     this.socket.emit('register', {userId: this.userId, eMail: this.eMail }, function (response: any) {
-      if(response.status === 200) {
+      if(response.status === 201) {
         console.log(response.message);
       } else {
         console.error(response.message);
@@ -63,6 +63,11 @@ export class SocketService {
   }
 
   public sendPrivateTextMessage(recipientId: string, message: string, callback: (response: any) => void): void {
+    if (!this.isValidRecipientId(recipientId) || !this.isValidMessage(message)) {
+      callback({ error: 'Invalid input' });
+      return;
+    }
+  
     this.connect();
     const date: String = this.getCurrentDate();
     const time: String = this.getCurrentTime();
@@ -97,6 +102,25 @@ export class SocketService {
 
   private padZero(value: number): string {
     return value < 10 ? `0${value}` : value.toString();
+  }
+
+  private isValidRecipientId(id: string): boolean {
+    const parts = id.split('|');
+    if (parts.length !== 2) {
+      return false;  
+    }
+  
+    const provider = parts[0];
+    const validProviders = ['google-oauth2', 'auth0'];
+    if (!validProviders.includes(provider)) {
+      return false;  
+    }
+    return true;
+  }
+  
+  
+  private isValidMessage(message: string): boolean {
+    return message.length > 0 && message.length <= 10000;
   }
 
 }
