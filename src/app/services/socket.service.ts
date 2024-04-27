@@ -9,30 +9,30 @@ import { AuthService } from '@auth0/auth0-angular';
 export class SocketService {
   private socket: Socket = null!;
   private userId: string = "";
-  private eMail: string = "";  
+  private eMail: string = "";
   private connecting: boolean = false;
 
   constructor(private authService: AuthService) {
     this.authService.user$.subscribe(user => {
       if (user && user.sub && user.email) {
         this.userId = user.sub;
-        this.eMail = user.email; 
-        this.connect();        
+        this.eMail = user.email;
+        this.connect();
       }
     });
   }
 
   private connect(): void {
-    if (this.socket && !this.socket.disconnected) return; 
-    if (this.connecting) return; 
-  
+    if (this.socket && !this.socket.disconnected) return;
+    if (this.connecting) return;
+
     this.connecting = true;
     this.authService.idTokenClaims$.subscribe(token => {
       if (!token) {
         this.connecting = false;
         return;
       }
-  
+
       this.socket = io('http://localhost:3000', {
         query: { token: token?.__raw },
         reconnection: true,
@@ -48,8 +48,8 @@ export class SocketService {
   }
 
   private handleEvents(): void {
-    this.socket.emit('register', {userId: this.userId, eMail: this.eMail }, function (response: any) {
-      if(response.status === 201) {
+    this.socket.emit('register', { userId: this.userId, eMail: this.eMail }, function (response: any) {
+      if (response.status === 201) {
         console.log(response.message);
       } else {
         console.error(response.message);
@@ -67,7 +67,7 @@ export class SocketService {
       callback({ error: 'Invalid input' });
       return;
     }
-  
+
     this.connect();
     const date: String = this.getCurrentDate();
     const time: String = this.getCurrentTime();
@@ -82,9 +82,65 @@ export class SocketService {
       this.socket.on('private text message receive', (data: any) => {
         observer.next(data);
       });
-  
+
       return () => {
         this.socket.off('private text message receive');
+      };
+    });
+  }
+
+  public startNewChat(recipientId: string): Observable<any> {
+    return new Observable(observer => {
+      this.socket.emit('startChat', { senderId: this.userId, recipientId }, (response: any) => {
+        if (response.status === 201) {
+          observer.next(response);
+        } else {
+          observer.error(response);
+        }
+      });
+
+      return () => {
+        this.socket.off('startChat');
+      };
+    });
+  }
+
+  public onChatStarted(): Observable<any> {
+    return new Observable(observer => {
+      this.socket.on('chatStarted', (data: any) => {
+        observer.next(data);
+      });
+
+      return () => {
+        this.socket.off('chatStarted');
+      };
+    });
+  }
+
+  public deleteChat(chatId: string): Observable<any> {
+    return new Observable(observer => {
+      this.socket.emit('deleteChat', { chatId }, (response: any) => {
+        if (response.status === 201) {
+          observer.next(response);
+        } else {
+          observer.error(response);
+        }
+      });
+
+      return () => {
+        this.socket.off('deleteChat');
+      };
+    });
+  }
+
+  public onChatDeleted(): Observable<any> {
+    return new Observable(observer => {
+      this.socket.on('chatDeleted', (data: any) => {
+        observer.next(data);
+      });
+
+      return () => {
+        this.socket.off('chatDeleted');
       };
     });
   }
@@ -107,18 +163,18 @@ export class SocketService {
   private isValidRecipientId(id: string): boolean {
     const parts = id.split('|');
     if (parts.length !== 2) {
-      return false;  
+      return false;
     }
-  
+
     const provider = parts[0];
     const validProviders = ['google-oauth2', 'auth0'];
     if (!validProviders.includes(provider)) {
-      return false;  
+      return false;
     }
     return true;
   }
-  
-  
+
+
   private isValidMessage(message: string): boolean {
     return message.length > 0 && message.length <= 10000;
   }
