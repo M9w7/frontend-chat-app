@@ -5,7 +5,7 @@ import { ChatOverviewComponent } from './pages/chat-overview/chat-overview.compo
 import { ConversationComponent } from './pages/conversation/conversation.component';
 import { AuthGuard } from '@auth0/auth0-angular';
 import { ProfileComponent as ProfileComponent } from './pages/profile/profile.component';
-//import { StartConversationComponent } from './pages/start-conversation/start-conversation/start-conversation.component';
+import { StartConversationComponent } from './pages/start-conversation/start-conversation/start-conversation.component';
 
 
 
@@ -15,5 +15,5 @@ export const routes: Routes = [
   { path: 'overview', component: ChatOverviewComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ConversationComponent, canActivate: [AuthGuard] },
   { path: 'profile', component: ProfileComponent },
-//  { path: 'friends', component: StartConversationComponent },
+  { path: 'friends', component: StartConversationComponent },
 ];
