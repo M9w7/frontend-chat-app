@@ -34,6 +34,7 @@ export class SocketService {
       }
 
       this.socket = io('http://localhost:3000', {
+        transports: ['websocket'],
         query: { token: token?.__raw },
         reconnection: true,
         reconnectionAttempts: Infinity,
