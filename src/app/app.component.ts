@@ -4,7 +4,7 @@ import { initFlowbite } from 'flowbite';
 import { AuthService } from '@auth0/auth0-angular';
 import { CommonModule } from '@angular/common';
 import { ChatService } from './services/chat.service';
-import { AuthenticationService } from './services/authentication.service';
+
 import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
 import { MessageTextComponent } from './components/message-text/message-text.component';
@@ -27,8 +27,7 @@ export class AppComponent {
   url: string = 'src/app/data/demo/messages.json'
   privateData: string = '';
   
-  constructor(private store: Store, public auth: AuthService, private authenticationService: AuthenticationService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
-    console.log('userInformation:', auth);
+  constructor(private store: Store, public auth: AuthService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
   }
 
 
@@ -43,7 +42,6 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
-    this.authenticationService.startAuthFlow();
     this.store.dispatch(new LoadMessagesFromDatabase(1))
     // setTimeout(() => {
     //   this.store.dispatch(new MessageStream)

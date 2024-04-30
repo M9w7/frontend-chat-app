@@ -22,6 +22,7 @@
     "@ngxs/store": "^3.8.2",
     "flowbite": "^2.3.0",
     "rxjs": "~7.8.0",
+    "socket.io-client": "^4.7.5",
     "tslib": "^2.3.0",
     "zone.js": "~0.14.3"
   },
@@ -31,6 +32,7 @@
     "@angular/compiler-cli": "^17.3.0",
     "@ngxs/devtools-plugin": "^3.8.2",
     "@types/jasmine": "~5.1.0",
+    "@types/socket.io-client": "^3.0.0",
     "autoprefixer": "^10.4.19",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",
