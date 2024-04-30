@@ -7,7 +7,6 @@ export interface Message {
   type: "text" | "image";
   textMessage: string | null;
   imageUrls: string[];
-  documentUrls: string[];
 }
 
 export type Messages = Message[]; 

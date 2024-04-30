@@ -20,7 +20,6 @@ export class MessageService {
       type: "text",
       textMessage: "Test für State 🎉",
       imageUrls: [],
-      documentUrls: []
     }
 
     return newMessage;
@@ -36,7 +35,6 @@ export class MessageService {
       type: "text",
       textMessage: "Test für State 2 🎉",
       imageUrls: [],
-      documentUrls: []
     }
 
     return newMessage;

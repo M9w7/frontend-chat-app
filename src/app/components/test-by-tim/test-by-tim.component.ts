@@ -10,7 +10,7 @@ import { SocketService } from 'src/app/services/socket.service';
 })
 export class TestByTimComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
-  recipientId = 'google-oauth2|101714339184576885977';
+  recipientId = 'auth0|661be1a82875554618de88bd';
   message = 'Hallo, das ist ein Test!';
   chatId = '60f3b3b3b3b3b3b3b3b3b3b3';
 
