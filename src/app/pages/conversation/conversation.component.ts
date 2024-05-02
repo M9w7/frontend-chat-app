@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
-import { Observable } from 'rxjs';
+import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageDocumentComponent } from 'src/app/components/message-document/message-document.component';
 import { MessageImageGalleryComponent } from 'src/app/components/message-image-gallery/message-image-gallery.component';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
@@ -10,6 +10,7 @@ import { MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
 import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, DatePipe } from '@angular/common';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-conversation',
@@ -23,12 +24,49 @@ export class ConversationComponent {
 
   @Select(MessageState.getAllMessages) messageGroups$: Observable<{ [groupId: string]: MessageGroup }> | undefined;
 
+  private destroy$: Subject<boolean> = new Subject<boolean>();
+  private previousLastMessageId: string = "";
+  
+  // @ViewChild('.lastMessage', { static: false }) lastMessage: ElementRef | undefined;
+
   public messageGroups: MessageGroup[] = [];
+  public lastMessageId: string = "";
 
   constructor(private store: Store) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
     });
+  }
+
+
+  ngAfterViewChecked(): void {
+    this.store.select(MessageState.getLastMessageId)
+      .pipe(
+        distinctUntilChanged(),
+        takeUntil(this.destroy$),
+        filter((lastMessageId: string) => lastMessageId !== this.previousLastMessageId)
+      )
+      .subscribe((lastMessageId: string) => {
+        console.log("Last Message ID: ", lastMessageId);
+        console.log("Previous Last Message ID: ", this.previousLastMessageId);
+        this.previousLastMessageId = lastMessageId;
+        this.lastMessageId = lastMessageId;
+        this.scrollToLastMessage()
+      });
+    }
+  
+
+
+  scrollToLastMessage(): void {
+    setTimeout(() => {
+      const lastMessageElement = document.querySelector(`div[msgid="${this.lastMessageId}"]`);
+      lastMessageElement?.scrollIntoView({ behavior: 'smooth' });
+  }, 20)
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next(true);
+    this.destroy$.unsubscribe();
   }
 
 }

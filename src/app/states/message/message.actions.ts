@@ -13,3 +13,8 @@ export class LoadMessagesFromDatabase {
   static readonly type = '[Message] Load messages from database';
   constructor(public payload: number) { }
 }
+
+export class UpdateMessage {
+  static readonly type = '[Message] Update';
+  constructor(public messageId: string, public updates: Partial<Message>) {}
+}

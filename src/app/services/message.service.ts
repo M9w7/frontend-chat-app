@@ -12,7 +12,7 @@ export class MessageService {
 
   demoEndpoint(): Message {
     const newMessage: Message = {
-      messageId: "4",
+      messageId: "10",
       chatId: "1",
       senderId: "1",
       recieverId: "2",
@@ -28,7 +28,7 @@ export class MessageService {
 
   demoEndpoint2(): Message {
     const newMessage: Message = {
-      messageId: "4",
+      messageId: "11",
       chatId: "1",
       senderId: "2",
       recieverId: "1",

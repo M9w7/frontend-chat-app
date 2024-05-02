@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { Action, Selector, State, StateContext, Store } from '@ngxs/store';
 
-import { AddMessage, LoadMessagesFromDatabase, MessageStream } from './message.actions';
+import { AddMessage, LoadMessagesFromDatabase, MessageStream, UpdateMessage } from './message.actions';
 import { MessageService } from 'src/app/services/message.service';
 import { Message, MessageGroup, Messages, createMessageGroup } from 'src/app/models/message.model';
 import { messagesDemo } from 'src/app/data/demo/messages';
@@ -14,6 +14,7 @@ import _, { Dictionary, get } from 'lodash';
 export type MessageStateModel = {
   messageGroups: { [groupId: string]: MessageGroup };
   messageIndex: { [messageId: string]: string };
+  lastMessageId: string;
   status: "pending" | "loading" | "success" | "error";
   error: string | null;
 }
@@ -21,6 +22,7 @@ export type MessageStateModel = {
 const initialState: MessageStateModel = {
   messageGroups: {},
   messageIndex: {},
+  lastMessageId: "",
   status: "pending",
   error: null
 }
@@ -81,6 +83,7 @@ export class MessageState {
     patchState({
       messageGroups: _.fromPairs(sortedMessages.map(group => [group.groupId, group])),
       messageIndex: messageIdToGroupId,
+      lastMessageId: sortedMessages[sortedMessages.length - 1].messages[sortedMessages[sortedMessages.length - 1].messages.length - 1].messageId,
       status: "success"
     });
   }
@@ -91,6 +94,11 @@ export class MessageState {
   messageStream({ patchState }: StateContext<MessageStateModel>, state: MessageStateModel) {
 
     setTimeout(() => {
+      this.store.dispatch(new UpdateMessage('4', { sendingState: 'sent', timestamp: new Date() }));
+    }, 8000);
+
+
+    setTimeout(() => {
       const newMessage = this.messageService.demoEndpoint();
       this.store.dispatch(new AddMessage(newMessage));
     }, 5000);
@@ -99,6 +107,7 @@ export class MessageState {
       const newMessage = this.messageService.demoEndpoint2();
       this.store.dispatch(new AddMessage(newMessage));
     }, 10000);
+
 
 
   }
@@ -118,7 +127,8 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
     const newGroup = createMessageGroup(this.myId, "0", payload);
     ctx.patchState({
       messageGroups: { "0": newGroup },
-      messageIndex: { [payload.messageId]: "0" }
+      messageIndex: { [payload.messageId]: "0" },
+      lastMessageId: payload.messageId
     });
   } else {
     const timeDiff = Math.abs(payload.timestamp.getTime() - lastGroup.endTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
@@ -129,7 +139,8 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
       lastGroup.endTimestamp = payload.timestamp;
       ctx.patchState({
         messageGroups: { ...state.messageGroups, [lastGroupId]: lastGroup },
-        messageIndex: { ...state.messageIndex, [payload.messageId]: lastGroupId }
+        messageIndex: { ...state.messageIndex, [payload.messageId]: lastGroupId },
+        lastMessageId: payload.messageId
       });
     } else {
       // Erstellt eine neue Gruppe
@@ -137,10 +148,36 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
       const newGroup = createMessageGroup(this.myId, newGroupId, payload);
       ctx.patchState({
         messageGroups: { ...state.messageGroups, [newGroupId]: newGroup },
-        messageIndex: { ...state.messageIndex, [payload.messageId]: newGroupId }
+        messageIndex: { ...state.messageIndex, [payload.messageId]: newGroupId },
+        lastMessageId: payload.messageId
       });
     }
   }
+}
+
+
+
+
+@Action(UpdateMessage)
+updateMessage({ getState, patchState }: StateContext<MessageStateModel>, { messageId, updates }: UpdateMessage) {
+  const state = getState();
+  const groupId = state.messageIndex[messageId];
+  const group = state.messageGroups[groupId];
+  if (!group) {
+    throw new Error(`Group not found for message with id ${messageId}`);
+  }
+  const messageIndex = group.messages.findIndex((msg: Message) => msg.messageId === messageId);
+  if (messageIndex === -1) {
+    throw new Error(`Message with id ${messageId} not found`);
+  }
+  const updatedMessages = [...group.messages];
+  updatedMessages[messageIndex] = { ...updatedMessages[messageIndex], ...updates };
+  patchState({
+    messageGroups: {
+      ...state.messageGroups,
+      [groupId]: { ...group, messages: updatedMessages }
+    }
+  });
 }
   
 
@@ -156,6 +193,17 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
     }
     const lastGroupId = Object.keys(state.messageGroups).sort().pop();
     return state.messageGroups[lastGroupId as string] ?? null;
+  }
+
+  @Selector([MessageState])
+  static getLastMessage(state: MessageStateModel): Message | null {
+    const lastGroup = MessageState.getLastMessageGroup(state);
+    return lastGroup?.messages[lastGroup.messages.length - 1] ?? null;
+  }
+
+  @Selector([MessageState])
+  static getLastMessageId(state: MessageStateModel): string {
+    return state.lastMessageId;
   }
   
   
