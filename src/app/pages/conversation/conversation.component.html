@@ -1,31 +1,8 @@
 
 <div class="py-8 px-4 bg-background">
-    @for (group of messageGroups$ | async; track group.groupId) {
+    @for (group of messageGroups; track group?.groupId) {
         <div class="mb-5">
             <app-message [GroupId]="group.groupId"></app-message>
         </div>
     }
 </div>
-
-
-<!-- 
-<div class="py-8 px-4 bg-background">
-    <div class="mb-5">
-        <app-message [GroupId]="'1'" [MsgId]="'1'"></app-message>
-    </div>
-
-    <div class="mb-5">
-        <app-message-text></app-message-text>
-    </div>
-    <div class="mb-5">
-        <app-message-image></app-message-image>
-    </div>
-    <div class="mb-5">
-        <app-message-image-gallery></app-message-image-gallery>
-    </div>
-    <div class="mb-5">
-        <app-message-document></app-message-document>
-    </div>
-</div>
-
- -->

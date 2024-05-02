@@ -2,10 +2,10 @@ import { Component, Input, OnInit, inject } from '@angular/core';
 import { MessageHeadComponent } from '../message-head/message-head.component';
 import { MessageBodyComponent } from '../message-body/message-body.component';
 import { MessageFooterComponent } from '../message-footer/message-footer.component';
-import { Message, Messages } from 'src/app/models/message.model';
+import { Message, MessageGroup, Messages } from 'src/app/models/message.model';
 import { Select, Store } from '@ngxs/store';
 import { Observable } from 'rxjs';
-import { MessageGroup, MessageState, MessageStateModel } from 'src/app/states/message/message.state';
+import { MessageState, MessageStateModel } from 'src/app/states/message/message.state';
 import { MessageImageComponent } from '../message-image/message-image.component';
 import { DatePipe } from '@angular/common';
 import { MessageImageGalleryComponent } from '../message-image-gallery/message-image-gallery.component';
@@ -24,23 +24,20 @@ import {HostBinding} from '@angular/core';
   animations: [
     trigger('changeState', [
       state(
-        'open',
+        'fadeIn',
         style({
-          height: '200px',
           opacity: 1,
-          backgroundColor: 'yellow',
         }),
       ),
       state(
-        'closed',
+        'fadeOut',
         style({
-          height: '100px',
-          opacity: 0.8,
-          backgroundColor: 'blue',
+          opacity: 0,
+          display: 'none',
         }),
       ),
-      transition('open => closed', [animate('1s')]),
-      transition('closed => open', [animate('0.5s')]),
+      transition('fadeIn => fadeOut', [animate('0.5s')]),
+      transition('fadeOut => fadeIn', [animate('0.5s')]),
     ])
   ]
 })
@@ -54,7 +51,7 @@ export class MessageComponent implements OnInit {
   }
 
 
-  public isOpen = true;
+  public fadeIn = true;
   
   @Input() GroupId: string = "";
   public groupId: string = "";
@@ -79,7 +76,7 @@ export class MessageComponent implements OnInit {
     console.log("Message_Component messages:", this.messages);
 
     
-    setTimeout(() => {this.isOpen = !this.isOpen;}, 5000);
+    setTimeout(() => {this.fadeIn = !this.fadeIn;}, 5000);
 
 
     // setTimeout(() => this.changeState(), 1000);

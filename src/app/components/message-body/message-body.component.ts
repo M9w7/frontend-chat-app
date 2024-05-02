@@ -22,7 +22,7 @@ export class MessageBodyComponent implements OnInit {
   constructor(private store: Store) {
     this.msgId = this.MsgId;
     this.groupId = this.GroupId;
-    this.message = this.store.selectSnapshot(MessageState.getMessageById)(this.msgId, this.groupId) as Message
+    // this.message = this.store.selectSnapshot(MessageState.getMessageById)(this.msgId, this.groupId) as Message
    }
 
 

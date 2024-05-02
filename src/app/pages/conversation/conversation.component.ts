@@ -6,9 +6,9 @@ import { MessageImageGalleryComponent } from 'src/app/components/message-image-g
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageTextComponent } from 'src/app/components/message-text/message-text.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
-import { MessageGroup, MessageState } from 'src/app/states/message/message.state';
+import { MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
-import { Message } from 'src/app/models/message.model';
+import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, DatePipe } from '@angular/common';
 
 @Component({
@@ -21,16 +21,14 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 
 export class ConversationComponent {
 
-  @Select(MessageState.getAllMessages) messageGroups$: Observable<MessageGroup[]> | undefined;
+  @Select(MessageState.getAllMessages) messageGroups$: Observable<{ [groupId: string]: MessageGroup }> | undefined;
 
-  public messages: Message[] = [];
-  
+  public messageGroups: MessageGroup[] = [];
+
   constructor(private store: Store) { 
-    this.messageGroups$?.subscribe((messageGroups: MessageGroup[]) => {
-
-      console.log("messageGroup:", messageGroups);
-    })
-
+    this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
+      this.messageGroups = Object.values(messageGroups);
+    });
   }
 
 }
