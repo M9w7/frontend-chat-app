@@ -47,20 +47,23 @@ export class ConversationComponent {
         filter((lastMessageId: string) => lastMessageId !== this.previousLastMessageId)
       )
       .subscribe((lastMessageId: string) => {
-        console.log("Last Message ID: ", lastMessageId);
-        console.log("Previous Last Message ID: ", this.previousLastMessageId);
-        this.previousLastMessageId = lastMessageId;
         this.lastMessageId = lastMessageId;
-        this.scrollToLastMessage()
+        if (!this.previousLastMessageId) {
+          this.scrollToLastMessage("instant");
+        }
+        else {
+          this.scrollToLastMessage("smooth");
+        }
+        this.previousLastMessageId = lastMessageId;
       });
     }
   
 
 
-  scrollToLastMessage(): void {
+  scrollToLastMessage(animation: "instant" | "smooth"): void {
     setTimeout(() => {
       const lastMessageElement = document.querySelector(`div[msgid="${this.lastMessageId}"]`);
-      lastMessageElement?.scrollIntoView({ behavior: 'smooth' });
+      lastMessageElement?.scrollIntoView({ behavior: animation });
   }, 20)
   }
 
