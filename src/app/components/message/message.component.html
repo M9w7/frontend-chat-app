@@ -12,29 +12,16 @@
         }
 
         @for (message of messages; track message.messageId) { 
-            @if ( messageGroup.align === 'left') {
-                <div [attr.msgId]="message.messageId" class="flex flex-col leading-1.5 p-3 bg-surface rounded-e-xl rounded-es-xl w-fit">
-                    <p class="  font-normal text-onSurface">{{ message.textMessage }}</p>
+            <div [attr.msgId]="message.messageId" class="flex flex-col leading-1.5 p-3 w-fit" [class]="messageGroup.align === 'left' ? 'rounded-e-xl rounded-es-xl bg-surface' : 'rounded-b-xl rounded-tl-xl bg-primary-3'">
+                <p class="font-normal" [class]="messageGroup.align === 'left' ? 'text-onSurface': 'text-color-1'">{{ message.textMessage }}</p>
                     @if (message.type === 'image' && message.imageUrls.length == 1) {
                         <app-message-image [ImageUrls]="message.imageUrls"></app-message-image>
                    }
                     @else if (message.type === 'image' && message.imageUrls.length > 1) {
                         <app-message-image-gallery [ImageUrls]="message.imageUrls"></app-message-image-gallery>
                     }
-                 </div>
-            }
-            @else {
-                <div [attr.msgId]="message.messageId"  class="flex flex-col leading-1.5 p-3 bg-primary-3 rounded-b-xl rounded-tl-xl w-fit">
-                   <p class="  font-normal text-color-1 ">{{ message.textMessage }}</p>
-                   @if (message.type === 'image' && message.imageUrls.length == 1) {
-                        <app-message-image [ImageUrls]="message.imageUrls"></app-message-image>
-                    }
-                    @else if (message.type === 'image' && message.imageUrls.length > 1) {
-                            <app-message-image-gallery [ImageUrls]="message.imageUrls"></app-message-image-gallery>
-                    }
-                </div>
+            </div>
 
-            }
             @if (messageGroup.showFooter) {
                 <div class="footer-message">
 

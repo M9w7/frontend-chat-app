@@ -1,7 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
-import { MessageDocumentComponent } from 'src/app/components/message-document/message-document.component';
 import { MessageImageGalleryComponent } from 'src/app/components/message-image-gallery/message-image-gallery.component';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageTextComponent } from 'src/app/components/message-text/message-text.component';
@@ -15,7 +14,7 @@ import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageTextComponent, MessageImageComponent, MessageImageGalleryComponent, MessageDocumentComponent, MessageComponent],
+  imports: [AsyncPipe, DatePipe, MessageTextComponent, MessageImageComponent, MessageImageGalleryComponent, MessageComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })

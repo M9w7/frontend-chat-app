@@ -1,11 +1,10 @@
-import { Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { MessageHeadComponent } from '../message-head/message-head.component';
-import { MessageBodyComponent } from '../message-body/message-body.component';
 import { MessageFooterComponent } from '../message-footer/message-footer.component';
 import { Message, MessageGroup, Messages } from 'src/app/models/message.model';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, filter, map, takeUntil } from 'rxjs';
-import { MessageState, MessageStateModel } from 'src/app/states/message/message.state';
+import { MessageState } from 'src/app/states/message/message.state';
 import { MessageImageComponent } from '../message-image/message-image.component';
 import { DatePipe } from '@angular/common';
 import { MessageImageGalleryComponent } from '../message-image-gallery/message-image-gallery.component';
@@ -15,7 +14,7 @@ import { MessageImageGalleryComponent } from '../message-image-gallery/message-i
 @Component({
   selector: 'app-message',
   standalone: true,
-  imports: [DatePipe, MessageHeadComponent, MessageBodyComponent, MessageFooterComponent, MessageImageComponent, MessageImageGalleryComponent],
+  imports: [DatePipe, MessageHeadComponent, MessageFooterComponent, MessageImageComponent, MessageImageGalleryComponent],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css',
 })
