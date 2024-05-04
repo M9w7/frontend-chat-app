@@ -10,7 +10,7 @@ import { SocketService } from 'src/app/services/socket.service';
 })
 export class TestByTimComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
-  recipientId = 'auth0|661be1a82875554618de88bd';
+  recipientId = 'auth0|662e19aa97fed4a3f923527f';
   message = 'Hallo, das ist ein Test!';
   chatId = '60f3b3b3b3b3b3b3b3b3b3b3';
 
@@ -28,7 +28,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
 
   initiateChat() {
     // Senden
-    const sendSub = this.socketService.sendPrivateTextMessage(this.recipientId, this.message, (response) => {
+    const sendSub = this.socketService.sendPrivateTextMessage(this.recipientId, this.message, this.chatId, (response) => {
       console.log("Sendestatus der Nachricht:", response);
     });
 
@@ -65,7 +65,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
   listenForChats() {
     const chatStartedSub = this.socketService.onChatStarted().subscribe({
       next: (data) => {
-        console.log("Neuer Chat gestartet von:", data.senderId);
+        console.log("Neuer Chat gestartet von:", data.senderId, "mit Chat-ID:", data.chatId);
         // @Eric hier wird auf ein neuen chat gehört
       },
       error: (error) => {

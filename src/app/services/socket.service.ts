@@ -34,6 +34,7 @@ export class SocketService {
       }
 
       this.socket = io('http://localhost:3000', {
+        transports: ['websocket'],
         query: { token: token?.__raw },
         reconnection: true,
         reconnectionAttempts: Infinity,
@@ -62,7 +63,7 @@ export class SocketService {
 
   }
 
-  public sendPrivateTextMessage(recipientId: string, message: string, callback: (response: any) => void): void {
+  public sendPrivateTextMessage(recipientId: string, message: string, chatId: string, callback: (response: any) => void): void {
     if (!this.isValidRecipientId(recipientId) || !this.isValidMessage(message)) {
       callback({ error: 'Invalid input' });
       return;
@@ -72,7 +73,7 @@ export class SocketService {
     const date: String = this.getCurrentDate();
     const time: String = this.getCurrentTime();
     const type: String = "text";
-    this.socket.emit('private text message', { senderId: this.userId, recipientId, message, date, time, type }, (response: any) => {
+    this.socket.emit('private text message', { senderId: this.userId, recipientId, message, date, time, type, chatId }, (response: any) => {
       callback(response);
     });
   }
