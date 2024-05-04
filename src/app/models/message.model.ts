@@ -1,15 +1,44 @@
 export interface Message {
-    message_id: string;
-    chat_id: string;
-    sender_id: string;
-    reciever_id: string;
-    timestamp: Date;
-    type: "text" | "image" | "image-gallery" | "document" ;
-    textMessage: string | null;
-    imageUrls: string | string[] | null;
-    documentUrls: string | string[] | null;
-  }
-  
-  export interface Messages {
-    messages: Message[];
-  }
+  messageId: string;
+  chatId: string | null;
+  senderId: string;
+  receiverId: string;
+  timestamp: Date;
+  type: "text" | "image";
+  textMessage: string;
+  imageUrls: string[];
+  sendingState: "sending" | "sent" | "error";
+}
+
+export type Messages = Message[]; 
+
+export interface MessageGroup {
+groupId: string;
+messages: Message[];
+// messages: string[];
+align: "left" | "right";
+showHeader: boolean;
+showFooter: boolean;
+// footerType: "sending" | "sent" | "error"
+avatarUrl: string;
+startTimestamp: Date;
+endTimestamp: Date;
+} 
+
+export function createMessageGroup(
+myUserId: string,
+groupId: string,
+message: Message
+): MessageGroup {
+return {
+  groupId: `${groupId}`,
+  messages: [message],
+  align: message.senderId === myUserId ? "right" : "left",
+  showHeader: message.senderId !== myUserId,
+  showFooter: message.senderId === myUserId,
+  // footerType: message.senderId === myUserId ? "sending" : null,
+  avatarUrl: message.senderId !== myUserId ? `./../../../assets/avatars/${message.senderId}` : "",
+  startTimestamp: message.timestamp,
+  endTimestamp: message.timestamp
+};
+}

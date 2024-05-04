@@ -1,11 +1,11 @@
 import { Message } from './message.model';
 
 export interface Chat {
-    chat_id: string;
-    participant_ids: string[];
-    lastMessage: Message;
-    newMessageReceived: boolean;
-  }
+  chatId: string;
+  participant_ids: string[];
+  lastMessage: Message | null ;
+  event: "delete" | "create" | "update";
+}
 
 export interface Chats {
     chats: Chat[];

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-message-image-gallery',
@@ -8,5 +8,13 @@ import { Component } from '@angular/core';
   styleUrl: './message-image-gallery.component.css'
 })
 export class MessageImageGalleryComponent {
+  @Input() ImageUrls: string[] = [];
+  public imageUrls: string[] = [];
 
+  constructor() {
+  }
+
+  ngOnInit() {
+    this.imageUrls = this.ImageUrls;
+  }
 }
