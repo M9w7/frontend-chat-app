@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
+import { MessageStream } from 'src/app/states/message/message.actions';
 
 @Component({
   selector: 'app-conversation',
@@ -42,6 +43,7 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    this.store.dispatch(new MessageStream)
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.button = document.querySelector(".scrollButton");
     this.button.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));

@@ -46,7 +46,7 @@ export class AppComponent {
     //   this.store.dispatch(new MessageStream)
     // }, 5000);
 
-    this.store.dispatch(new MessageStream)
+    // this.store.dispatch(new MessageStream)
   }
   
   ngAfterViewInit() {
