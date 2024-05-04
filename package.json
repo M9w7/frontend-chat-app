@@ -24,6 +24,7 @@
     "rxjs": "~7.8.0",
     "socket.io-client": "^4.7.5",
     "tslib": "^2.3.0",
+    "validator": "^13.11.0",
     "zone.js": "~0.14.3"
   },
   "devDependencies": {
@@ -33,6 +34,7 @@
     "@ngxs/devtools-plugin": "^3.8.2",
     "@types/jasmine": "~5.1.0",
     "@types/socket.io-client": "^3.0.0",
+    "@types/validator": "^13.11.9",
     "autoprefixer": "^10.4.19",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",

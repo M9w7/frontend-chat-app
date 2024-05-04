@@ -1,14 +1,15 @@
 export interface Message {
-    message_id: string;
-    chat_id: string;
-    sender_id: string;
-    reciever_id: string;
-    timestamp: Date;
-    type: "text" | "image" | "image-gallery" | "document" ;
-    textMessage: string | null;
-    imageUrls: string | string[] | null;
-    documentUrls: string | string[] | null;
-  }
+  messageId: string;
+  chatId: string;
+  senderId: string;
+  receiverId: string;
+  timestamp: Date;
+  type: "text" | "image";
+  textMessage: string;
+  imageUrls: string[];
+  sendingState: "sending" | "sent" | "error";
+}
+
   
   export interface Messages {
     messages: Message[];
