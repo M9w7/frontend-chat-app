@@ -1,7 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { MessageHeadComponent } from '../message-head/message-head.component';
-import { MessageFooterComponent } from '../message-footer/message-footer.component';
-import { Message, MessageGroup, Messages } from 'src/app/models/message.model';
+import { Message, MessageGroup } from 'src/app/models/message.model';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, filter, map, takeUntil } from 'rxjs';
 import { MessageState } from 'src/app/states/message/message.state';
@@ -14,7 +12,7 @@ import { MessageImageGalleryComponent } from '../message-image-gallery/message-i
 @Component({
   selector: 'app-message',
   standalone: true,
-  imports: [DatePipe, MessageHeadComponent, MessageFooterComponent, MessageImageComponent, MessageImageGalleryComponent],
+  imports: [DatePipe, MessageImageComponent, MessageImageGalleryComponent],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css',
 })

@@ -3,7 +3,6 @@ import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageGalleryComponent } from 'src/app/components/message-image-gallery/message-image-gallery.component';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
-import { MessageTextComponent } from 'src/app/components/message-text/message-text.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
@@ -14,7 +13,7 @@ import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageTextComponent, MessageImageComponent, MessageImageGalleryComponent, MessageComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageImageGalleryComponent, MessageComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })

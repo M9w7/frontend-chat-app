@@ -7,7 +7,6 @@ import { ChatService } from './services/chat.service';
 
 import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
-import { MessageTextComponent } from './components/message-text/message-text.component';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
 import { LoadMessagesFromDatabase, MessageStream } from './states/message/message.actions';
