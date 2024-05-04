@@ -94,20 +94,22 @@ export class MessageState {
   messageStream({ patchState }: StateContext<MessageStateModel>, state: MessageStateModel) {
 
     setTimeout(() => {
-      this.store.dispatch(new UpdateMessage('4', { sendingState: 'sent', timestamp: new Date() }));
-    }, 8000);
-
-
-    setTimeout(() => {
       const newMessage = this.messageService.demoEndpoint();
       this.store.dispatch(new AddMessage(newMessage));
+    }, 3000);
+
+    setTimeout(() => {
+      this.store.dispatch(new UpdateMessage('100', { sendingState: 'sent', timestamp: new Date() }));
     }, 5000);
 
     setTimeout(() => {
       const newMessage = this.messageService.demoEndpoint2();
       this.store.dispatch(new AddMessage(newMessage));
-    }, 10000);
+    }, 7000);
 
+    setTimeout(() => {
+      this.store.dispatch(new UpdateMessage('100', { sendingState: 'error', timestamp: new Date() }));
+    }, 9000);
 
 
   }

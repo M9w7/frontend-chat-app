@@ -96,6 +96,7 @@ export class ConversationComponent {
     } else {
       this.showScrollButton = false;
     }
+    // console.log("scrolling", window.scrollY, this.height, this.showScrollButton)
   }
 
   /**
@@ -108,9 +109,37 @@ export class ConversationComponent {
     setTimeout(() => {
       const lastMessageElement = document.querySelector(`div[msgid="${this.lastMessageId}"]`);
       lastMessageElement?.scrollIntoView({ behavior: animation });
-      this.height = window.scrollY
-      console.log("scrolling to last message")
+      console.log("scrolling to last message", this.lastMessageId)
   }, 20)
+    if (window.scrollY > this.height) {
+      this.height = window.scrollY
+    }
+  }
+
+  getBadgeText(timestamp: Date): string {
+    const date = new Date(timestamp);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+  
+    if (date.toDateString() === today.toDateString()) {
+      return 'Heute';
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return 'Gestern';
+    } else {
+      return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+    }
+  }
+
+  previousDate: string = '';
+
+  shouldDisplayBadge(timestamp: Date): boolean {
+    const date = new Date(timestamp).toDateString();
+    if (date !== this.previousDate) {
+      this.previousDate = date;
+      return true;
+    }
+    return false;
   }
 
 

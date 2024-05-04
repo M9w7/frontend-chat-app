@@ -1,6 +1,6 @@
 export interface Message {
   messageId: string;
-  chatId: string;
+  chatId: string | null;
   senderId: string;
   receiverId: string;
   timestamp: Date;
