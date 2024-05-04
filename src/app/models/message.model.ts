@@ -2,7 +2,7 @@ export interface Message {
   messageId: string;
   chatId: string;
   senderId: string;
-  recieverId: string;
+  receiverId: string;
   timestamp: Date;
   type: "text" | "image";
   textMessage: string;
