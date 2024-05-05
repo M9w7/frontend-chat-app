@@ -20,17 +20,17 @@ export class ChatService {
     return this.getChats(user);
   }
 
-  updateChat(user: User, chat_id: string, updatedChat: Chat): Chats {
+  updateChat(user: User, chatId: string, updatedChat: Chat): Chats {
     const chats = this.getChats(user);
-    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chat_id === chat_id);
+    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chatId === chatId);
     if (chatIndex === -1) return chats;
     chats.chats[chatIndex] = updatedChat;
     return chats;
   }
   
-  deleteChat(user: User, chat_id: string): Chats {
+  deleteChat(user: User, chatId: string): Chats {
     const chats = this.getChats(user);
-    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chat_id === chat_id);
+    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chatId === chatId);
     if (chatIndex === -1) return chats;
     chats.chats.splice(chatIndex, 1);
     return chats;
@@ -50,18 +50,18 @@ export class ChatService {
     return chat;
   }
 
-  async updateChat(chat_id: string, updatedChat: Chat): Promise<Chat | null> {
+  async updateChat(chatId: string, updatedChat: Chat): Promise<Chat | null> {
     const chats = await this.getChats();
-    const chatIndex = chats.chats.findIndex((chat: Chat)  => chat.chat_id === chat_id);
+    const chatIndex = chats.chats.findIndex((chat: Chat)  => chat.chatId === chatId);
     if (chatIndex === -1) return null;
     chats.chats[chatIndex] = updatedChat;
     await fs.promises.writeFile(this.CHATS_FILE, JSON.stringify(chats));
     return updatedChat;
   }
 
-  async deleteChat(chat_id: string): Promise<boolean> {
+  async deleteChat(chatId: string): Promise<boolean> {
     const chats = await this.getChats();
-    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chat_id === chat_id);
+    const chatIndex = chats.chats.findIndex((chat: Chat) => chat.chatId === chatId);
     if (chatIndex === -1) return false;
     chats.chats.splice(chatIndex, 1);
     await fs.promises.writeFile(this.CHATS_FILE, JSON.stringify(chats));

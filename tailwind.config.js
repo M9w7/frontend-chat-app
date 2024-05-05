@@ -12,7 +12,7 @@ module.exports = {
     extend: {
       colors: {
         primary: {"1":"#b9ddff","2":"#50aaff","3":"#085fff"},
-        secondary: {"1":"#ddd6fe","2":"#8b5cf6","3":"#5b21b6"},
+        secondary: {"1":"#c0c1f7","2":"#736ae8","3":"#5038c9"},
         background: "#000000",
         surface: "#1c2020",
         // surface: "#292C2C",
@@ -21,8 +21,9 @@ module.exports = {
         // onSurface: "#E7E8E8",
         onSurface: "#c8c8c8",
         onBackground: "#ffffff",
-        onPrimary: "#ffffff",
-        onSecondary: "#ffffff",
+        // onPrimary: "#d7ebff",
+        onPrimary: "#bde0ff",
+        onSecondary: "#ebecfc",
         
         color: {"1": "#FFFFFF", "2": "#B1AFB1", "3": "#635F5F", "4": "#292C2C", "5": "#000000"},
         

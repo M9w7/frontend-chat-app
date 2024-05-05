@@ -7,9 +7,10 @@ import { ChatService } from './services/chat.service';
 
 import { Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
-import { MessageTextComponent } from './components/message-text/message-text.component';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
+import { LoadMessagesFromDatabase, MessageStream } from './states/message/message.actions';
+import { Store } from '@ngxs/store';
 
 
 @Component({
@@ -25,7 +26,7 @@ export class AppComponent {
   url: string = 'src/app/data/demo/messages.json'
   privateData: string = '';
   
-  constructor(public auth: AuthService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
+  constructor(private store: Store, public auth: AuthService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
   }
 
 
@@ -40,6 +41,12 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
+    this.store.dispatch(new LoadMessagesFromDatabase(1))
+    // setTimeout(() => {
+    //   this.store.dispatch(new MessageStream)
+    // }, 5000);
+
+    // this.store.dispatch(new MessageStream)
   }
   
   ngAfterViewInit() {
