@@ -1,7 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
-import { MessageImageGalleryComponent } from 'src/app/components/message-image-gallery/message-image-gallery.component';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
@@ -10,11 +9,13 @@ import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { MessageStream } from 'src/app/states/message/message.actions';
+import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
+import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageImageGalleryComponent, MessageComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -31,6 +32,8 @@ export class ConversationComponent {
   public messageGroups: MessageGroup[] = [];
   public lastMessageId: string = "";
   public showScrollButton: boolean = false;
+  public userName = "Tim Burkei";
+  public avatarUrl = "";
 
 
   constructor(private store: Store) { 

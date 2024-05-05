@@ -1,7 +1,7 @@
 <div [attr.groupId]="groupId" class="flex gap-2.5 mb-5 text-sm lg:text-base" [class.flex-row-reverse]="!messageGroup.showHeader"> 
 
     @if (messageGroup.showHeader) {
-        <img class="w-8 h-8 rounded-full" src="./../../../assets/avatars/user_1.jpg" alt="Jese image">
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'small'"></app-avatar>
     }
     <div class="flex flex-col gap-2 max-w-72 sm:max-w-lg md:max-w-xl lg:max-w-3xl" [class.place-items-end]="messageGroup.align != 'left'">
         @if (messageGroup.align === 'left') {
@@ -18,7 +18,7 @@
                         <app-message-image [ImageUrls]="message.imageUrls"></app-message-image>
                    }
                     @else if (message.type === 'image' && message.imageUrls.length > 1) {
-                        <app-message-image-gallery [ImageUrls]="message.imageUrls"></app-message-image-gallery>
+                        <app-message-image [ImageUrls]="message.imageUrls"></app-message-image>
                     }
             </div>
 

@@ -9,9 +9,9 @@ import { Component, Input } from '@angular/core';
 })
 export class MessageImageComponent {
   @Input() ImageUrls: string[] = [];
-  public imageUrls: string = "";
+  public imageUrls: string[] = [];
 
   ngOnInit() {
-    this.imageUrls = this.ImageUrls[0];
+    this.imageUrls = this.ImageUrls;
   }
 }
