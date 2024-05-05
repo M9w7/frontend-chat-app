@@ -12,8 +12,9 @@ import { SocketService } from 'src/app/services/socket.service';
 })
 export class TestByTimComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
-  recipientId = 'auth0|662e19aa97fed4a3f923527f';
+  recipientId = 'google-oauth2|109664516804652208168';
   message = '<script>Hallo, das ist ein Test!</script>';
+  //chatId = '60f3b3b3b3b3b3b3b3b3b3b3';
   chatId = '';
 
   constructor(private socketService: SocketService) { }
@@ -45,14 +46,15 @@ export class TestByTimComponent implements OnInit, OnDestroy {
     // Senden
     const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
       console.log("Sendestatus der Nachricht:", response);
-      console.log("Gesendete Nachricht Objekt:", response.SENDING_MESSAGE, );
+      console.log("Gesendete Nachricht Objekt:", response.sendingMessage, );
     });
     
 
     // Empfangen
     const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
       next: (data) => {
-        console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage);
+        console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
+        console.log("Empfangener Chat:", data.chatObject);
       },
       error: (error) => {
         console.error("Fehler beim Empfang der Nachricht:", error);
