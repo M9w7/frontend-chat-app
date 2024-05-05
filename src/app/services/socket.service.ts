@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import io, { Socket } from 'socket.io-client';
 import { Observable } from 'rxjs';
 import { AuthService } from '@auth0/auth0-angular';
+import { Message } from 'src/app/models/message.model';
+import validator from 'validator';
 
 @Injectable({
   providedIn: 'root'
@@ -63,17 +65,17 @@ export class SocketService {
 
   }
 
-  public sendPrivateTextMessage(recipientId: string, message: string, chatId: string, callback: (response: any) => void): void {
-    if (!this.isValidRecipientId(recipientId) || !this.isValidMessage(message)) {
+  public sendPrivateTextMessage(newMessage: Message, callback: (response: any) => void): void {
+    if (!this.isValidMessageObject(newMessage)) {
       callback({ error: 'Invalid input' });
       return;
     }
 
+    newMessage.textMessage = this.makeMessageSafe(newMessage.textMessage); 
+
+
     this.connect();
-    const date: String = this.getCurrentDate();
-    const time: String = this.getCurrentTime();
-    const type: String = "text";
-    this.socket.emit('private text message', { senderId: this.userId, recipientId, message, date, time, type, chatId }, (response: any) => {
+    this.socket.emit('private text message', { newMessage }, (response: any) => {
       callback(response);
     });
   }
@@ -147,21 +149,43 @@ export class SocketService {
   }
 
 
+
   getCurrentDate(): string {
     const currentDate = new Date();
-    return `${this.padZero(currentDate.getDate())}.${this.padZero(currentDate.getMonth() + 1)}.${currentDate.getFullYear()}`;
+    return `${currentDate.getFullYear()}-${this.padZero(currentDate.getMonth() + 1)}-${this.padZero(currentDate.getDate())}`;
   }
 
   getCurrentTime(): string {
     const currentTime = new Date();
-    return `${this.padZero(currentTime.getHours())}:${this.padZero(currentTime.getMinutes())}:${this.padZero(currentTime.getSeconds())}`;
+    return `${this.padZero(currentTime.getHours())}:${this.padZero(currentTime.getMinutes())}:${this.padZero(currentTime.getSeconds())}.${this.padZero(currentTime.getMilliseconds(), 3)}`;
   }
 
-  private padZero(value: number): string {
-    return value < 10 ? `0${value}` : value.toString();
+  getTimestamp(): Date {
+    const currentDate: string = this.getCurrentDate();
+    const time: string = this.getCurrentTime();
+    const dateAndTime: string = `${currentDate}T${time}Z`;
+    const timestamp: Date = new Date(dateAndTime);
+    return timestamp;
   }
 
-  private isValidRecipientId(id: string): boolean {
+  private padZero(value: number, length: number = 2): string {
+    let valueString = value.toString();
+    while (valueString.length < length) {
+      valueString = '0' + valueString;
+    }
+    return valueString;
+  }
+
+  getMessageId(senderId: string, receiverId: string): string {
+    return `${senderId}-${receiverId}-${this.getCurrentDate()}-${this.getCurrentTime()}`;
+  }
+
+  getSenderId(): string {
+    return this.userId;
+  }
+
+  // Message Validierung
+  private isValidUserId(id: string): boolean {
     const parts = id.split('|');
     if (parts.length !== 2) {
       return false;
@@ -180,4 +204,59 @@ export class SocketService {
     return message.length > 0 && message.length <= 10000;
   }
 
+  private isValidMessageObject(message: Message): boolean {
+    if (!message.messageId || !message.senderId || !message.receiverId) {
+      console.error('Required fields are missing');
+      return false;
+    }
+    if (!this.isValidUserId(message.receiverId)) {
+      console.error('Invalid receiver ID');
+      return false;
+    }
+    if (!this.isValidUserId(message.senderId)) {
+      console.error('Invalid sender ID');
+      return false;
+    }
+    if (message.type !== 'text' && message.type !== 'image') {
+      console.error('Invalid message type');
+      return false;
+    }
+    if (message.type === 'text' && !this.isValidTextMessage(message.textMessage)) {
+      console.error('Invalid text message');
+      return false;
+    }
+    if (message.type === 'image' && !this.isValidImageUrls(message.imageUrls)) {
+      console.error('Invalid image URLs');
+      return false;
+    }
+    if (!message.receiverId) {
+      console.error('Invalid receiver ID');
+      return false;
+    }
+    if (!message.senderId) {
+      console.error('Invalid sender ID');
+      return false;
+    }
+    if (!this.isValidMessage(message.textMessage)) {
+      console.error('Invalid message');
+      return false;
+    }
+    return true;
+  }
+
+  private isValidTextMessage(text: string): boolean {
+    return typeof text === 'string' && text.trim().length > 0 && text.length <= 10000;
+  }
+
+  private isValidImageUrls(urls: string[]): boolean {
+    const urlPattern = /^https?:\/\/[\w-]+(\.[\w-]+)+[/#?]?.*$/; // Einfaches URL-Regex
+    return urls.every(url => urlPattern.test(url));
+  }
+
+  private makeMessageSafe(message: string): string {
+    return validator.escape(message);
+  }
+
 }
+
+
