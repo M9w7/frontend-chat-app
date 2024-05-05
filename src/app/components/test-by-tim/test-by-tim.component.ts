@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { SocketService } from 'src/app/services/socket.service';
+import { Chat } from 'src/app/models/chat.model';
 
 
 @Component({
@@ -34,7 +35,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
     let newMessage: Message = {
       messageId: this.socketService.getMessageId(this.socketService.getSenderId(), this.recipientId),
       chatId: this.chatId,
-      senderId: this.socketService.getSenderId(), 
+      senderId: this.socketService.getSenderId(),
       receiverId: this.recipientId,
       timestamp: this.socketService.getTimestamp(),
       type: 'text',
@@ -42,13 +43,13 @@ export class TestByTimComponent implements OnInit, OnDestroy {
       imageUrls: [],
       sendingState: 'sent'
     };
-    
+
     // Senden
     const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
       console.log("Sendestatus der Nachricht:", response);
-      console.log("Gesendete Nachricht Objekt:", response.sendingMessage, );
+      console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
     });
-    
+
 
     // Empfangen
     const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
@@ -97,7 +98,15 @@ export class TestByTimComponent implements OnInit, OnDestroy {
 
   // löschen eines neuen chats
   deleteChat() {
-    this.socketService.deleteChat(this.chatId).subscribe({
+    let chat: Chat = {
+      chatId: this.chatId,
+      participant_ids: [this.socketService.getSenderId(), this.recipientId],
+      lastMessage: null,
+      event: "update",
+    };
+
+
+    this.socketService.deleteChat(chat).subscribe({
       next: (response) => {
         console.log("Chat deletion response:", response);
       },
@@ -111,7 +120,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
   listenForChatDeletion() {
     const chatDeletedSub = this.socketService.onChatDeleted().subscribe({
       next: (data) => {
-        console.log("Chat deleted:", data.chatId);
+        console.log("Chat deleted:", data);
       },
       error: (error) => {
         console.error("Error receiving chat deleted notification:", error);
