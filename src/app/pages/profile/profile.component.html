@@ -1,15 +1,16 @@
 
 
-<div class="pb-1 bg-background ">
+<div class="min-h-screen mx-auto bg-background gap-4">
     <app-universal-backbutton></app-universal-backbutton>
+    <app-profile-badge></app-profile-badge>
          <div class="flex flex-col gap-4 p-4">
   <div class="flex flex-col justify-center items-center">
-    <app-profile-badge></app-profile-badge>
     <app-profile-avatar></app-profile-avatar>
     <p class="text-center mb-4">Tap to change profile picture</p>
     <app-profile-status></app-profile-status>
   </div>
-  <div class="flex justify-between"><app-profile-button buttonText="Save Changes"></app-profile-button>
+  <div class="flex justify-between ">
+    <app-profile-button buttonText="Save Changes"></app-profile-button>
       <app-basic-button buttonText ="Cancel"></app-basic-button>
     </div>
   </div>      
