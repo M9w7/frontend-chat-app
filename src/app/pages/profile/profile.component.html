@@ -1,17 +1,18 @@
 
-
 <div class="min-h-screen mx-auto bg-background gap-4">
     <app-universal-backbutton class="my-4"></app-universal-backbutton>
-    <app-profile-badge class="my-4"></app-profile-badge>
+    <br>
+    <app-profile-badge class="my-20 mx-20"></app-profile-badge>
          <div class="flex flex-col gap-4 p-4">
-  <div class="flex flex-col justify-center items-center">
+  <div class="flex flex-col justify-center items-center self-auto">
     <app-profile-avatar class="my-4"></app-profile-avatar>
     <p class="text-center mb-4 mt-2 text-sm text-primary-1 my-4">Tap to change profile picture</p>
+    <label class=" name block mb-2 text-xl font-medium text-onBackground dark:text-white">Tim Cook</label>
     <app-profile-status class="my-4" ></app-profile-status>
   </div>
-  <div class="flex my-4 gap-4 grid-cols-2 justify-items-center">
-    <app-profile-button class="w-min-1/4 mx-auto" buttonText="Save"></app-profile-button>
-    <app-basic-button buttonText ="Cancel"></app-basic-button>
-    </div>
+  <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between"> 
+     <app-profile-button class="w-min-1/4 px-10" buttonText="Save"></app-profile-button>
+    <app-basic-button class="w-min-1/4 px-10" buttonText ="Cancel"></app-basic-button>
+  </div>
   </div>      
 </div>
