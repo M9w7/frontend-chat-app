@@ -18,7 +18,7 @@
         <div class="flex flex-col items-center justify-center">
             <app-avatar [AvatarUrl]="favorit.avatar" [UserName]="favorit.userName" [Size]="'base'"></app-avatar>
             <div class="flex items-center text-pretty text-center justify-items-center mt-2">
-                <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ favorit.userName }}</span>
+                <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorit.userName) }}</span>
             </div>
         </div>
     </div>

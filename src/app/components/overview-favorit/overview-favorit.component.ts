@@ -21,4 +21,8 @@ public last: boolean = false;
     this.last = this.Last;
   }
 
+  getShortName(name: string): string {
+    return name.split(" ")[0];
+  }
+
 }
