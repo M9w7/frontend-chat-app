@@ -1,20 +1,25 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
-import { MessageImageGalleryComponent } from 'src/app/components/message-image-gallery/message-image-gallery.component';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
 import { Message, MessageGroup } from 'src/app/models/message.model';
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { MessageStream } from 'src/app/states/message/message.actions';
+import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
+import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
+import { FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+import { PickerComponent } from '@ctrl/ngx-emoji-mart';
+
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageImageGalleryComponent, MessageComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -25,19 +30,29 @@ export class ConversationComponent {
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private previousLastMessageId: string = "";
-  private button: any;
+  private scrollButton: any;
+  private sendButton: any;
   private height: number = 0;
+  public showEmojis = false;
 
   public messageGroups: MessageGroup[] = [];
   public lastMessageId: string = "";
   public showScrollButton: boolean = false;
+  public userName = "Tim Burkei";
+  public avatarUrl = "";
+  private marginEmoji = 48;
+  public emojiPosition = `bottom-[48px]`;
 
 
-  constructor(private store: Store) { 
+  constructor(private store: Store, private fb: FormBuilder) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
     });
   }
+
+  messageForm: FormGroup = this.fb.group({
+    message: ['', Validators.required]
+  });
 
 /**
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
@@ -45,8 +60,21 @@ export class ConversationComponent {
   ngOnInit(): void {  
     this.store.dispatch(new MessageStream)
     window.addEventListener('scroll', this.handleScroll.bind(this));
-    this.button = document.querySelector(".scrollButton");
-    this.button.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
+    this.scrollButton = document.querySelector(".scrollButton");
+    this.scrollButton.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
+    this.sendButton = document.querySelector(".sendButton");
+    this.sendButton.addEventListener('click', this.sendMessage.bind(this));
+
+    // const heightLimit = 200;
+    // const textarea = document.querySelector(".messageInput") as HTMLTextAreaElement;
+    // if (textarea) {      
+    //   textarea.oninput = function() {
+    //     textarea.style.height = ""; /* Reset the height*/
+    //     textarea.style.height = Math.min(textarea.scrollHeight, heightLimit) + "px";
+    //     console.log(textarea.scrollHeight, heightLimit)
+    //   };
+    // }
+
   }
 
 
@@ -142,7 +170,39 @@ export class ConversationComponent {
     return false;
   }
 
+  sendMessage(): void {
+    console.log(this.messageForm.get('message')?.status)
+    if (this.messageForm.get('message')?.status === 'INVALID') {
+      return;
+    }
+    const message = this.messageForm.get('message')?.value;
+    console.log(message);
+    // this.store.dispatch(new SendMessage(message));
+    this.messageForm.reset();
+    this.setTextAreaHeight();
+  }
+
+  public toggleEmojis() {
+    this.showEmojis = !this.showEmojis;
+    console.log(this.showEmojis);
+  }
+
+  addEmoji(event: any) {
+    const emojiObj = event.emoji;
+    const emoji = emojiObj.native;
+    this.messageForm.get('message')?.setValue(this.messageForm.get('message')?.value + " " + emoji + " ");
+  }
+
+  setTextAreaHeight() {
+    const textarea = document.querySelector(".textInput") as HTMLTextAreaElement;
+    textarea.style.height = ""; /* Reset the height*/
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
+    console.log(textarea.scrollHeight)
+    this.emojiPosition = `bottom-[${this.marginEmoji + textarea.scrollHeight}px]`;
+    console.log(this.emojiPosition)
+  }
 
 
 }
+
 

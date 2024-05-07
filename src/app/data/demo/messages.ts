@@ -12,7 +12,7 @@ let timestamps = [
 export let messagesDemo: Message[] = [
     { messageId: "1", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "text", textMessage: "Hallo Moritz 😊", imageUrls: [], sendingState: "sent" },
     { messageId: "2", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "text", textMessage: "Wie geht es dir?", imageUrls: [], sendingState: "sent" },
-    { messageId: "3", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "image", textMessage: "Ich hab ein paar Karten für das Spiel am Wochenende", imageUrls: ["./../../../assets/avatars/user_3.jpg", "./../../../assets/avatars/user_4.jpg"], sendingState: "sent" },
+    { messageId: "3", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "image", textMessage: "Moin", imageUrls: ["./../../../assets/avatars/user_3.jpg"], sendingState: "sent" },
     { messageId: "4", chatId: "1", senderId: "1", receiverId: "2", timestamp: timestamps[3], type: "text", textMessage: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
 
     { messageId: "5", chatId: "1", senderId: "1", receiverId: "2", timestamp: timestamps[3], type: "image", textMessage: "Ah stimmt, ich wollte dir doch auch noch von unserem letzten Meeting berichten. Du warst ja leider krank. Tim hat schon die Authentifizierung umgesetzt, wir können also demnächst starten 👍", imageUrls: [], sendingState: "sent" },

@@ -5,32 +5,38 @@ import { Observable, Subject, distinctUntilChanged, filter, map, takeUntil } fro
 import { MessageState } from 'src/app/states/message/message.state';
 import { MessageImageComponent } from '../message-image/message-image.component';
 import { DatePipe } from '@angular/common';
-import { MessageImageGalleryComponent } from '../message-image-gallery/message-image-gallery.component';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 
 
 @Component({
   selector: 'app-message',
   standalone: true,
-  imports: [DatePipe, MessageImageComponent, MessageImageGalleryComponent],
+  imports: [DatePipe, MessageImageComponent, AvatarComponent],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css',
 })
 export class MessageComponent implements OnInit {
   @Select(MessageState.getAllMessages) messageGroups$: Observable<{[groupId: string]: MessageGroup}> | undefined;
   private destroy$: Subject<boolean> = new Subject<boolean>();
-
   
   @Input() GroupId: string = "";
+  @Input() UserName: string | undefined;
+  @Input() AvatarUrl: string | undefined;
+
   public groupId: string = "";
   public msgId: string = "";
   public messageGroup: MessageGroup = {} as MessageGroup;
   public messages: Message[] = [];
+  public userName: string | undefined;
+  public avatarUrl: string | undefined;
   
   constructor(private store: Store) {}
 
   ngOnInit(): void {
     this.groupId = this.GroupId
+    this.userName = this.UserName;
+    this.avatarUrl = this.AvatarUrl;
     
     
     this.messageGroups$!
