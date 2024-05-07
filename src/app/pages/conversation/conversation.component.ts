@@ -6,7 +6,7 @@ import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
 import { of } from 'rxjs';
 import { Message, MessageGroup } from 'src/app/models/message.model';
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { MessageStream } from 'src/app/states/message/message.actions';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
@@ -19,7 +19,7 @@ import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -40,6 +40,8 @@ export class ConversationComponent {
   public showScrollButton: boolean = false;
   public userName = "Tim Burkei";
   public avatarUrl = "";
+  private marginEmoji = 48;
+  public emojiPosition = `bottom-[48px]`;
 
 
   constructor(private store: Store, private fb: FormBuilder) { 
@@ -194,7 +196,10 @@ export class ConversationComponent {
   setTextAreaHeight() {
     const textarea = document.querySelector(".textInput") as HTMLTextAreaElement;
     textarea.style.height = ""; /* Reset the height*/
-    textarea.style.height = Math.min(textarea.scrollHeight, 150) + "px";
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
+    console.log(textarea.scrollHeight)
+    this.emojiPosition = `bottom-[${this.marginEmoji + textarea.scrollHeight}px]`;
+    console.log(this.emojiPosition)
   }
 
 
