@@ -1,0 +1,25 @@
+@if(last) {
+    <div class="w-24 h-fit rounded-2xl bg-color-5 py-4 px-2">  
+        <div class="flex flex-col items-center justify-center">
+            <div class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3 rounded-full items-center justify-center">
+                <svg class="w-8 h-8  text-secondary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
+                </svg>
+            </div>
+            <div class="flex items-center text-pretty text-center justify-items-center mt-2">
+                <span class="text-xs font-normal text-onSurface text-ellipsis overflow-hidden max-w-16">Add Favorit</span>
+            </div>
+        </div>
+    </div>
+}
+
+@else{
+    <div class="w-24 h-fit rounded-2xl bg-color-5 p-4">  
+        <div class="flex flex-col items-center justify-center">
+            <app-avatar [AvatarUrl]="favorit.avatar" [UserName]="favorit.userName" [Size]="'base'"></app-avatar>
+            <div class="flex items-center text-pretty text-center justify-items-center mt-2">
+                <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ favorit.userName }}</span>
+            </div>
+        </div>
+    </div>
+}

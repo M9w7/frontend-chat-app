@@ -1,6 +1,6 @@
 export interface User {
-    user_id: string;
-    username: string;
+    userId: string;
+    userName: string;
     avatar: string;
     status: string;
     friends: string[];
@@ -9,3 +9,11 @@ export interface User {
   export interface Users {
     users: User[];
   }
+
+export interface Friend {
+  userId: string;
+  userName: string;
+  avatar: string;
+  status: string;
+  chatId: string;
+}

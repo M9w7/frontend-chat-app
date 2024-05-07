@@ -11,7 +11,7 @@ import { Component, Input } from '@angular/core';
 export class AvatarComponent {
   @Input() UserName: string | undefined;
   @Input() AvatarUrl: string | undefined;
-  @Input() Size: "small" | "medium" | "large" = "small";
+  @Input() Size: "small" | "base" | "medium" | "large" = "small";
 
   public avatarUrl: string | undefined;
   public userInitials: string = "";
@@ -32,7 +32,7 @@ export class AvatarComponent {
     if (this.UserName) {
       try {
         this.UserName = this.UserName.toUpperCase();
-        this.userInitials = this.UserName.split(" ").map((name: string) => name[0]).join("");
+        this.userInitials = this.UserName.split(" ").slice(0, 2).map((name: string) => name[0]).join("");
       }
       catch {
         this.UserName = this.UserName.toUpperCase();
@@ -70,25 +70,29 @@ export class AvatarComponent {
   mapSize(size: string): void {
     const sizes: { [key: string]: string } = {
       'small': 'w-8 h-8',
-      'medium': 'w-10 h-10',
+      'base': 'w-12 h-12',
+      'medium': 'w-16 h-16',
       'large': 'w-32 h-32'
     };
 
     const svgSizes: { [key: string]: string } = {
       'small': 'w-10 h-10',
-      'medium': 'w-12 h-12',
+      'base': 'w-14 h-14',
+      'medium': 'w-18 h-18',
       'large': 'w-36 h-36'
     };
 
     const svgPaddings: { [key: string]: string } = {
       'small': 'pt-2',
-      'medium': 'pt-2',
+      'base': 'pt-2',
+      'medium': 'pt-4',
       'large': 'pt-6'
     };
 
     const initialSizes: { [key: string]: string } = {
       'small': 'text-xs',
-      'medium': 'text-base',
+      'base': 'text-base',
+      'medium': 'text-2xl',
       'large': 'text-6xl'
     };
 

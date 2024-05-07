@@ -1,6 +1,6 @@
 <div class="conversation-header sticky top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface z-40 backdrop-blur-md">
     <!-- <app-universal-backbutton></app-universal-backbutton> -->
-    <button type="button" class="text-secondary-1 hover:bg-secondary-3 hover:ring-secondary-3 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center transform rotate-180">
+    <button type="button" class="w-12 h-12 text-secondary-1 hover:bg-secondary-3 hover:ring-secondary-3 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center transform rotate-180">
         <svg class="size-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
         </svg>
@@ -8,7 +8,7 @@
     </button>
     <span class="text-lg font-small text-onSurface">{{ userName }}</span>
     <div class="px-2.5">
-        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'medium'"></app-avatar>
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'base'"></app-avatar>
     </div>
 </div>
 

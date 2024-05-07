@@ -1,1 +1,15 @@
-<p>chat-overview works!</p>
+<app-overview-header [AvatarUrl]="avatarUrl" [UserName]="userName"></app-overview-header>
+<div class="overview-favorit-list flex flex-row overflow-x-auto pr-4 mt-2">
+    @for (favorit of favoritList; track favorit; let last = $last) {
+        @if (last) {
+            <div class="ml-4 my-4">
+                <app-overview-favorit [Favorit]="favorit" [Last]="true"></app-overview-favorit>
+            </div>
+        } 
+        @else {
+            <div class="ml-4 my-4">
+                <app-overview-favorit [Favorit]="favorit"></app-overview-favorit>
+            </div>
+        }
+    }
+</div>
