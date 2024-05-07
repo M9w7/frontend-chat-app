@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { AuthService } from '@auth0/auth0-angular';
 import { Message } from 'src/app/models/message.model';
 import validator from 'validator';
+import { Chat } from 'src/app/models/chat.model';
 
 @Injectable({
   providedIn: 'root'
@@ -92,7 +93,7 @@ export class SocketService {
     });
   }
 
-  public startNewChat(recipientId: string): Observable<any> {
+  /*public startNewChat(recipientId: string): Observable<any> {
     return new Observable(observer => {
       this.socket.emit('startChat', { senderId: this.userId, recipientId }, (response: any) => {
         if (response.status === 201) {
@@ -118,11 +119,11 @@ export class SocketService {
         this.socket.off('chatStarted');
       };
     });
-  }
+  }*/
 
-  public deleteChat(chatId: string): Observable<any> {
+  public deleteChat(chat: Chat): Observable<any> {
     return new Observable(observer => {
-      this.socket.emit('deleteChat', { chatId }, (response: any) => {
+      this.socket.emit('deleteChat', { chat }, (response: any) => {
         if (response.status === 201) {
           observer.next(response);
         } else {
