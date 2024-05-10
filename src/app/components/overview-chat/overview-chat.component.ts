@@ -45,6 +45,6 @@ const friend: Friend = {
   userName: "Tim Burkei",
   avatar: "",
   status: "Busy",
-  chatId: "1",
+  // chatId: "1",
 };
 

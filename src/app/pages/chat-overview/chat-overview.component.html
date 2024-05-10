@@ -12,8 +12,8 @@
     </div>
 </form> -->
 
-
-<div class="overview-favorit-list flex flex-row overflow-x-auto pr-4 mt-2">
+<div id="favorit-row" class="overview-favorit-list flex flex-row overflow-x-auto pr-4 mt-2">
+      
     @for (favorit of favoritList; track favorit; let last = $last) {
         @if (last) {
             <div class="ml-4 my-4">
@@ -21,16 +21,29 @@
             </div>
         } 
         @else {
-            <div class="ml-4 my-4">
+            <div class="ml-4 my-4 shake-on-load">
                 <app-overview-favorit [Favorit]="favorit"></app-overview-favorit>
             </div>
         }
     }
 </div>
+
+<div class="flex items-center justify-center w-full px-4 ">
+    <label class="deleteZone hidden flex flex-row items-center justify-center w-full h-28 border-2 border-error-2 border-dashed rounded-lg cursor-pointer">
+        <div class="deleteInfo flex flex-col items-center justify-center pt-5 pb-6">
+            <svg class="w-6 h-6 text-error-3 rotate-45" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4.243a1 1 0 1 0-2 0V11H7.757a1 1 0 1 0 0 2H11v3.243a1 1 0 1 0 2 0V13h3.243a1 1 0 1 0 0-2H13V7.757Z" clip-rule="evenodd"/>
+            </svg> 
+            <p class="my-2 text-sm text-error-2"><span class="font-semibold">Drop element to delete</span></p>
+        </div>
+        <input class="hidden" />
+    </label>
+</div> 
+
 <div class="conversation-list mt-4 px-4">
     <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
         <div class="flex items-center justify-between mb-4">
-            <h4 class="text-2xl font-bold leading-none text-primary-3">Today</h4>
+            <h4 class="text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h4>
             <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
                 View all
             </a> -->
@@ -38,8 +51,8 @@
     <div class="flex flex-col mt-4">
         <div class="flow-root divide-y divide-color-1">
             <ul role="list">
-                @for (chat of chats; track chat) {
-                    <app-overview-chat [Chat]="chat"></app-overview-chat>
+                @for (chat of chats; track chat; let i = $index) {
+                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)"></app-overview-chat>
                 }
             </ul>
         </div>

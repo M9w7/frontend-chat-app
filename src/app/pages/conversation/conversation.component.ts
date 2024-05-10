@@ -4,8 +4,7 @@ import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
-import { of } from 'rxjs';
-import { Message, MessageGroup } from 'src/app/models/message.model';
+import { MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { MessageStream } from 'src/app/states/message/message.actions';
@@ -14,12 +13,13 @@ import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
+import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -197,9 +197,7 @@ export class ConversationComponent {
     const textarea = document.querySelector(".textInput") as HTMLTextAreaElement;
     textarea.style.height = ""; /* Reset the height*/
     textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
-    console.log(textarea.scrollHeight)
     this.emojiPosition = `bottom-[${this.marginEmoji + textarea.scrollHeight}px]`;
-    console.log(this.emojiPosition)
   }
 
 

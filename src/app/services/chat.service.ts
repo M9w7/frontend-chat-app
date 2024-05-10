@@ -11,7 +11,7 @@ import { User } from '../models/user.model';
 export class ChatService {
   constructor(private http: HttpClient) { }
 
-  getChats(user: User): Chats{
+  getChats(userId: User): Chats{
     return (chatData as any).default; // Lade die Daten aus der JSON-Datei
   }
 
@@ -36,6 +36,10 @@ export class ChatService {
     return chats;
   }
 
+
+  demoEndpointChats() : Chat[] {
+    return chatData;
+  }
 
 
   // getChats(): Chats {

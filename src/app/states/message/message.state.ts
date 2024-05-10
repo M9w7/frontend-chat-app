@@ -53,7 +53,8 @@ export class MessageState {
   
     let groupId = 0;
     const messageIdToGroupId: { [messageId: string]: string } = {};
-    const sortedMessages = messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+    // const sortedMessages = messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+    const sortedMessages = messages
     .reduce((groups: MessageGroup[], message: Message, index: number, array: Message[]): MessageGroup[] => {
       if (index === 0) {
         // Die erste Nachricht startet eine neue Gruppe

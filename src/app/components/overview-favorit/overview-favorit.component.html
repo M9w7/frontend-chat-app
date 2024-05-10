@@ -1,5 +1,5 @@
 @if(last) {
-    <div class="w-24 h-fit rounded-2xl bg-color-5 py-4 px-2">  
+    <div class="blockCard w-24 h-fit rounded-2xl bg-color-5 py-4 px-2">  
         <div class="flex flex-col items-center justify-center">
             <div class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3 rounded-full items-center justify-center">
                 <svg class="w-8 h-8  text-secondary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -14,7 +14,7 @@
 }
 
 @else{
-    <div class="w-24 h-fit rounded-2xl bg-color-5 p-4">  
+    <div class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4">  
         <div class="flex flex-col items-center justify-center">
             <app-avatar [AvatarUrl]="favorit.avatar" [UserName]="favorit.userName" [Size]="'base'"></app-avatar>
             <div class="flex items-center text-pretty text-center justify-items-center mt-2">

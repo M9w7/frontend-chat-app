@@ -10,6 +10,8 @@ import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
 import { MessageState } from './states/message/message.state';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async'
 import { provideAnimations} from '@angular/platform-browser/animations'
+import { UserState } from './states/user/user.state';
+import { ChatState } from './states/chat/chat.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(
       NgxsModule.forRoot([
-        MessageState,
+        MessageState, UserState, ChatState
       ], 
       { developmentMode: true})
     ),

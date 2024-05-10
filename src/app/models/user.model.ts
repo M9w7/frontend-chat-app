@@ -3,7 +3,8 @@ export interface User {
     userName: string;
     avatar: string;
     status: string;
-    friends: string[];
+    favorites: string[];
+    // friends: string[];
   }
   
   export interface Users {
@@ -15,5 +16,5 @@ export interface Friend {
   userName: string;
   avatar: string;
   status: string;
-  chatId: string;
+  // chatId: string;
 }
