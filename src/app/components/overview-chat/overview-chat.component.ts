@@ -3,6 +3,9 @@ import { Chat } from 'src/app/models/chat.model';
 import { Friend } from 'src/app/models/user.model';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { DatePipe, formatDate } from '@angular/common';
+import { Store } from '@ngxs/store';
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { UserState } from 'src/app/states/user/user.state';
 
 @Component({
   selector: 'app-overview-chat',
@@ -17,10 +20,17 @@ export class OverviewChatComponent {
   public friend: Friend = {} as Friend;
   public chat: Chat = {} as Chat;
 
+  constructor(private store: Store) {}
+
   ngOnInit() {
-    // this.friend = this.Chat.participant_ids[0];
-    this.friend = friend;
+    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const friendId = this.Chat.participant_ids.find(id => id !== myUserId);
+    if (friendId) {
+      this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
+    }
     this.chat = this.Chat;
+
+
   }
 
   displayDate(value: string | Date): string | undefined {

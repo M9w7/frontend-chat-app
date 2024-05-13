@@ -49,20 +49,23 @@ export class AvatarComponent {
 
   mapInitialToColor(initial: string): void {
     const colorMap: { [key: string]: string } = {
-      'A-C': 'indigo',
-      'D-F': 'purple',
-      'G-I': 'fuchsia',
-      'J-L': 'pink',
-      'M-O': 'rose',
+      'A-C': 'pink',
+      'D-F': 'fuchsia',
+      'G-I': 'purple',
+      'J-L': 'rose',
+      'M-O': 'violet',
       'P-S': 'emerald',
-      'T-V': 'teal',
-      'W-Z': 'cyan',
+      'T-V': 'cyan',
+      'W-Z': 'teal',
     };
   
     const group = Object.keys(colorMap).find(key => initial.toUpperCase() >= key.split('-')[0] && initial.toUpperCase() <= key.split('-')[1]);
     if (group) {
       this.initialBackgroundColor = `bg-${colorMap[group]}-600`;
       this.initialsColor = `text-${colorMap[group]}-200`;
+    } else {
+      this.initialBackgroundColor = 'bg-sky-600';
+      this.initialsColor = 'text-sky-200';
     }
   }
 

@@ -18,6 +18,11 @@ export namespace UserActions {
   export class ToDataBase {
     static readonly type = '[User] Updating User in database';
   }
+
+  export class SelectFriend {
+    static readonly type = '[User] Select friend';
+    constructor(public userId: string) {}
+  }
 }
 
 

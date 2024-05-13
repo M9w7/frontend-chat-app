@@ -94,4 +94,9 @@ export class ChatState {
   static getChats(state: ChatStateModel): Chat[] {
     return state.chats;
   }
+
+  @Selector([ChatState])
+  static getSelectedChat(state: ChatStateModel): string | null {
+    return state.selectedChat;
+  }
 }

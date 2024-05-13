@@ -74,6 +74,12 @@ export class ChatOverviewComponent {
   public selectChat(chat: Chat) {
     console.log("Selecting Chat", chat)
     this.store.dispatch(new ChatActions.Select(chat.chatId));
+
+    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const friendId = chat.participant_ids.find(id => id !== myUserId);
+    if (friendId) {
+      this.store.dispatch(new UserActions.SelectFriend(friendId));
+    }
     this.router.navigate(['/chat']);
   }
 

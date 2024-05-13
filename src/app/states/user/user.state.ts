@@ -8,6 +8,7 @@ import _ from 'lodash';
 export type UserStateModel = {
   myUser: User;
   myFriends: { [userId: string]: Friend };
+  selectedFriend: Friend | null;
   statusMyUser: "pending" | "loading" | "success" | "error";
   statusMyFriends: "pending" | "loading" | "success" | "error";
   error: string | null;
@@ -16,6 +17,7 @@ export type UserStateModel = {
 const initialState: UserStateModel = {
   myUser: {} as User,
   myFriends: {} as { [userId: string]: Friend},
+  selectedFriend: null,
   statusMyUser: "pending",
   statusMyFriends: "pending",
   error: null
@@ -73,6 +75,15 @@ export class UserState {
     console.log("Sending to database", state.myUser);
   }
 
+  @Action(UserActions.SelectFriend)
+  selectFriend(ctx: StateContext<UserStateModel>, { userId }: UserActions.SelectFriend) {
+    const state = ctx.getState()
+    const selectedFriend = state.myFriends[userId];
+    ctx.patchState({
+      selectedFriend: selectedFriend
+    });
+  }
+
   // @Action(UserActions.UpdateMyFavorites)
   // updateMyFavorites({ getState, patchState }: StateContext<UserStateModel>, { favorites }: UpdateMyFavorites) {
   //   const state = getState();
@@ -128,6 +139,11 @@ export class UserState {
   @Selector([UserState])
   static getMyFriends(state: UserStateModel) : { [userId: string]: Friend } {
     return state.myFriends;
+  }
+
+  @Selector([UserState])
+  static getSelectedFriend(state: UserStateModel) : Friend | null {
+    return state.selectedFriend;
   }
 
   @Selector([UserState])

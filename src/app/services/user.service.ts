@@ -57,7 +57,63 @@ export class UserService {
         avatar: "",
         status: "Hat REST erfunden",
         // chatId: "chat_5"
-      }
+      },
+      {
+        userId: "user_6",
+        userName: "Anna",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_7",
+        userName: "Felix",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_8",
+        userName: "Hans",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_9",
+        userName: "Lisa",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_10",
+        userName: "Michael",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_11",
+        userName: "Pia",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_12",
+        userName: "Tamara",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
+      {
+        userId: "user_13",
+        userName: "Zabrina",
+        avatar: "",
+        status: "Demo User",
+        // chatId: "chat_5"
+      },
     ]
     return myFriends;
   }

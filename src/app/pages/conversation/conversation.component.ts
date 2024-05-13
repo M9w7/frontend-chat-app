@@ -14,6 +14,8 @@ import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
+import { UserState } from 'src/app/states/user/user.state';
+import { Friend } from 'src/app/models/user.model';
 
 
 @Component({
@@ -33,12 +35,13 @@ export class ConversationComponent {
   private scrollButton: any;
   private sendButton: any;
   private height: number = 0;
-  public showEmojis = false;
+  public friend: Friend = {} as Friend;
 
+  public showEmojis = false;
   public messageGroups: MessageGroup[] = [];
   public lastMessageId: string = "";
   public showScrollButton: boolean = false;
-  public userName = "Tim Burkei";
+  public userName = "";
   public avatarUrl = "";
   private marginEmoji = 48;
   public emojiPosition = `bottom-[48px]`;
@@ -58,6 +61,9 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
+    this.userName = this.friend.userName;
+
     this.store.dispatch(new LoadMessagesFromDatabase(1))
     this.store.dispatch(new MessageStream)
     window.addEventListener('scroll', this.handleScroll.bind(this));
