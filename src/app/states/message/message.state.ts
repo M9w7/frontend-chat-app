@@ -120,9 +120,9 @@ export class MessageState {
 
 @Action(AddMessage)
 addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
-  const state = ctx.getState();
+  const state = ctx.  getState();
   const lastGroupId: string = Object.keys(state.messageGroups).sort().pop()?.toString() ?? '';  
-  const lastGroup = state.messageGroups[lastGroupId!];
+  let lastGroup = state.messageGroups[lastGroupId!];
   // const lastGroup = getLastMessageGroup(state);
 
   if (!state.messageGroups || !lastGroup) {

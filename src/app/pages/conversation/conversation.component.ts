@@ -7,7 +7,7 @@ import { MessageState } from 'src/app/states/message/message.state';
 import { MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { MessageStream } from 'src/app/states/message/message.actions';
+import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
@@ -58,6 +58,7 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    this.store.dispatch(new LoadMessagesFromDatabase(1))
     this.store.dispatch(new MessageStream)
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.scrollButton = document.querySelector(".scrollButton");

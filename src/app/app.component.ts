@@ -44,7 +44,6 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
-    this.store.dispatch(new LoadMessagesFromDatabase(1))
     this.store.dispatch(new UserActions.FetchMyUser)
     this.store.dispatch(new UserActions.FetchMyFriends)
 
