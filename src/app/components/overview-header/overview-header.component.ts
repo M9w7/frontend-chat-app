@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { AvatarComponent } from '../avatar/avatar.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-overview-header',
@@ -15,10 +16,19 @@ export class OverviewHeaderComponent {
 public userName: string = "";
 public avatarUrl: string = "";
 
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
     this.userName = this.UserName;
     this.avatarUrl = this.AvatarUrl;
+  }
+
+  public showProfile() {
+    console.log("Show Profile");
+    this.router.navigate(['/profile']);
+  }
+
+  public createChat() {
+    this.router.navigate(['/friends']);
   }
 }
