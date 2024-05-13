@@ -8,6 +8,7 @@ import Sortable from 'sortablejs';
 import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
 import { User } from '@auth0/auth0-angular';
 import { Subject } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-overview-favorite-list',
@@ -17,14 +18,16 @@ import { Subject } from 'rxjs';
   styleUrl: './overview-favorite-list.component.css'
 })
 export class OverviewFavoriteListComponent {
-  constructor(private store: Store) { }
   public favorites$ = this.store.select(UserState.getMyFavorites);
   private sortableList: HTMLElement = document.getElementById('sortable-list') as HTMLElement;
   private deleteZone = document.getElementsByClassName('deleteZone')[0] as HTMLElement;
-
+  
   private destroy$ = new Subject<void>();
   private favoritSortable: Sortable | null = null;
   private favoritesHaveChanged: boolean = false;
+  
+  
+  constructor(private store: Store, private router: Router) { }
 
   ngOnInit() {
 
@@ -67,5 +70,10 @@ export class OverviewFavoriteListComponent {
     const favorites = this.store.selectSnapshot(UserState.getMyFavorites)
     const userId = favorites[index].userId
     this.store.dispatch(new FavoriteActions.Remove(userId));
+  }
+
+  showChat(favorite: Friend) {
+    this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
+    this.router.navigate(['/chat']);  
   }
 }
