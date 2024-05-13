@@ -9,17 +9,18 @@ import { Chat } from 'src/app/models/chat.model';
 import { Friend, User } from 'src/app/models/user.model';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { MessageState } from 'src/app/states/message/message.state';
-import { FetchMyFriends } from 'src/app/states/user/user.actions';
+import { FetchMyFriends, UpdateMyFavorites } from 'src/app/states/user/user.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
 import { Router } from '@angular/router';
+import { FavoritModalComponent } from 'src/app/components/favorit-modal/favorit-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
 
 
 @Component({
   selector: 'app-chat-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoritComponent, OverviewChatComponent],
+  imports: [OverviewHeaderComponent, OverviewFavoritComponent, OverviewChatComponent, FavoritModalComponent],
   templateUrl: './chat-overview.component.html',
   styleUrl: './chat-overview.component.css'
 })
@@ -29,9 +30,13 @@ export class ChatOverviewComponent {
   public favoritList: Friend[] = [];
   public chats: Chat[] = [];
   public hideDeleteZone: boolean = true;
+  public hideFavoriteModal: boolean = true;
+  public placeholderFavorit = {userId: "", userName: "placeholder", avatar: "", status: ""}
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
+  private favoritSortable: Sortable | null = null;
+  private deleteZoneSortable: Sortable | null = null;
 
   constructor(private store: Store, private router: Router) { }
 
@@ -47,23 +52,30 @@ export class ChatOverviewComponent {
       this.myUser = myUser;
     });
 
-    this.store.select(UserState.getMyFriendsStatus)
+    this.store.select(UserState.getMyUser)
     .pipe(
       distinctUntilChanged(),
       takeUntil(this.destroy$),
-      filter((state: string) => state === "success")
+      filter((myUser: User) => myUser.favorites.length > 0)
     )
-    .subscribe(() => {
-      this.myUser.favorites.forEach((userId: string) => {
-        console.log("UserId", userId)
+    .subscribe((myUser: User) => {
+      this.userName = myUser.userName;
+      this.avatarUrl = myUser.avatar;
+      this.myUser = myUser;
+      console.log("Favorite List 1", this.favoritList)
+      this.favoritList = [{userId: "", userName: "", avatar: "", status: ""}];
+      console.log("Favorite List 2", this.favoritList)
+      myUser.favorites.forEach((userId: string) => {
         const friend: Friend = this.store.selectSnapshot(UserState.getFriendById)(userId)
         console.log("Friend", friend)
           if (friend) {
-            this.favoritList.push(friend);
+            this.favoritList.unshift(friend);
           }
       });
-      this.favoritList.push({userId: "", userName: "", avatar: "", status: ""});
+      console.log("Favorite List 3", this.favoritList)
+      // this.favoritList.push({userId: "", userName: "", avatar: "", status: ""});
     });
+
 
     this.store.select(ChatState.getChats)
     .pipe(
@@ -76,11 +88,6 @@ export class ChatOverviewComponent {
     });
 
 
-
-    // this.favoritList = friends;
-    // this.favoritList.push({userId: "", userName: "", avatar: "", status: "", chatId: ""});
-    // this.chats = chats;
-
     const favoritRow: HTMLElement = document.getElementById('favorit-row') as HTMLElement;
     const deleteZone: HTMLElement = document.getElementsByClassName('deleteZone')[0] as HTMLElement;
     this.initializeSortable(favoritRow, deleteZone);
@@ -92,7 +99,7 @@ export class ChatOverviewComponent {
   }
 
   initializeSortable(favoritRow: HTMLElement, deleteZone: HTMLElement) {
-    new Sortable(favoritRow, {
+    this.favoritSortable = new Sortable(favoritRow, {
       group: {
         name: 'shared',
         put: false
@@ -100,12 +107,14 @@ export class ChatOverviewComponent {
       animation: 150,
       filter: '.blockCard', // 'blockCard' class is not draggable
       direction: 'horizontal',
+      // sort: false,
       onEnd: (evt) => this.handleEnd(evt, favoritRow, deleteZone),
       onStart: () => this.handleStart(deleteZone),
       onRemove: (evt) => this.handleRemove(evt, this.favoritList, deleteZone),
       onMove: (evt) => this.handleMove(evt, deleteZone)
     });
-    new Sortable(deleteZone, {
+  
+    this.deleteZoneSortable = new Sortable(deleteZone, {
       group: 'shared',
       animation: 150,
     });
@@ -114,14 +123,17 @@ export class ChatOverviewComponent {
   handleEnd(evt: Sortable.SortableEvent, favoritRow: HTMLElement, deleteZone: HTMLElement) {
     const addButton = favoritRow.querySelector('.blockCard')?.parentElement?.parentElement;
     deleteZone.classList.add('hidden');
-    if (evt.newIndex && addButton) {
+
+    if (evt.newIndex && addButton && favoritRow.children.length > 1) {
       if (evt.item && evt.newIndex >= Array.from(favoritRow.children).indexOf(addButton)) {
+        console.log("Inserting before addButton")
         favoritRow.insertBefore(evt.item, addButton);
       }
     }
   }
 
   handleStart(deleteZone: HTMLElement) {
+    console.log("handleStart START")
     deleteZone.classList.remove('hidden');
     deleteZone.classList.add('border-dashed');
     deleteZone.style.boxShadow = "none"
@@ -129,13 +141,19 @@ export class ChatOverviewComponent {
   }
 
   handleRemove(evt: Sortable.SortableEvent, favoritList: Friend[], deleteZone: HTMLElement) {
-    this.favoritList.splice(evt.oldIndex!, 1);  
     deleteZone.classList.remove('border-4');
     deleteZone.classList.remove('border-error-3');
-    console.log("new Favs", favoritList)
+    const newFavorites = favoritList.filter((friend: Friend, index: number) => index !== evt.oldIndex && index !== favoritList.length - 1);
+    this.deleteSecondSortable();
+    
+    if (newFavorites.length === 0) {
+      this.favoritList = [{userId: "", userName: "", avatar: "", status: ""}];
+    }
+    this.store.dispatch(new UpdateMyFavorites(newFavorites.map(friend => friend.userId)));
   }
 
   handleMove(evt: Sortable.MoveEvent, deleteZone: HTMLElement) {
+    console.log("handleMove START")
     if (evt.to === deleteZone) {
       console.log("Moving to deleteZone")
       deleteZone.classList.remove('border-dashed');
@@ -153,78 +171,25 @@ export class ChatOverviewComponent {
     }
   }
 
+  deleteSecondSortable() {
+      if (this.deleteZoneSortable) {
+        const deleteZoneElements = document.getElementsByClassName('deleteZone')[0].children;
+        for (let i = 0; i < deleteZoneElements.length -1; i++) {
+          deleteZoneElements[i].remove();
+        }
+        console.log("DeleteZoneElements", deleteZoneElements)
+      }
+  }
+
   public selectChat(chat: Chat) {
     console.log("Selecting Chat", chat)
     this.store.dispatch(new ChatActions.Select(chat.chatId));
     this.router.navigate(['/chat']);
   }
+
+  public toggleFavoritModal() { 
+    this.hideFavoriteModal = this.hideFavoriteModal;
+  }
 }
 
-
-
-// const friends: Friend[] = [
-//   {
-//     userId: "2",
-//     userName: "Tim Burkei",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   },
-//   {
-//     userId: "3",
-//     userName: "MoritzKönigDerTiksUndToks RennernklsNDSLKMCLÖSmcdlösmclönklNCLKÖNLKÖCMKLSMCLKMSDCKLSDCMKLSDMCKLSDMCKLDSMCKLDSMCKLsmdcklmsdklcmsdklcmsdklcmklscmklsMCDKLsmcklmsdklcmsklc",
-//     avatar: "",
-//     status: "Dropshipping Guru",
-//     // chatId: "1",
-//   },
-//   {
-//     userId: "4",
-//     userName: "Niklas",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   },
-//   {
-//     userId: "5",
-//     userName: "Jhonny",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-//   {
-//     userId: "6",
-//     userName: "Anna",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-//   {
-//     userId: "6",
-//     userName: "Darwin",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-//   {
-//     userId: "6",
-//     userName: "Gertrud",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-//   {
-//     userId: "6",
-//     userName: "Paul",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-//   {
-//     userId: "6",
-//     userName: "Winfried",
-//     avatar: "",
-//     status: "Busy",
-//     // chatId: "1",
-//   }, 
-// ]
 

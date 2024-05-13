@@ -38,7 +38,6 @@ export class AvatarComponent {
         this.UserName = this.UserName.toUpperCase();
         this.userInitials = this.UserName[0];
       }
-      console.log(this.userInitials);
       this.mapInitialToColor(this.userInitials);
     }
     

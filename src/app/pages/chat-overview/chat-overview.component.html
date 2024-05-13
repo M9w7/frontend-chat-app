@@ -1,5 +1,3 @@
-<app-overview-header [AvatarUrl]="avatarUrl" [UserName]="userName"></app-overview-header>
-
 <!-- <form class="flex items-center max-w-lg mx-auto">   
     <label for="search" class="sr-only">Search</label>
     <div class="relative w-full flex items-center px-4">
@@ -12,19 +10,28 @@
     </div>
 </form> -->
 
+<app-overview-header [AvatarUrl]="avatarUrl" [UserName]="userName"></app-overview-header>
 <div id="favorit-row" class="overview-favorit-list flex flex-row overflow-x-auto pr-4 mt-2">
-      
-    @for (favorit of favoritList; track favorit; let last = $last) {
-        @if (last) {
-            <div class="ml-4 my-4">
-                <app-overview-favorit [Favorit]="favorit" [Last]="true"></app-overview-favorit>
-            </div>
-        } 
-        @else {
-            <div class="ml-4 my-4 shake-on-load">
-                <app-overview-favorit [Favorit]="favorit"></app-overview-favorit>
-            </div>
+
+    @if(favoritList.length > 1) {
+
+        @for (favorit of favoritList; track favorit; let last = $last) {
+            @if (last) {
+                <div class="ml-4 my-4">
+                    <app-overview-favorit [Favorit]="favorit" [Last]="true"></app-overview-favorit>
+                  </div>
+            } 
+            @else {
+                <div class="ml-4 my-4 shake-on-load">
+                    <app-overview-favorit [Favorit]="favorit"></app-overview-favorit>
+                </div>
+            }
         }
+    }
+    @else {
+        <div class="ml-4 my-4">
+            <app-overview-favorit [Favorit]="placeholderFavorit" [Last]="true"></app-overview-favorit>
+          </div>
     }
 </div>
 
@@ -58,3 +65,22 @@
         </div>
     </div>
 </div>
+
+    <div class="w-full p-4 sm:p-8">
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Older</h4>
+            <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
+                View all
+            </a> -->
+    </div>
+    <div class="flex flex-col mt-4">
+        <div class="flow-root divide-y divide-color-1">
+            <ul role="list">
+                @for (chat of chats; track chat; let i = $index) {
+                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)"></app-overview-chat>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <app-favorit-modal [class]="{'hidden': !hideFavoriteModal}"></app-favorit-modal>

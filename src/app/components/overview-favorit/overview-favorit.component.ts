@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { Friend } from 'src/app/models/user.model';
 import { AvatarComponent } from '../avatar/avatar.component';
+import { Store } from '@ngxs/store';
+import { ShowFavoritModal } from 'src/app/states/component/component.action';
 
 @Component({
   selector: 'app-overview-favorit',
@@ -10,11 +12,11 @@ import { AvatarComponent } from '../avatar/avatar.component';
   styleUrl: './overview-favorit.component.css'
 })
 export class OverviewFavoritComponent {
-@Input() Favorit: Friend = {} as Friend;
-@Input() Last: boolean = false;
-public favorit: Friend = {} as Friend;
-public last: boolean = false;
-  constructor() {}
+  @Input() Favorit: Friend = {} as Friend;
+  @Input() Last: boolean = false;
+  public favorit: Friend  = {} as Friend;
+  public last: boolean = false;
+  constructor(private store: Store) {}
 
   ngOnInit() {
     this.favorit = this.Favorit;
@@ -23,6 +25,10 @@ public last: boolean = false;
 
   getShortName(name: string): string {
     return name.split(" ")[0];
+  }
+
+  toogleModal() {
+    this.store.dispatch(new ShowFavoritModal());
   }
 
 }

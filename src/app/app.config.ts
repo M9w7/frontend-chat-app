@@ -12,6 +12,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideAnimations} from '@angular/platform-browser/animations'
 import { UserState } from './states/user/user.state';
 import { ChatState } from './states/chat/chat.state';
+import { ComponentState } from './states/component/component.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,7 +28,7 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(
       NgxsModule.forRoot([
-        MessageState, UserState, ChatState
+        MessageState, UserState, ChatState, ComponentState
       ], 
       { developmentMode: true})
     ),

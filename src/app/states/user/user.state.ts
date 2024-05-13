@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { FetchMyFriends, FetchMyUser, UpdateMyUser } from './user.actions';
+import { FetchMyFriends, FetchMyUser, UpdateMyFavorites, UpdateMyUser } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
@@ -64,6 +64,16 @@ export class UserState {
         ...state.myUser,
         ...updates
       }
+    });
+  }
+
+  @Action(UpdateMyFavorites)
+  updateMyFavorites({ getState, patchState }: StateContext<UserStateModel>, { favorites }: UpdateMyFavorites) {
+    const state = getState();
+    let myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
+    myUser.favorites = favorites;
+    patchState({
+      myUser: myUser
     });
   }
 

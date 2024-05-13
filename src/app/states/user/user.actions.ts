@@ -12,3 +12,8 @@ export class UpdateMyUser {
   static readonly type = '[User] Update my user';
   constructor(public updates: Partial<User>) {}
 }
+
+export class UpdateMyFavorites {
+  static readonly type = '[User] Update my favorites';
+  constructor(public favorites: string[]) {}
+}
