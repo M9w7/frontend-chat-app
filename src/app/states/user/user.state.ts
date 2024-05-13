@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { FetchMyFriends, FetchMyUser, UpdateMyFavorites, UpdateMyUser } from './user.actions';
+import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
@@ -29,7 +29,7 @@ const initialState: UserStateModel = {
 export class UserState {
   constructor(private userService: UserService) { }
 
-  @Action(FetchMyUser)
+  @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
     patchState({
       statusMyUser: "loading"
@@ -43,7 +43,7 @@ export class UserState {
     });
   }
 
-  @Action(FetchMyFriends)
+  @Action(UserActions.FetchMyFriends)
   fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
     patchState({
       statusMyFriends: "loading"
@@ -56,8 +56,8 @@ export class UserState {
     });
   }
 
-  @Action(UpdateMyUser)
-  updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UpdateMyUser) {
+  @Action(UserActions.UpdateMyUser)
+  updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
     const state = getState();
     patchState({
       myUser: {
@@ -67,19 +67,62 @@ export class UserState {
     });
   }
 
-  @Action(UpdateMyFavorites)
-  updateMyFavorites({ getState, patchState }: StateContext<UserStateModel>, { favorites }: UpdateMyFavorites) {
+  @Action(UserActions.ToDataBase)
+  toDataBase({ getState }: StateContext<UserStateModel>) {
+    const state = getState();
+    console.log("Sending to database", state.myUser);
+  }
+
+  // @Action(UserActions.UpdateMyFavorites)
+  // updateMyFavorites({ getState, patchState }: StateContext<UserStateModel>, { favorites }: UpdateMyFavorites) {
+  //   const state = getState();
+  //   let myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
+  //   myUser.favorites = favorites;
+  //   patchState({
+  //     myUser: myUser
+  //   });
+  // }
+
+  @Action(FavoriteActions.Add)
+  addFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Add) {
     const state = getState();
     let myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
-    myUser.favorites = favorites;
+    myUser.favorites = [userId, ...myUser.favorites];
     patchState({
       myUser: myUser
     });
   }
 
+  @Action(FavoriteActions.UpdateOrder)
+  updateFavoriteOrder(ctx: StateContext<UserStateModel>, { favorites }: FavoriteActions.UpdateOrder) {
+    const state = ctx.getState();
+    ctx.patchState({
+      myUser: {
+        ...state.myUser,
+        favorites: favorites
+      }
+    });
+  }
+
+  @Action(FavoriteActions.Remove)
+  removeFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Remove) {
+    const state = getState();
+    let myUser: User = { ...state.myUser };
+    myUser.favorites = myUser.favorites.filter((favoriteUserId: string) => favoriteUserId !== userId);
+    patchState({
+      myUser: myUser
+    });
+  }
+
+  
  @Selector([UserState]) 
  static getMyUser(state: UserStateModel) : User {
     return state.myUser;
+  }
+
+  @Selector([UserState])
+  static getMyFavorites(state: UserStateModel): Friend[] {
+    return state.myUser.favorites.map(favoriteId => state.myFriends[favoriteId]);
   }
 
   @Selector([UserState])

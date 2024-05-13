@@ -1,4 +1,4 @@
-<div id="favorit-modal" data-modal-placement="center-center" tabindex="-1"
+<div id="favorite-modal" data-modal-placement="center-center" tabindex="-1"
     class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
     <div class="relative p-6 w-full max-w-md">
         <div class="relative bg-surface rounded-lg shadow ">
@@ -14,11 +14,11 @@
             </button>
             <div class="p-6 md:p-5 text-center flex flex-col h-full">
                 <h3 class="mb-5 text-lg font-normal text-onSurface">Select new Favorit</h3>
-                <div id="favorit-modal-list" class="flex flex-col my-4 overflow-auto flex-grow max-h-96">
+                <div id="favorite-modal-list" class="flex flex-col my-4 overflow-auto flex-grow max-h-96">
                     <div class="flow-root divide-y divide-color-1 ">
                         <ul role="list">
                             @for(friend of friends; track friend; let i = $index) {
-                            <li id="friend-{{i}}" [attr.index]="i"[attr.userName]="friend.userName" [attr.data-selected]="isSelected(i)" (click)="toggleFavorite(i)" class="py-3 sm:py-3">
+                            <li id="friend-{{i}}" [attr.index]="i" [attr.userName]="friend.userName" (click)="toggleFavorite(i)" class="py-3 sm:py-3">
                                 <div class="flex items-center justify-between">
                                     <div class="flex flex-row">
                                         <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.userName"[Size]="'small'"></app-avatar>
@@ -28,9 +28,9 @@
                                                 friend.status }}</span>
                                         </div>
                                     </div>
-                                    @if(isSelected(i)){
-                                        <svg [class]="isSelected(i) ? 'fill-error-3': 'text-color-3'"
-                                            class="w-6 h-6 fill-error-3 text-error-3" aria-hidden="true"
+                                    
+                                    @if(isAlreadyFavorite(getUserIdByIndex(i))){
+                                        <svg class="w-6 h-6 fill-error-3 text-error-3" aria-hidden="true"
                                             xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
                                             viewBox="0 0 24 24">
                                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
@@ -57,7 +57,7 @@
                   <button data-modal-hide="popup-modal" type="button" (click)="closeModal()"
                       class="min-w-24 mr-4 py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 bg-white rounded-xl hover:bg-error-3 hover:text-color-1 focus:z-10 justify-center items-center">Cancel</button>
                   <button data-modal-hide="popup-modal" type="button" (click)="saveFavorites()" 
-                      class="min-w-24 text-white bg-primary-3 hover:bg-primary-3/80 font-medium rounded-xl text-sm inline-flex items-center px-5 py-2.5 text-center justify-center">Add</button>
+                      class="min-w-24 text-white bg-primary-3 hover:bg-primary-3/80 font-medium rounded-xl text-sm inline-flex items-center px-5 py-2.5 text-center justify-center">Save</button>
                 </div>
             </div>
         </div>

@@ -11,7 +11,7 @@ import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
 import { LoadMessagesFromDatabase, MessageStream } from './states/message/message.actions';
 import { Store } from '@ngxs/store';
-import { FetchMyFriends, FetchMyUser } from './states/user/user.actions';
+import { UserActions } from './states/user/user.actions';
 import { Chats as ChatActions } from './states/chat/chat.actions';
 import { set } from 'lodash';
 
@@ -45,8 +45,8 @@ export class AppComponent {
   ngOnInit(): void {
     initFlowbite();
     this.store.dispatch(new LoadMessagesFromDatabase(1))
-    this.store.dispatch(new FetchMyUser)
-    this.store.dispatch(new FetchMyFriends)
+    this.store.dispatch(new UserActions.FetchMyUser)
+    this.store.dispatch(new UserActions.FetchMyFriends)
 
     this.store.dispatch(new ChatActions.FetchAll());
 

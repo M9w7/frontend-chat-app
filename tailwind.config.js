@@ -25,7 +25,9 @@ module.exports = {
         onPrimary: "#bde0ff",
         onSecondary: "#ebecfc",
         
-        color: {"1": "#FFFFFF", "2": "#B1AFB1", "3": "#635F5F", "4": "#292C2C", "5": "#0e1010"},
+        // color: {"1": "#FFFFFF", "2": "#B1AFB1", "3": "#635F5F", "4": "#292C2C", "5": "#0e1010"},
+        color: {"1": "#FFFFFF", "2": "#B1AFB1", "3": "#635F5F", "4": "#292C2C", "5": "#141717"},
+
         
         // error: {"1":"#feb2b2","2":"#e53e3e","3":"#9b2c2c"},
         error: {"1":"#fcccd0","2":"#f3767f","3":"#e63946"},

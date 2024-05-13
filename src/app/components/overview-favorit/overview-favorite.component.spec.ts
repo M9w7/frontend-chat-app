@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FavoritModalComponent } from './favorit-modal.component';
+import { OverviewFavoritComponent } from './overview-favorite.component';
 
-describe('FavoritModalComponent', () => {
-  let component: FavoritModalComponent;
-  let fixture: ComponentFixture<FavoritModalComponent>;
+describe('OverviewFavoritComponent', () => {
+  let component: OverviewFavoritComponent;
+  let fixture: ComponentFixture<OverviewFavoritComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FavoritModalComponent]
+      imports: [OverviewFavoritComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(FavoritModalComponent);
+    fixture = TestBed.createComponent(OverviewFavoritComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
