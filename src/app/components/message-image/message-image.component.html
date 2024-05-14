@@ -2,14 +2,14 @@
     @for (imageUrl of imageUrls; track imageUrl; let i = $index) {
         <div class="group relative">
             @if (imageUrls.length > 4 && i === 3) {
-                <button class="absolute w-full h-full bg-gray-900/90 hover:bg-gray-900/50 transition-all duration-300 rounded-lg flex items-center justify-center">
+                <button class="absolute w-full h-full bg-gray-900/90 hover:bg-gray-900/50 transition-all duration-300 rounded-xl flex items-center justify-center">
                     <span class="text-xl font-medium text-white">+{{imageUrls.length - 4}}</span>
                   </button>
             }
             @if (i < 4) {
-                <div class="absolute w-full h-full bg-gray-900/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg flex items-center justify-center">
+                <div class="absolute w-full h-full bg-gray-900/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl flex items-center justify-center">
                 </div>
-                <img src="{{ imageUrl }}" class="rounded-lg max-h-72" />
+                <img src="{{ imageUrl }}" class="rounded-xl max-h-72" />
             }
         </div>
     }
