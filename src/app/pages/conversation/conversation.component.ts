@@ -4,7 +4,7 @@ import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
-import { MessageGroup } from 'src/app/models/message.model';
+import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
@@ -16,7 +16,10 @@ import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { UserState } from 'src/app/states/user/user.state';
 import { Friend } from 'src/app/models/user.model';
-
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Socket } from 'socket.io-client';
+import { SocketActions } from 'src/app/states/socket/socket.actions';
+import { MessageEvent } from 'src/app/states/socket/socket.state';
 
 @Component({
   selector: 'app-conversation',
@@ -64,8 +67,13 @@ export class ConversationComponent {
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
     this.userName = this.friend.userName;
 
-    this.store.dispatch(new LoadMessagesFromDatabase(1))
-    this.store.dispatch(new MessageStream)
+    this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
+      if (status === 'success') {
+        this.store.dispatch(new LoadMessagesFromDatabase(1))
+        this.store.dispatch(new MessageStream)
+      }
+    });
+
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.scrollButton = document.querySelector(".scrollButton");
     this.scrollButton.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
@@ -182,9 +190,34 @@ export class ConversationComponent {
     if (this.messageForm.get('message')?.status === 'INVALID') {
       return;
     }
-    const message = this.messageForm.get('message')?.value;
-    console.log(message);
-    // this.store.dispatch(new SendMessage(message));
+    const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+    const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
+
+    if (selectedChat && myId && receiverId) {
+      const text = this.messageForm.get('message')?.value;
+      let newMessage: Message = {
+        messageId: selectedChat.chatId + "-" + myId + "-" + new Date().getTime(),
+        chatId: '1',
+        senderId: myId,
+        receiverId: receiverId,
+        // receiverId: "auth0|661be1a82875554618de88bd",
+        timestamp: new Date(),
+        type: 'text',
+        textMessage: text,
+        imageUrls: [],
+        sendingState: 'sending'
+      };
+
+      let messageEvent: MessageEvent = {
+        type: "sending",
+        message: newMessage,
+        error: null
+      }
+
+      console.log(messageEvent);
+      this.store.dispatch(new SocketActions.Message(messageEvent));
+    }
     this.messageForm.reset();
     this.setTextAreaHeight();
   }

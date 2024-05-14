@@ -2,8 +2,24 @@ import { Chat } from "src/app/models/chat.model";
 
 export const chatData: Chat[] = [
   {
+    chatId: "0",
+    participantIds: ["google-oauth2|109787891383526562316", "auth0|661be1a82875554618de88bd"],
+    lastMessage: {
+      chatId: "0",
+      receiverId: "auth0|661be1a82875554618de88bd",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Demo für Realtime ⚡️",
+      timestamp: new Date(Date.now()),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
     chatId: "1",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_1"],
+    participantIds: ["user_1", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "1",
       receiverId: "1",
@@ -19,7 +35,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "2",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_2"],
+    participantIds: ["user_2", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "1",
       receiverId: "1",
@@ -35,7 +51,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "3",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_3"],
+    participantIds: ["user_3", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "3",
       receiverId: "1",
@@ -51,7 +67,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "4",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_4"],
+    participantIds: ["user_4", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "4",
       receiverId: "1",
@@ -67,7 +83,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "5",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_5"],
+    participantIds: ["user_5", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "5",
       receiverId: "1",
@@ -83,7 +99,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "6",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_6"],
+    participantIds: ["user_6", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "6",
       receiverId: "1",
@@ -99,7 +115,7 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "7",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_7"],
+    participantIds: ["user_7", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "7",
       receiverId: "1",

@@ -2,7 +2,7 @@ import { Message } from './message.model';
 
 export interface Chat {
   chatId: string;
-  participant_ids: string[];
+  participantIds: string[];
   lastMessage: Message | null ;
   event: "delete" | "create" | "update";
 }

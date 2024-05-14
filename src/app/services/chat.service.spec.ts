@@ -23,7 +23,7 @@ describe('ChatService', () => {
     it('should create a chat', async () => {
       const newChat: Chat = {
         chatId: 'new_chatId',
-        participant_ids: ['participant_id1', 'participant_id2'], 
+        participantIds: ['participant_id1', 'participant_id2'], 
         last_message: {
           messageId: '',
           chatId: '',

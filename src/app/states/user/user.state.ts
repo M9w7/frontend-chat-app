@@ -4,6 +4,8 @@ import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
+import { AuthService } from '@auth0/auth0-angular';
+import { take } from 'rxjs';
 
 export type UserStateModel = {
   myUser: User;
@@ -29,7 +31,7 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService) { }
+  constructor(private userService: UserService, public authService: AuthService,) { }
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
@@ -37,12 +39,59 @@ export class UserState {
       statusMyUser: "loading"
     });
 
-    const myUser = this.userService.demoEndpointMyUser();
-    console.log(myUser)
-    patchState({
-      myUser,
-      statusMyUser: "success"
-    });
+    // const myUser = this.userService.demoEndpointMyUser();
+    // console.log(myUser)
+
+    this.authService.user$.pipe(
+      take(1)
+    ).subscribe(user => {
+      const myUser: User = {
+        userId: user?.sub!,
+        userName: user?.name!,
+        avatar: "",
+        status: "Doing Frontend Stuff",
+        favorites: ["user_1", "user_2", "user_3"]
+      }
+      patchState({
+        myUser,
+        statusMyUser: "success"
+      });
+    })
+
+    //   map(user => {
+    //     let userId = "user_1";
+    //     let eMail = "";
+    //     let userName = "Eric Bernet";
+    
+    //     if (user && user.sub && user.email) {
+    //       userId = user.sub;
+    //       eMail = user.email;
+          
+    //       if (userId === "google-oauth2|109787891383526562316") {
+    //         userName = "Google Eric";
+    //       } else if (userId === "auth0|661be1a82875554618de88bd") {
+    //         userName = "Auth0 Eric";
+    //       } else {
+    //         userName = "Eric Bernet";
+    //       }
+      
+    //       const myUser: User = {
+    //         userId: userId,
+    //         userName: userName,
+    //         avatar: "",
+    //         status: "Doing Frontend Stuff",
+    //         favorites: ["user_1", "user_2", "user_3"]
+    //       }
+    //       return myUser;
+    //     }
+    //     return defaultUser;
+    //   })
+    // );
+    
+    // patchState({
+    //   myUser,
+    //   statusMyUser: "success"
+    // });
   }
 
   @Action(UserActions.FetchMyFriends)

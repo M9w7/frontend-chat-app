@@ -9,6 +9,7 @@ import { messagesDemo } from 'src/app/data/demo/messages';
 import { last } from 'rxjs';
 import { StateOperator, append, patch, updateItem } from '@ngxs/store/operators';
 import _, { Dictionary, get } from 'lodash';
+import { UserState } from '../user/user.state';
 
 
 export type MessageStateModel = {
@@ -35,19 +36,21 @@ const initialState: MessageStateModel = {
 
 @Injectable()
 export class MessageState {
-
-  //TODO: Use a service to get the userId
-  public myId = "1";
-  
-
-  constructor(private messageService: MessageService, private store: Store) { }
+  private myId: string = '';
+  constructor(private messageService: MessageService, private store: Store) { 
+    this.store.select(state => state.userState.user).subscribe(user => {
+      this.myId = user?.userId ?? '';
+    });
+  }
 
 
   @Action(LoadMessagesFromDatabase)
-  loadMessages({ patchState }: StateContext<MessageStateModel>) {
-    patchState({
+  loadMessages(ctx: StateContext<MessageStateModel>) {
+    ctx.patchState({
       status: "loading",
     });
+
+    const myId: string = this.store.selectSnapshot(UserState.getMyUser).userId;
 
     const messages = this.messageService.demoDatabase(); 
   
@@ -59,7 +62,8 @@ export class MessageState {
       if (index === 0) {
         // Die erste Nachricht startet eine neue Gruppe
         messageIdToGroupId[message.messageId] = `${groupId}`;
-        return [createMessageGroup(this.myId, `${groupId}`, message)];
+        
+        return [createMessageGroup(myId, `${groupId}`, message)];
       }
   
       const prevMessage = array[index - 1];
@@ -75,13 +79,14 @@ export class MessageState {
         // Startet eine neue Gruppe
         groupId++;
         messageIdToGroupId[message.messageId] = `${groupId}`;
-        groups.push(createMessageGroup(this.myId, `${groupId}`, message));
+        
+        groups.push(createMessageGroup(myId, `${groupId}`, message));
       }
   
       return groups;
     }, []);
 
-    patchState({
+    ctx.patchState({
       messageGroups: _.fromPairs(sortedMessages.map(group => [group.groupId, group])),
       messageIndex: messageIdToGroupId,
       lastMessageId: sortedMessages[sortedMessages.length - 1].messages[sortedMessages[sortedMessages.length - 1].messages.length - 1].messageId,
@@ -120,14 +125,17 @@ export class MessageState {
 
 @Action(AddMessage)
 addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
-  const state = ctx.  getState();
+  const state = ctx.getState();
   const lastGroupId: string = Object.keys(state.messageGroups).sort().pop()?.toString() ?? '';  
   let lastGroup = state.messageGroups[lastGroupId!];
   // const lastGroup = getLastMessageGroup(state);
 
+  const myId: string = this.store.selectSnapshot(UserState.getMyUser).userId;
+
   if (!state.messageGroups || !lastGroup) {
     // Erstellt eine neue Gruppe
-    const newGroup = createMessageGroup(this.myId, "0", payload);
+    
+    const newGroup = createMessageGroup(myId, "0", payload);
     ctx.patchState({
       messageGroups: { "0": newGroup },
       messageIndex: { [payload.messageId]: "0" },
@@ -148,7 +156,8 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
     } else {
       // Erstellt eine neue Gruppe
       const newGroupId = (parseInt(lastGroupId) + 1).toString();
-      const newGroup = createMessageGroup(this.myId, newGroupId, payload);
+      
+      const newGroup = createMessageGroup(myId, newGroupId, payload);
       ctx.patchState({
         messageGroups: { ...state.messageGroups, [newGroupId]: newGroup },
         messageIndex: { ...state.messageIndex, [payload.messageId]: newGroupId },

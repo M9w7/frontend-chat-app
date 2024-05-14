@@ -15,14 +15,16 @@
 }
 
 @else{
-    <div id="{{index}}" class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
-        <div class="flex flex-col items-center justify-center">
-            <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.userName" [Size]="'base'"></app-avatar>
-            <div class="flex items-center text-pretty text-center justify-items-center mt-2">
-                <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorite.userName) }}</span>
+    @if(favorite) {
+        <div id="{{index}}" class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
+            <div class="flex flex-col items-center justify-center">
+                <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.userName" [Size]="'base'"></app-avatar>
+                <div class="flex items-center text-pretty text-center justify-items-center mt-2">
+                    <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorite.userName) }}</span>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }
 
 

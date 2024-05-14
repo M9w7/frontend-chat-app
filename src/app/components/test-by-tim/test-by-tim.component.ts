@@ -100,7 +100,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
   deleteChat() {
     let chat: Chat = {
       chatId: this.chatId,
-      participant_ids: [this.socketService.getSenderId(), this.recipientId],
+      participantIds: [this.socketService.getSenderId(), this.recipientId],
       lastMessage: null,
       event: "update",
     };

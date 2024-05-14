@@ -14,6 +14,7 @@ import { Store } from '@ngxs/store';
 import { UserActions } from './states/user/user.actions';
 import { Chats as ChatActions } from './states/chat/chat.actions';
 import { set } from 'lodash';
+import { User } from './models/user.model';
 
 
 @Component({
@@ -45,14 +46,20 @@ export class AppComponent {
   ngOnInit(): void {
     initFlowbite();
     this.store.dispatch(new UserActions.FetchMyUser)
-    this.store.dispatch(new UserActions.FetchMyFriends)
 
-    this.store.dispatch(new ChatActions.FetchAll());
+    this.store.select(state => state.user.myUser).subscribe((user: User) => {
+      if (user.userId) {
+        this.store.dispatch(new UserActions.FetchMyFriends)
+        this.store.dispatch(new ChatActions.FetchAll());
+      }
+    });
+
+
 
     setTimeout(() => {
     this.store.dispatch(new ChatActions.Add({
       chatId: "100",
-      participant_ids: ["google-oauth2|109664516804652208168", "user_4"],
+      participantIds: ["google-oauth2|109664516804652208168", "user_4"],
       lastMessage: {
         chatId: "1",
         receiverId: "1",

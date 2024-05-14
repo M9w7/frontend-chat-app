@@ -5,6 +5,8 @@ import { AuthService } from '@auth0/auth0-angular';
 import { Message } from 'src/app/models/message.model';
 import validator from 'validator';
 import { Chat } from 'src/app/models/chat.model';
+import { Store } from '@ngxs/store';
+import { SocketActions } from '../states/socket/socket.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -15,17 +17,19 @@ export class SocketService {
   private eMail: string = "";
   private connecting: boolean = false;
 
-  constructor(private authService: AuthService) {
+  constructor(private authService: AuthService, private store: Store) {
     this.authService.user$.subscribe(user => {
       if (user && user.sub && user.email) {
         this.userId = user.sub;
         this.eMail = user.email;
         this.connect();
+        console.log('User ID: ' + this.userId);
       }
     });
   }
 
-  private connect(): void {
+  public connect(): void {
+    console.error('Connecting to socket');
     if (this.socket && !this.socket.disconnected) return;
     if (this.connecting) return;
 
@@ -52,11 +56,13 @@ export class SocketService {
   }
 
   private handleEvents(): void {
-    this.socket.emit('register', { userId: this.userId, eMail: this.eMail }, function (response: any) {
+    this.socket.emit('register', { userId: this.userId, eMail: this.eMail },  (response: any) => {
       if (response.status === 201) {
         console.log(response.message);
+        this.store.dispatch(new SocketActions.Connected());
       } else {
         console.error(response.message);
+        this.store.dispatch(new SocketActions.Error(response.message))
       }
     });
 
@@ -72,11 +78,15 @@ export class SocketService {
       return;
     }
 
-    newMessage.textMessage = this.makeMessageSafe(newMessage.textMessage); 
+    newMessage = {...newMessage};
+    newMessage.textMessage = this.makeMessageSafe(newMessage.textMessage);
+
+    console.error("SaveMessagge", newMessage)
 
 
     this.connect();
     this.socket.emit('private text message', { newMessage }, (response: any) => {
+      console.error('Response:', response);
       callback(response);
     });
   }
@@ -84,6 +94,7 @@ export class SocketService {
   public receivePrivateTextMessage(): Observable<any> {
     return new Observable(observer => {
       this.socket.on('private text message receive', (data: any) => {
+        console.warn('Received:', data);
         observer.next(data);
       });
 

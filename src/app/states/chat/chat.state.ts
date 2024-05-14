@@ -10,7 +10,7 @@ import { append, patch, removeItem, updateItem } from '@ngxs/store/operators';
 
 export type ChatStateModel = {
   chats: Chat[];
-  selectedChat: string | null;
+  selectedChat: Chat | null;
   status: "pending" | "loading" | "success" | "error";
 }
 
@@ -84,9 +84,12 @@ export class ChatState {
 
 
   @Action(Chats.Select)
-  selectChat({ patchState }: StateContext<ChatStateModel>, { chatId }: Chats.Select) {
-    patchState({
-      selectedChat: chatId
+  selectChat(ctx: StateContext<ChatStateModel>, { chatId }: Chats.Select) {
+    const state = ctx.getState()
+    const chat = state.chats.find(chat => chat.chatId === chatId);
+    
+    ctx.patchState({
+      selectedChat: chat ? chat : null
     });
   }
 
@@ -96,7 +99,12 @@ export class ChatState {
   }
 
   @Selector([ChatState])
-  static getSelectedChat(state: ChatStateModel): string | null {
+  static getSelectedChat(state: ChatStateModel): Chat | null {
     return state.selectedChat;
+  }
+
+  @Selector([ChatState])
+  static getChatById(state: ChatStateModel): (chatId: string) => Chat | undefined {
+    return (chatId: string) => state.chats.find(chat => chat.chatId === chatId);
   }
 }

@@ -24,13 +24,11 @@ export class OverviewChatComponent {
 
   ngOnInit() {
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-    const friendId = this.Chat.participant_ids.find(id => id !== myUserId);
+    const friendId = this.Chat.participantIds.find(id => id !== myUserId);
     if (friendId) {
       this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
     }
     this.chat = this.Chat;
-
-
   }
 
   displayDate(value: string | Date): string | undefined {
