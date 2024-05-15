@@ -10,8 +10,8 @@ let timestamps = [
 ];
 
 export let messagesDemo: Message[] = [
-    { messageId: "1", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "text", textMessage: "Hallo Moritz 😊", imageUrls: [], sendingState: "sent" },
-    { messageId: "2", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "text", textMessage: "Wie geht es dir?", imageUrls: [], sendingState: "sent" },
+    { messageId: "1", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[1], type: "text", textMessage: "Hallo Moritz 😊", imageUrls: [], sendingState: "sent" },
+    { messageId: "2", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[1], type: "text", textMessage: "Wie geht es dir?", imageUrls: [], sendingState: "sent" },
     { messageId: "3", chatId: "1", senderId: "2", receiverId: "1", timestamp: timestamps[3], type: "image", textMessage: "Moin", imageUrls: ["./../../../assets/avatars/user_3.jpg"], sendingState: "sent" },
     { messageId: "4", chatId: "1", senderId: "1", receiverId: "2", timestamp: timestamps[3], type: "text", textMessage: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
 

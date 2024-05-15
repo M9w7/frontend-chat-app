@@ -53,7 +53,8 @@ export class MessageState {
   
     let groupId = 0;
     const messageIdToGroupId: { [messageId: string]: string } = {};
-    const sortedMessages = messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+    // const sortedMessages = messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+    const sortedMessages = messages
     .reduce((groups: MessageGroup[], message: Message, index: number, array: Message[]): MessageGroup[] => {
       if (index === 0) {
         // Die erste Nachricht startet eine neue Gruppe
@@ -119,9 +120,9 @@ export class MessageState {
 
 @Action(AddMessage)
 addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
-  const state = ctx.getState();
+  const state = ctx.  getState();
   const lastGroupId: string = Object.keys(state.messageGroups).sort().pop()?.toString() ?? '';  
-  const lastGroup = state.messageGroups[lastGroupId!];
+  let lastGroup = state.messageGroups[lastGroupId!];
   // const lastGroup = getLastMessageGroup(state);
 
   if (!state.messageGroups || !lastGroup) {

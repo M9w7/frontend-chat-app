@@ -4,22 +4,24 @@ import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
-import { of } from 'rxjs';
-import { Message, MessageGroup } from 'src/app/models/message.model';
+import { MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { MessageStream } from 'src/app/states/message/message.actions';
+import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
+import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
+import { UserState } from 'src/app/states/user/user.state';
+import { Friend } from 'src/app/models/user.model';
 
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -33,12 +35,13 @@ export class ConversationComponent {
   private scrollButton: any;
   private sendButton: any;
   private height: number = 0;
-  public showEmojis = false;
+  public friend: Friend = {} as Friend;
 
+  public showEmojis = false;
   public messageGroups: MessageGroup[] = [];
   public lastMessageId: string = "";
   public showScrollButton: boolean = false;
-  public userName = "Tim Burkei";
+  public userName = "";
   public avatarUrl = "";
   private marginEmoji = 48;
   public emojiPosition = `bottom-[48px]`;
@@ -58,6 +61,10 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
+    this.userName = this.friend.userName;
+
+    this.store.dispatch(new LoadMessagesFromDatabase(1))
     this.store.dispatch(new MessageStream)
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.scrollButton = document.querySelector(".scrollButton");
@@ -197,9 +204,7 @@ export class ConversationComponent {
     const textarea = document.querySelector(".textInput") as HTMLTextAreaElement;
     textarea.style.height = ""; /* Reset the height*/
     textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
-    console.log(textarea.scrollHeight)
     this.emojiPosition = `bottom-[${this.marginEmoji + textarea.scrollHeight}px]`;
-    console.log(this.emojiPosition)
   }
 
 
