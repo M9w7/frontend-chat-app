@@ -1,0 +1,43 @@
+<!-- Tailwind CSS Klassen für JIT Kompilierung -->
+<div class="hidden">
+    <div class="bg-emerald-600"></div>
+    <div class="bg-teal-600"></div>
+    <div class="bg-cyan-600"></div>
+    <div class="bg-indigo-600"></div>
+    <div class="bg-violet-600"></div>
+    <div class="bg-purple-600"></div>
+    <div class="bg-fuchsia-600"></div>
+    <div class="bg-pink-600"></div>
+    <div class="bg-sky-600"></div>
+    <div class="bg-orange-600"></div>
+    <div class="bg-rose-600"></div>
+    <div class="text-emerald-200"></div>
+    <div class="text-teal-200"></div>
+    <div class="text-cyan-200"></div>
+    <div class="text-indigo-200"></div>
+    <div class="text-violet-200"></div>
+    <div class="text-purple-200"></div>
+    <div class="text-fuchsia-200"></div>
+    <div class="text-pink-200"></div>
+    <div class="text-sky-200"></div>
+    <div class="text-orange-200"></div>
+    <div class="text-rose-200"></div>
+</div>
+
+
+@if (avatarUrl) {
+    <img class="rounded-full" [ngClass]="sizeClass" [src]="avatarUrl" alt="Rounded avatar">
+}
+
+@else if (userInitials) {
+    <div class="relative inline-flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass]">
+        <span class="font-medium" [ngClass]="[initialsColor, initialSize]">{{ userInitials }}</span>
+    </div>
+}
+
+@else {
+    <div class="relative overflow-hidden rounded-full flex items-center justify-center" [ngClass]="[initialBackgroundColor, sizeClass, svgPadding]">
+        <svg class="absolute" [ngClass]="[initialBackgroundColor, svgSize]" fill="white" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+    </div>
+}
+

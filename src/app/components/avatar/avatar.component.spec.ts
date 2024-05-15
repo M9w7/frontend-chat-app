@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MessageTextComponent } from './message-text.component';
+import { AvatarComponent } from './avatar.component';
 
-describe('MessageTextComponent', () => {
-  let component: MessageTextComponent;
-  let fixture: ComponentFixture<MessageTextComponent>;
+describe('AvatarComponent', () => {
+  let component: AvatarComponent;
+  let fixture: ComponentFixture<AvatarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MessageTextComponent]
+      imports: [AvatarComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(MessageTextComponent);
+    fixture = TestBed.createComponent(AvatarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

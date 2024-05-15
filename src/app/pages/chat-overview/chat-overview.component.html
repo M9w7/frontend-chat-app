@@ -1,1 +1,54 @@
-<p>chat-overview works!</p>
+<!-- <form class="flex items-center max-w-lg mx-auto">   
+    <label for="search" class="sr-only">Search</label>
+    <div class="relative w-full flex items-center px-4">
+        <input type="text" id="search" class="bg-color-5 col-1 border text-onSurface text-sm rounded-xl block w-full ps-5 p-2.5" placeholder="Search  ..." required />
+        <button type="submit" class="relative inline-flex items-center py-2.5 px-3 text-sm font-medium text-primary-3">
+            <svg class="w-4 h-4 me-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+            </svg>
+        </button>
+    </div>
+</form> -->
+
+<app-overview-header [AvatarUrl]="avatarUrl" [UserName]="userName"></app-overview-header>
+
+<app-overview-favorite-list></app-overview-favorite-list>
+
+
+<div class="conversation-list my-4 px-4">
+    <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h4>
+            <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
+                View all
+            </a> -->
+    </div>
+    <div class="flex flex-col mt-4">
+        <div class="flow-root divide-y divide-color-1">
+            <ul role="list">
+                @for (chat of chats; track chat; let i = $index) {
+                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)"></app-overview-chat>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="w-full mt-4 p-4 sm:p-8">
+    <div class="flex items-center justify-between mb-4">
+        <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Older</h4>
+        <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
+            View all
+        </a> -->
+    </div>
+    <div class="flex flex-col mt-4">
+        <div class="flow-root divide-y divide-color-1">
+            <ul role="list">
+                @for (chat of chats; track chat; let i = $index) {
+                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)"></app-overview-chat>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<app-favorite-modal [class]="{'hidden': !hideFavoriteModal}"></app-favorite-modal>
