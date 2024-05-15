@@ -1,0 +1,11 @@
+<div class="w-full conversation-header bg-gradient-to-b from-primary-3/20 to-background flex flex-row items-center justify-between px-4 py-3 ">
+    <button type="button" (click)="showProfile()">
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'base'"></app-avatar>
+    </button>
+    <span class="text-xl font-small text-onSurface">Chats</span>
+    <button type="button" (click)="createChat()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3 rounded-full items-center justify-center">
+        <svg class="w-8 h-8  text-secondary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
+        </svg>
+    </button>
+</div>

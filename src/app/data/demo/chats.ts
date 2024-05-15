@@ -1,27 +1,116 @@
-  export const chatData = {
-    "chats": [
-      {
-        "chat_id": "chat_12345",
-        "participant_ids": ["user_id_1", "user_id_2"],
-        "last_message": {
-          "message_id": "msg_1",
-          "sender_id": "user_1",
-          "timestamp": "2024-04-13T10:00:00",
-          "type": "image",
-          "content": "https://example.com/images/134981ß0354.jpg"
-        } 
-      },
-      {
-        "chat_id": "chat_67890",
-        "friend_id": "user_3",
-        "last_message": {
-          "message_id": "msg_3",
-          "sender_id": "user_3",
-          "timestamp": "2024-04-12T15:30:00",
-          "type": "text",
-          "content": "Hey, how's it going?"
-        }
-      }
-    ]
-  }
-  
+import { Chat } from "src/app/models/chat.model";
+
+export const chatData: Chat[] = [
+  {
+    chatId: "1",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_1"],
+    lastMessage: {
+      chatId: "1",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Hey, wie gehts? 👋",
+      timestamp: new Date(Date.now() - 1  * 24 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "2",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_2"],
+    lastMessage: {
+      chatId: "1",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Ich hab die Profilseite gepush 🎉",
+      timestamp: new Date(Date.now()),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "3",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_3"],
+    lastMessage: {
+      chatId: "3",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Lust Wochenende angeln zu gehen? 🎣",
+      timestamp: new Date(Date.now() - 1  * 23 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "4",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_4"],
+    lastMessage: {
+      chatId: "4",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Jo, ich hab die API fertiggestellt. Kannst du mal drüber schauen?",
+      timestamp: new Date(Date.now() - 2  * 22 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "5",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_5"],
+    lastMessage: {
+      chatId: "5",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Ich hab die Business Idee 💡",
+      timestamp: new Date(Date.now() - 1  * 21 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "6",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_6"],
+    lastMessage: {
+      chatId: "6",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
+      timestamp: new Date(Date.now() - 2  * 20 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
+    chatId: "7",
+    participant_ids: ["google-oauth2|109664516804652208168", "user_7"],
+    lastMessage: {
+      chatId: "7",
+      receiverId: "1",
+      messageId: "1",
+      senderId: "2",
+      textMessage: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
+      timestamp: new Date(Date.now() - 1  * 19 * 60 * 60 * 1000),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+]

@@ -1,0 +1,109 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-avatar',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './avatar.component.html',
+  styleUrl: './avatar.component.css'
+})
+export class AvatarComponent {
+  @Input() UserName: string | undefined;
+  @Input() AvatarUrl: string | undefined;
+  @Input() Size: "small" | "base" | "medium" | "large" = "small";
+
+  public avatarUrl: string | undefined;
+  public userInitials: string = "";
+  public initialBackgroundColor: string = "bg-gray-600";
+  public initialsColor: string = "text-gray-500";
+  public sizeClass: string = "w-8 h-8"
+  public svgSize: string = "w-10 h-10";
+  public svgPadding: string = "pt-2";
+  public initialSize: string = "text-sm";
+
+  constructor() { 
+
+  }
+  
+  ngOnInit(): void {
+    this.mapSize(this.Size);
+
+    if (this.UserName) {
+      try {
+        this.UserName = this.UserName.toUpperCase();
+        this.userInitials = this.UserName.split(" ").slice(0, 2).map((name: string) => name[0]).join("");
+      }
+      catch {
+        this.UserName = this.UserName.toUpperCase();
+        this.userInitials = this.UserName[0];
+      }
+      this.mapInitialToColor(this.userInitials);
+    }
+    
+    if (this.AvatarUrl) {
+      this.avatarUrl = this.AvatarUrl;
+    }
+  }
+
+
+  mapInitialToColor(initial: string): void {
+    const colorMap: { [key: string]: string } = {
+      'A-C': 'pink',
+      'D-F': 'fuchsia',
+      'G-I': 'purple',
+      'J-L': 'rose',
+      'M-O': 'violet',
+      'P-S': 'emerald',
+      'T-V': 'cyan',
+      'W-Z': 'teal',
+    };
+  
+    const group = Object.keys(colorMap).find(key => initial.toUpperCase() >= key.split('-')[0] && initial.toUpperCase() <= key.split('-')[1]);
+    if (group) {
+      this.initialBackgroundColor = `bg-${colorMap[group]}-600`;
+      this.initialsColor = `text-${colorMap[group]}-200`;
+    } else {
+      this.initialBackgroundColor = 'bg-sky-600';
+      this.initialsColor = 'text-sky-200';
+    }
+  }
+
+  mapSize(size: string): void {
+    const sizes: { [key: string]: string } = {
+      'small': 'w-8 h-8',
+      'base': 'w-12 h-12',
+      'medium': 'w-16 h-16',
+      'large': 'w-32 h-32'
+    };
+
+    const svgSizes: { [key: string]: string } = {
+      'small': 'w-10 h-10',
+      'base': 'w-14 h-14',
+      'medium': 'w-18 h-18',
+      'large': 'w-36 h-36'
+    };
+
+    const svgPaddings: { [key: string]: string } = {
+      'small': 'pt-2',
+      'base': 'pt-2',
+      'medium': 'pt-4',
+      'large': 'pt-6'
+    };
+
+    const initialSizes: { [key: string]: string } = {
+      'small': 'text-xs',
+      'base': 'text-base',
+      'medium': 'text-2xl',
+      'large': 'text-6xl'
+    };
+
+    this.sizeClass = sizes[size] || 'w-8 h-8';
+    this.svgSize = svgSizes[size] || 'w-10 h-10';
+    this.svgPadding = svgPaddings[size] || 'pt-2';
+    this.initialSize = initialSizes[size] || 'text-sm';
+  };
+}
+
+
+

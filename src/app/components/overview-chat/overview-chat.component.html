@@ -1,0 +1,30 @@
+@if(friend && chat) {
+    <li class="py-3 sm:py-6 cursor-pointer">
+        <div class="flex items-center">
+    
+            <div class="flex-shrink-0">
+                <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.userName" [Size]="'small'"></app-avatar>
+            </div>
+            <div class="flex-1 min-w-0 ms-4">
+                <p class="text-sm font-semibold text-onSurface truncate">
+                    {{ friend.userName }}
+                </p>
+                @if (chat.lastMessage) {
+                    <p class="font-normal text-color-3 truncate">
+                        {{ chat.lastMessage.textMessage }}
+                    </p>
+                }
+                @else {
+                    <p class="font-normal text-color-3">
+                        Start conversation
+                    </p>
+                }
+            </div>
+            <div class="inline-flex self-start text-sm font-light text-color-3">
+                @if (chat.lastMessage) {
+                    {{ displayDate(chat.lastMessage.timestamp) }}
+                }
+            </div>
+        </div>
+    </li>
+}

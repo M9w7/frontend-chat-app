@@ -4,12 +4,16 @@ import { initFlowbite } from 'flowbite';
 import { AuthService } from '@auth0/auth0-angular';
 import { CommonModule } from '@angular/common';
 import { ChatService } from './services/chat.service';
-import { AuthenticationService } from './services/authentication.service';
-import { Chats } from './models/chat.model';
+
+import { Chat, Chats } from './models/chat.model';
 import { Observable } from 'rxjs';
-import { MessageTextComponent } from './components/message-text/message-text.component';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
+import { LoadMessagesFromDatabase, MessageStream } from './states/message/message.actions';
+import { Store } from '@ngxs/store';
+import { UserActions } from './states/user/user.actions';
+import { Chats as ChatActions } from './states/chat/chat.actions';
+import { set } from 'lodash';
 
 
 @Component({
@@ -25,8 +29,7 @@ export class AppComponent {
   url: string = 'src/app/data/demo/messages.json'
   privateData: string = '';
   
-  constructor(public auth: AuthService, private authenticationService: AuthenticationService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
-    console.log('userInformation:', auth);
+  constructor(private store: Store, public auth: AuthService, private chatService: ChatService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
   }
 
 
@@ -41,8 +44,35 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
-    this.authenticationService.startAuthFlow();
-  }
+    this.store.dispatch(new UserActions.FetchMyUser)
+    this.store.dispatch(new UserActions.FetchMyFriends)
+
+    this.store.dispatch(new ChatActions.FetchAll());
+
+    setTimeout(() => {
+    this.store.dispatch(new ChatActions.Add({
+      chatId: "100",
+      participant_ids: ["google-oauth2|109664516804652208168", "user_4"],
+      lastMessage: {
+        chatId: "1",
+        receiverId: "1",
+        messageId: "1",
+        senderId: "2",
+        textMessage: "Test für neuen Chat 🎉",
+        timestamp: new Date(Date.now()),
+        type: "text",
+        imageUrls: [],
+        sendingState: "sent",
+      },
+      event: "update",
+    })
+    )
+  }, 5000)
+
+  setTimeout(() => {  
+  this.store.dispatch(new ChatActions.Delete("100"))
+  }, 7000)
+}
   
   ngAfterViewInit() {
     // initFlowbite();
