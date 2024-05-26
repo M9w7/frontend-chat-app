@@ -1,21 +1,20 @@
-
 <div class="min-h-screen mx-auto bg-background gap-4">
-  <app-toast-success class="fixed top-5 right-5"></app-toast-success>
+  <app-toast-success class="fixed top-5 right-5" [hidden]="!showSuccessToast"></app-toast-success>
   <app-toast-error class="fixed top-5 right-5"></app-toast-error>
   <div class="flex flex-row items-center grid grid-cols-3">
     <app-universal-backbutton class=""></app-universal-backbutton>
     <app-profile-badge class="justify-self-center justify-center"></app-profile-badge>
   </div>
-         <div class="flex flex-col gap-4 p-4">
-  <div class="flex flex-col justify-center items-center self-auto">
-    <app-profile-avatar class="my-4"></app-profile-avatar>
-    <p class="text-center mb-4 mt-2 text-sm text-primary-1 my-4">Tap to change profile picture</p>
-    <label class=" name block mb-2 text-xl font-medium text-onBackground dark:text-white">Tim Cook</label>
-    <app-profile-status class="my-4" ></app-profile-status>
-  </div>
-  <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between"> 
-     <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes"></app-profile-button>
-    <app-basic-button class="w-min-1/4 px-5" buttonText ="Cancel"></app-basic-button>
-  </div>
+  <div class="flex flex-col gap-4 p-4">
+    <div class="flex flex-col justify-center items-center self-auto">
+      <app-profile-avatar class="my-4"></app-profile-avatar>
+      <p class="text-center mb-4 mt-2 text-sm text-primary-1 my-4">Tap to change profile picture</p>
+      <label class="name block mb-2 text-xl font-medium text-onBackground dark:text-white">Tim Cook</label>
+      <app-profile-status class="my-4"></app-profile-status>
+    </div>
+    <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between"> 
+      <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes" (click)="showToast()"></app-profile-button>
+      <app-basic-button class="w-min-1/4 px-5" buttonText="Cancel"></app-basic-button>
+    </div>
   </div>      
 </div>
