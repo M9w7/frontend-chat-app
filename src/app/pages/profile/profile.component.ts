@@ -1,49 +1,56 @@
-import { Component } from '@angular/core';
-import { ProfileButtonComponent as ProfileButtonComponent } from 'src/app/components/profile-button/profile-button.component';
-import{ProfileAvatarComponent as ProfileAvatarComponent} from 'src/app/components/profile-avatar/profile-avatar.component';
-import {ProfileStatusComponent as ProfileStatusComponent} from 'src/app/components/profile-status/profile-status.component'
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common'; // Import CommonModule
+import { ProfileButtonComponent } from 'src/app/components/profile-button/profile-button.component';
+import { ProfileAvatarComponent } from 'src/app/components/profile-avatar/profile-avatar.component';
+import { ProfileStatusComponent } from 'src/app/components/profile-status/profile-status.component';
 import { ProfileBadgeComponent } from 'src/app/components/profile-badge/profile-badge.component';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { BasicButtonComponent } from 'src/app/components/basic-button/basic-button.component';
 import { ToastSuccessComponent } from 'src/app/components/toast-success/toast-success.component';
 import { ToastErrorComponent } from 'src/app/components/toast-error/toast-error.component';
-import { HttpClient } from '@angular/common/http';
+import { Store, Select } from '@ngxs/store';
+import { Observable } from 'rxjs';
+import { User, Friend } from 'src/app/models/user.model';
+import { UserActions } from 'src/app/states/user/user.actions';
+import { UserState } from 'src/app/states/user/user.state';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ProfileButtonComponent, ProfileAvatarComponent,ProfileStatusComponent,ProfileBadgeComponent,UniversalBackbuttonComponent,BasicButtonComponent,ToastSuccessComponent,ToastErrorComponent],
+  imports: [
+    CommonModule,  // Add CommonModule here
+    ProfileButtonComponent,
+    ProfileAvatarComponent,
+    ProfileStatusComponent,
+    ProfileBadgeComponent,
+    UniversalBackbuttonComponent,
+    BasicButtonComponent,
+    ToastSuccessComponent,
+    ToastErrorComponent
+  ],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.css'
+  styleUrls: ['./profile.component.css']
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
+  @Select(UserState.getMyUser) myUser$!: Observable<User>;
+  @Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
+
   showSuccessToast: boolean = false;
 
-  showToast(): void {
-    this.showSuccessToast = true; 
+  constructor(private store: Store) {}
+
+  ngOnInit(): void {
+    this.store.dispatch(new UserActions.FetchMyUser());
+    this.store.dispatch(new UserActions.FetchMyFriends());
   }
 
- /*  updateProfile(): void {
-    // Stellen Sie sicher, dass Sie die richtige URL für Ihre Aktualisierungsanfrage haben
-    const updateUrl = 'http://example.com/api/updateProfile';
-    
-    // Nehmen Sie an, dass profileData die zu aktualisierenden Daten enthält
-    const profileData = {  };
+  onSaveChanges(updates: Partial<User>, successToast: ToastSuccessComponent): void {
+    this.store.dispatch(new UserActions.UpdateMyUser(updates));
+    this.store.dispatch(new UserActions.ToDataBase());
+    this.showToast();
+  }
 
-    // Senden Sie die Aktualisierungsanfrage an den Server
-    this.http.put(updateUrl, profileData).subscribe(
-      (response) => {
-        // Bei Erfolg können Sie eine Erfolgsmeldung anzeigen oder andere Aktionen ausführen
-        console.log('Profile successfully updated:', response);
-        // Hier könnten Sie den Erfolgstoast anzeigen
-      },
-      (error) => {
-        // Bei einem Fehler können Sie eine Fehlermeldung anzeigen oder andere Aktionen ausführen
-        console.error('Error updating profile:', error);
-        // Hier könnten Sie den Fehlerstoast anzeigen
-      }
-    );
-  } */
+  showToast(): void {
+    this.showSuccessToast = true;
+  }
 }
-
-
