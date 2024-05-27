@@ -10,6 +10,7 @@ import { UserState } from '../user/user.state';
 import { ChatState } from '../chat/chat.state';
 import { Chats } from '../chat/chat.actions';
 import { Subscription } from 'rxjs';
+import { set } from 'lodash';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -63,8 +64,6 @@ export class SocketState {
         // Empfangen
         const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
             next: (data) => {
-            console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
-            console.log("Empfangener Chat:", data.chatObject);
             this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
             },
             error: (error) => {
@@ -99,35 +98,6 @@ export class SocketState {
             error: payload
         });
     }
-
-    // @Action(SocketActions.Message)
-    // message({ patchState }: StateContext<SocketStateModel>, { payload } : SocketActions.Message) {
-    //     patchState({
-    //         events: payload
-    //     });
-
-    //     console.log("Message Event Type", payload.type)
-    //     console.log("Message Event message", payload.message)
-    //     console.log("Message Event error", payload.error)
-
-    //     console.log("Message Event", payload)
-    //     console.log("Message Event Type", payload.type)
-    //     switch (payload.type) {
-    //         case "received":
-    //             this.store.dispatch(new MessageEventActions.Receive(payload.message));
-    //             break;
-    //         case "sending":
-    //             console.log("Sending Message now")
-    //             this.store.dispatch(new MessageEventActions.Sending(payload.message));
-    //             break;
-    //         case "sent":
-    //             this.store.dispatch(new MessageEventActions.Sent(payload.message));
-    //             break;
-    //         case "error":
-    //             this.store.dispatch(new MessageEventActions.Error(payload.error? payload.error : "Error for a message event"));
-    //             break;
-    //     }
-    // }
 
     @Action(SocketActions.Chat)
     chat({ patchState }: StateContext<SocketStateModel>, { payload }: { payload: ChatEvent }) {
@@ -169,7 +139,6 @@ export class SocketState {
 
     @Action(MessageEventActions.Receive)
     receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-        console.log("Received message:", payload);
         const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
         if (selectedFriend && selectedFriend === payload.senderId) {
             this.store.dispatch(new AddMessage(payload));
@@ -227,8 +196,7 @@ export class SocketState {
 
         let newMessage = payload;
         const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
-            console.log("Sendestatus der Nachricht:", response);
-            console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
+            this.store.dispatch(new MessageEventActions.Sent(newMessage));
           });
         
         if (ctx.getState().subscription) {  
@@ -242,10 +210,11 @@ export class SocketState {
     sent(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         const message = this.store.selectSnapshot(MessageState.getMessageById)(payload.messageId!)
         if (message) {
-            message.sendingState = "sent";
-            this.store.dispatch(new UpdateMessage(payload.messageId!, message )) // Pass the correct number of arguments to the UpdateMessage constructor
+            setTimeout(() => {
+            let updatedMessage: Message = { ...message, sendingState: "sent" };
+            this.store.dispatch(new UpdateMessage(payload.messageId!, updatedMessage ))
+            }, 500);
         }
-        console.log("Sent message:", payload);
     }
 
     @Action(MessageEventActions.Error)

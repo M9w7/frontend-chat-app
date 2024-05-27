@@ -68,7 +68,6 @@ export class ChatOverviewComponent {
       this.myUser = myUser;
 
       if (myUser) {
-        console.log("Fetching Chats")
         this.store.select(ChatState.getChats)
         .pipe(
           distinctUntilChanged(),
@@ -90,7 +89,6 @@ export class ChatOverviewComponent {
   }
 
   public selectChat(chat: Chat) {
-    console.log("Selecting Chat", chat)
     this.store.dispatch(new ChatActions.Select(chat.chatId));
 
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;

@@ -46,28 +46,28 @@ export class TestByTimComponent implements OnInit, OnDestroy {
       sendingState: 'sent'
     };
 
-    // Senden
-    const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
-      console.log("Sendestatus der Nachricht:", response);
-      console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
-      this.store.dispatch(new MessageEventActions.Sending(response.sendingMessage));
-    });
+    // // Senden
+    // const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
+    //   console.log("Sendestatus der Nachricht:", response);
+    //   console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
+    //   this.store.dispatch(new MessageEventActions.Sending(response.sendingMessage));
+    // });
 
 
-    // Empfangen
-    const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
-      next: (data) => {
-        console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
-        console.log("Empfangener Chat:", data.chatObject);
-        this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
-      },
-      error: (error) => {
-        console.error("Fehler beim Empfang der Nachricht:", error);
-      }
-    });
+    // // Empfangen
+    // const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
+    //   next: (data) => {
+    //     console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
+    //     console.log("Empfangener Chat:", data.chatObject);
+    //     this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
+    //   },
+    //   error: (error) => {
+    //     console.error("Fehler beim Empfang der Nachricht:", error);
+    //   }
+    // });
 
-    this.subscriptions.add(sendSub);
-    this.subscriptions.add(receiveSub);
+    // this.subscriptions.add(sendSub);
+    // this.subscriptions.add(receiveSub);
   }
 
   // neuen chat starten

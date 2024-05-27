@@ -44,7 +44,6 @@ export class FavoriteModalComponent {
           console.log('modal is shown');
       },
       onToggle: () => {
-
           console.log('modal has been toggled');
       },
 

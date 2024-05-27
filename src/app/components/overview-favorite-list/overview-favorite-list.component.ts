@@ -32,11 +32,9 @@ export class OverviewFavoriteListComponent {
   ngOnInit() {
 
     this.favorites$.subscribe((favorites: Friend[]) => {
-      console.log("favorites subscribe", favorites)
     })
 
     this.sortableList = document.getElementById('sortable-list') as HTMLElement;
-    console.log("sortableList", this.sortableList);
     this.favoritSortable = new Sortable(this.sortableList, {
       animation: 150,
       ghostClass: 'blue-background-class',
@@ -53,9 +51,6 @@ export class OverviewFavoriteListComponent {
   }
 
   endDragging(evt: Sortable.SortableEvent) {
-    console.log("Old index", evt.oldIndex)
-    console.log("New index", evt.newIndex)
-  
     const favorites: Friend[] = this.store.selectSnapshot(UserState.getMyFavorites)
     if (evt.oldIndex !== undefined && evt.newIndex !== undefined) {
       const movedItem = favorites.splice(evt.oldIndex, 1)[0];

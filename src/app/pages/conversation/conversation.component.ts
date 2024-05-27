@@ -198,42 +198,16 @@ export class ConversationComponent {
     if (selectedChat && myId && receiverId) {
       const text = this.messageForm.get('message')?.value;
       let newMessage: Message = {
-        // messageId: selectedChat.chatId + "-" + myId + "-" + new Date().getTime(),
         messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId),
-        chatId: 'chat_1',
+        chatId: selectedChat.chatId,
         senderId: myId,
         receiverId: receiverId,
-        // receiverId: myId,
         timestamp: new Date(),
         type: 'text',
         textMessage: text,
         imageUrls: [],
         sendingState: 'sending'
       };
-
-      // const recipientId: string = "google-oauth2|109787891383526562316"
-      // const chatId: string = "60f3b3b3b3b3b3b3b3b3b3b3";
-
-      // let newMessage: Message = {
-      //   messageId: this.socketService.getMessageId(this.socketService.getSenderId(), recipientId),
-      //   chatId: chatId,
-      //   senderId: this.socketService.getSenderId(),
-      //   receiverId: recipientId,
-      //   timestamp: this.socketService.getTimestamp(),
-      //   type: 'text',
-      //   textMessage: text,
-      //   imageUrls: [],
-      //   sendingState: 'sent'
-      // };
-
-      // let messageEvent: MessageEvent = {
-      //   type: "sending",
-      //   message: newMessage,
-      //   error: null
-      // }
-
-      // console.log(messageEvent);
-      // this.store.dispatch(new SocketActions.Message(messageEvent));
       this.store.dispatch(new MessageEventActions.Sending(newMessage));
 
     }
