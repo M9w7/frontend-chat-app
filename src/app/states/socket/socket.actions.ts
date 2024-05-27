@@ -33,44 +33,44 @@ export namespace SocketActions {
 
 export namespace MessageEventActions {
     export class Receive {
-        static readonly type = "[MessageEvent] Receive";
+        static readonly type = "[Socket] Receive";
         constructor(public payload: Message) { }
     }
 
     export class Sending {
-        static readonly type = "[MessageEvent] Sending";
+        static readonly type = "[Socket] Sending";
         constructor(public payload: Message) { }
     }
 
     export class Sent {
-        static readonly type = "[MessageEvent] Sent";
+        static readonly type = "[Socket] Sent";
         constructor(public payload: Message) { }
     }
 
     export class Error {
-        static readonly type = "[MessageEvent] Error";
+        static readonly type = "[Socket] Error";
         constructor(public payload: string) { }
     }
 }
 
 export namespace ChatEventActions {
     export class Create {
-        static readonly type = "[ChatEvent] Create";
+        static readonly type = "[Socket] Create";
         constructor(public payload: Chat) { }
     }
 
     export class Delete {
-        static readonly type = "[ChatEvent] Delete";
+        static readonly type = "[Socket] Delete";
         constructor(public payload: Chat) { }
     }
 
     export class Update {
-        static readonly type = "[ChatEvent] Update";
+        static readonly type = "[Socket] Update";
         constructor(public payload: Chat) { }
     }
 
     export class Error {
-        static readonly type = "[ChatEvent] Error";
+        static readonly type = "[Socket] Error";
         constructor(public payload: string) { }
     }
 }

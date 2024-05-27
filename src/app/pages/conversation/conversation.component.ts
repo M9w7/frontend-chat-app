@@ -18,8 +18,9 @@ import { UserState } from 'src/app/states/user/user.state';
 import { Friend } from 'src/app/models/user.model';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { Socket } from 'socket.io-client';
-import { SocketActions } from 'src/app/states/socket/socket.actions';
+import { MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
 import { MessageEvent } from 'src/app/states/socket/socket.state';
+import { SocketService } from 'src/app/services/socket.service';
 
 @Component({
   selector: 'app-conversation',
@@ -50,7 +51,7 @@ export class ConversationComponent {
   public emojiPosition = `bottom-[48px]`;
 
 
-  constructor(private store: Store, private fb: FormBuilder) { 
+  constructor(private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
     });
@@ -197,11 +198,12 @@ export class ConversationComponent {
     if (selectedChat && myId && receiverId) {
       const text = this.messageForm.get('message')?.value;
       let newMessage: Message = {
-        messageId: selectedChat.chatId + "-" + myId + "-" + new Date().getTime(),
-        chatId: '1',
+        // messageId: selectedChat.chatId + "-" + myId + "-" + new Date().getTime(),
+        messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId),
+        chatId: 'chat_1',
         senderId: myId,
         receiverId: receiverId,
-        // receiverId: "auth0|661be1a82875554618de88bd",
+        // receiverId: myId,
         timestamp: new Date(),
         type: 'text',
         textMessage: text,
@@ -209,14 +211,31 @@ export class ConversationComponent {
         sendingState: 'sending'
       };
 
-      let messageEvent: MessageEvent = {
-        type: "sending",
-        message: newMessage,
-        error: null
-      }
+      // const recipientId: string = "google-oauth2|109787891383526562316"
+      // const chatId: string = "60f3b3b3b3b3b3b3b3b3b3b3";
 
-      console.log(messageEvent);
-      this.store.dispatch(new SocketActions.Message(messageEvent));
+      // let newMessage: Message = {
+      //   messageId: this.socketService.getMessageId(this.socketService.getSenderId(), recipientId),
+      //   chatId: chatId,
+      //   senderId: this.socketService.getSenderId(),
+      //   receiverId: recipientId,
+      //   timestamp: this.socketService.getTimestamp(),
+      //   type: 'text',
+      //   textMessage: text,
+      //   imageUrls: [],
+      //   sendingState: 'sent'
+      // };
+
+      // let messageEvent: MessageEvent = {
+      //   type: "sending",
+      //   message: newMessage,
+      //   error: null
+      // }
+
+      // console.log(messageEvent);
+      // this.store.dispatch(new SocketActions.Message(messageEvent));
+      this.store.dispatch(new MessageEventActions.Sending(newMessage));
+
     }
     this.messageForm.reset();
     this.setTextAreaHeight();

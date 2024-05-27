@@ -23,6 +23,9 @@ export class FavoriteModalComponent {
   public newFavorites: Friend[] = [];
   public favoritList: string[] = [];
 
+  private favoritsBeforeModification: string [] = [];
+
+
   private modal: ModalInterface | null = null ;
 
   constructor(private store: Store, private cdr: ChangeDetectorRef) { }
@@ -49,8 +52,10 @@ export class FavoriteModalComponent {
     
   this.store.select(UserState.getMyUser).subscribe((user) => {
     console.log("Updating FavoritList")
-    this.favoritList = this.store.selectSnapshot(UserState.getMyUser).favorites;
+    this.favoritList = user.favorites
   });
+
+  this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
   this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
 
   const $modalElement: HTMLElement = document.getElementById('favorite-modal') as HTMLElement;
@@ -101,12 +106,19 @@ export class FavoriteModalComponent {
   closeModal() {
     if (this.modal) {
       this.modal.hide();
+      this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
+      // this.saveFavorites();
     }
   }
 
+  restoreFavorites() {
+    this.store.dispatch(new UserActions.UpdateMyUser({favorites: this.favoritsBeforeModification}));
+    this.closeModal();
+  }
+
   saveFavorites() {
-    const friends = this.store.selectSnapshot(UserState.getMyFriends);
-    const newFavorites: string[] = [];
+    // const friends = this.store.selectSnapshot(UserState.getMyFriends);
+    // const newFavorites: string[] = [];
     // this.friends.forEach((friend: Friend) => {
     //   // const isSelected = this.isSelected(this.friends.indexOf(friend));
     //   if (isSelected) {
@@ -114,9 +126,8 @@ export class FavoriteModalComponent {
     //   }
     // });
 
+    //TODO: Save to Database
     this.store.dispatch(new UserActions.ToDataBase);
-
-    console.log("NewFavorites", newFavorites)
     this.closeModal();
   }
 }

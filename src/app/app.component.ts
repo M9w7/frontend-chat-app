@@ -15,6 +15,7 @@ import { UserActions } from './states/user/user.actions';
 import { Chats as ChatActions } from './states/chat/chat.actions';
 import { set } from 'lodash';
 import { User } from './models/user.model';
+import { SocketActions } from './states/socket/socket.actions';
 
 
 @Component({
@@ -45,6 +46,8 @@ export class AppComponent {
  */
   ngOnInit(): void {
     initFlowbite();
+
+    this.store.dispatch(new SocketActions.Connect)
     this.store.dispatch(new UserActions.FetchMyUser)
 
     this.store.select(state => state.user.myUser).subscribe((user: User) => {
@@ -56,29 +59,29 @@ export class AppComponent {
 
 
 
-    setTimeout(() => {
-    this.store.dispatch(new ChatActions.Add({
-      chatId: "100",
-      participantIds: ["google-oauth2|109664516804652208168", "user_4"],
-      lastMessage: {
-        chatId: "1",
-        receiverId: "1",
-        messageId: "1",
-        senderId: "2",
-        textMessage: "Test für neuen Chat 🎉",
-        timestamp: new Date(Date.now()),
-        type: "text",
-        imageUrls: [],
-        sendingState: "sent",
-      },
-      event: "update",
-    })
-    )
-  }, 5000)
+  //   setTimeout(() => {
+  //   this.store.dispatch(new ChatActions.Add({
+  //     chatId: "100",
+  //     participantIds: ["google-oauth2|109664516804652208168", "user_4"],
+  //     lastMessage: {
+  //       chatId: "1",
+  //       receiverId: "1",
+  //       messageId: "1",
+  //       senderId: "2",
+  //       textMessage: "Test für neuen Chat 🎉",
+  //       timestamp: new Date(Date.now()),
+  //       type: "text",
+  //       imageUrls: [],
+  //       sendingState: "sent",
+  //     },
+  //     event: "update",
+  //   })
+  //   )
+  // }, 5000)
 
-  setTimeout(() => {  
-  this.store.dispatch(new ChatActions.Delete("100"))
-  }, 7000)
+  // setTimeout(() => {  
+  // this.store.dispatch(new ChatActions.Delete("100"))
+  // }, 7000)
 }
   
   ngAfterViewInit() {

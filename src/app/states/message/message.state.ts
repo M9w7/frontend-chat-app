@@ -67,7 +67,9 @@ export class MessageState {
       }
   
       const prevMessage = array[index - 1];
-      const timeDiff = Math.abs(message.timestamp.getTime() - prevMessage.timestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
+      const timestamp = new Date(message.timestamp);
+      const previousTimestamp = new Date(prevMessage.timestamp);
+      const timeDiff = Math.abs(timestamp.getTime() - previousTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
   
       if (timeDiff < 2 && message.senderId === prevMessage.senderId) {
         // Fügt die Nachricht zur aktuellen Gruppe hinzu
@@ -99,23 +101,23 @@ export class MessageState {
   @Action(MessageStream) 
   messageStream({ patchState }: StateContext<MessageStateModel>, state: MessageStateModel) {
 
-    setTimeout(() => {
-      const newMessage = this.messageService.demoEndpoint();
-      this.store.dispatch(new AddMessage(newMessage));
-    }, 3000);
+    // setTimeout(() => {
+    //   const newMessage = this.messageService.demoEndpoint();
+    //   this.store.dispatch(new AddMessage(newMessage));
+    // }, 3000);
 
-    setTimeout(() => {
-      this.store.dispatch(new UpdateMessage('100', { sendingState: 'sent', timestamp: new Date() }));
-    }, 5000);
+    // setTimeout(() => {
+    //   this.store.dispatch(new UpdateMessage('100', { sendingState: 'sent', timestamp: new Date() }));
+    // }, 5000);
 
-    setTimeout(() => {
-      const newMessage = this.messageService.demoEndpoint2();
-      this.store.dispatch(new AddMessage(newMessage));
-    }, 7000);
+    // setTimeout(() => {
+    //   const newMessage = this.messageService.demoEndpoint2();
+    //   this.store.dispatch(new AddMessage(newMessage));
+    // }, 7000);
 
-    setTimeout(() => {
-      this.store.dispatch(new UpdateMessage('100', { sendingState: 'error', timestamp: new Date() }));
-    }, 9000);
+    // setTimeout(() => {
+    //   this.store.dispatch(new UpdateMessage('100', { sendingState: 'error', timestamp: new Date() }));
+    // }, 9000);
 
 
   }
@@ -142,14 +144,16 @@ addMessage(ctx: StateContext<MessageStateModel>, { payload }: AddMessage) {
       lastMessageId: payload.messageId
     });
   } else {
-    const timeDiff = Math.abs(payload.timestamp.getTime() - lastGroup.endTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
+    const timestamp = new Date(payload.timestamp);
+    const previousTimestamp = new Date(lastGroup.endTimestamp);
+    const timeDiff = Math.abs(timestamp.getTime() - previousTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
 
     if (timeDiff < 2 && payload.senderId === lastGroup.messages[0].senderId) {
       // Fügt die Nachricht zur letzten Gruppe hinzu
-      lastGroup.messages.push(payload);
-      lastGroup.endTimestamp = payload.timestamp;
+      let updatedLastGroup = { ...lastGroup, messages: [...lastGroup.messages, payload] };      
+      updatedLastGroup.endTimestamp = payload.timestamp;
       ctx.patchState({
-        messageGroups: { ...state.messageGroups, [lastGroupId]: lastGroup },
+        messageGroups: { ...state.messageGroups, [lastGroupId]: updatedLastGroup },
         messageIndex: { ...state.messageIndex, [payload.messageId]: lastGroupId },
         lastMessageId: payload.messageId
       });

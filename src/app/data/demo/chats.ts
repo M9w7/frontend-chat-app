@@ -2,10 +2,10 @@ import { Chat } from "src/app/models/chat.model";
 
 export const chatData: Chat[] = [
   {
-    chatId: "0",
+    chatId: "chat_1",
     participantIds: ["google-oauth2|109787891383526562316", "auth0|661be1a82875554618de88bd"],
     lastMessage: {
-      chatId: "0",
+      chatId: "chat_1",
       receiverId: "auth0|661be1a82875554618de88bd",
       messageId: "1",
       senderId: "2",

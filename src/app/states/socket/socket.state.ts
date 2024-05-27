@@ -9,6 +9,7 @@ import { MessageState } from '../message/message.state';
 import { UserState } from '../user/user.state';
 import { ChatState } from '../chat/chat.state';
 import { Chats } from '../chat/chat.actions';
+import { Subscription } from 'rxjs';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -24,12 +25,14 @@ export type ChatEvent = {
 
 export type SocketStateModel = {
     status: "connecting" | "connected" | "disconnected";
+    subscription: Subscription | null;
     events: MessageEvent | ChatEvent;
     error: string | null;
 }
 
 const initialState: SocketStateModel = {
     status: "connecting",
+    subscription: null,
     events: null!,
     error: null
 }
@@ -41,11 +44,13 @@ const initialState: SocketStateModel = {
 @Injectable()
 export class SocketState {
 
-    constructor(private store: Store, private socketService: SocketService) { }
+    constructor(private store: Store, private socketService: SocketService) {
+        this.store.dispatch(new SocketActions.Connect);
+     }
 
     @Action(SocketActions.Connect)
-    connect({ patchState }: StateContext<SocketStateModel>) {
-        patchState({
+    connect(ctx: StateContext<SocketStateModel>) {
+        ctx.patchState({
             status: "connecting"
         });
 
@@ -53,17 +58,39 @@ export class SocketState {
     }
 
     @Action(SocketActions.Connected)
-    connected({ patchState }: StateContext<SocketStateModel>) {
-        patchState({
+    connected(ctx: StateContext<SocketStateModel>) {
+
+        // Empfangen
+        const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
+            next: (data) => {
+            console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
+            console.log("Empfangener Chat:", data.chatObject);
+            this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
+            },
+            error: (error) => {
+            console.error("Fehler beim Empfang der Nachricht:", error);
+            }
+        });
+
+        const subscription = new Subscription();
+        // subscription.add(sendSub);
+        subscription.add(receiveSub);
+        ctx.patchState({
+            subscription: subscription,
             status: "connected"
         });
     }
 
     @Action(SocketActions.Disconnected)
-    disconnected({ patchState }: StateContext<SocketStateModel>) {
-        patchState({
-            status: "disconnected"
-        });
+    disconnected(ctx : StateContext<SocketStateModel>) {
+        if (ctx.getState().subscription) {
+            ctx.getState().subscription!.unsubscribe();
+            ctx.patchState({
+                status: "disconnected"
+            });
+        } else {
+            console.error("Subscription is null")
+        }
     }
 
     @Action(SocketActions.Error)
@@ -73,34 +100,34 @@ export class SocketState {
         });
     }
 
-    @Action(SocketActions.Message)
-    message({ patchState }: StateContext<SocketStateModel>, { payload } : SocketActions.Message) {
-        patchState({
-            events: payload
-        });
+    // @Action(SocketActions.Message)
+    // message({ patchState }: StateContext<SocketStateModel>, { payload } : SocketActions.Message) {
+    //     patchState({
+    //         events: payload
+    //     });
 
-        console.log("Message Event Type", payload.type)
-        console.log("Message Event message", payload.message)
-        console.log("Message Event error", payload.error)
+    //     console.log("Message Event Type", payload.type)
+    //     console.log("Message Event message", payload.message)
+    //     console.log("Message Event error", payload.error)
 
-        console.log("Message Event", payload)
-        console.log("Message Event Type", payload.type)
-        switch (payload.type) {
-            case "received":
-                this.store.dispatch(new MessageEventActions.Receive(payload.message));
-                break;
-            case "sending":
-                console.log("Sending Message now")
-                this.store.dispatch(new MessageEventActions.Sending(payload.message));
-                break;
-            case "sent":
-                this.store.dispatch(new MessageEventActions.Sent(payload.message));
-                break;
-            case "error":
-                this.store.dispatch(new MessageEventActions.Error(payload.error? payload.error : "Error for a message event"));
-                break;
-        }
-    }
+    //     console.log("Message Event", payload)
+    //     console.log("Message Event Type", payload.type)
+    //     switch (payload.type) {
+    //         case "received":
+    //             this.store.dispatch(new MessageEventActions.Receive(payload.message));
+    //             break;
+    //         case "sending":
+    //             console.log("Sending Message now")
+    //             this.store.dispatch(new MessageEventActions.Sending(payload.message));
+    //             break;
+    //         case "sent":
+    //             this.store.dispatch(new MessageEventActions.Sent(payload.message));
+    //             break;
+    //         case "error":
+    //             this.store.dispatch(new MessageEventActions.Error(payload.error? payload.error : "Error for a message event"));
+    //             break;
+    //     }
+    // }
 
     @Action(SocketActions.Chat)
     chat({ patchState }: StateContext<SocketStateModel>, { payload }: { payload: ChatEvent }) {
@@ -151,21 +178,47 @@ export class SocketState {
         if (payload.chatId) {
             let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
             if (chat) {
-                chat.lastMessage = payload;
-                chat.event = "update"; // Add the missing "event" property
-                this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
+                let updatedChat: Chat = { ...chat, lastMessage: payload, event: "update" };
+                this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": updatedChat }))
             } else {
-                chat = {
+                let newChat: Chat = {
                     chatId: payload.chatId!,
                     lastMessage: payload,
                     participantIds: [payload.senderId, payload.receiverId],
-                    event: "create" // Add the missing "event" property
+                    event: "create"
                 }
-                this.store.dispatch(new Chats.Add(chat));
+                this.store.dispatch(new Chats.Add(newChat));
             }
-            this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
         }
     }
+
+
+    // @Action(MessageEventActions.Receive)
+    // receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
+    //     console.log("Received message:", payload);
+    //     const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
+    //     if (selectedFriend && selectedFriend === payload.senderId) {
+    //         this.store.dispatch(new AddMessage(payload));
+    //     }
+
+    //     if (payload.chatId) {
+    //         let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
+    //         if (chat) {
+    //             chat.lastMessage = payload;
+    //             chat.event = "update"; // Add the missing "event" property
+    //             this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
+    //         } else {
+    //             chat = {
+    //                 chatId: payload.chatId!,
+    //                 lastMessage: payload,
+    //                 participantIds: [payload.senderId, payload.receiverId],
+    //                 event: "create" // Add the missing "event" property
+    //             }
+    //             this.store.dispatch(new Chats.Add(chat));
+    //         }
+    //         this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
+    //     }
+    // }
 
 
     @Action(MessageEventActions.Sending)
@@ -177,6 +230,12 @@ export class SocketState {
             console.log("Sendestatus der Nachricht:", response);
             console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
           });
+        
+        if (ctx.getState().subscription) {  
+            ctx.getState().subscription!.add(sendSub);
+        } else {
+            console.error("Subscription is null")
+        }
     }
 
     @Action(MessageEventActions.Sent)

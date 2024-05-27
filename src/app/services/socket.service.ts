@@ -6,7 +6,8 @@ import { Message } from 'src/app/models/message.model';
 import validator from 'validator';
 import { Chat } from 'src/app/models/chat.model';
 import { Store } from '@ngxs/store';
-import { SocketActions } from '../states/socket/socket.actions';
+import { MessageEventActions, SocketActions } from '../states/socket/socket.actions';
+import { MessageEvent } from '../states/socket/socket.state';
 
 @Injectable({
   providedIn: 'root'
@@ -29,7 +30,7 @@ export class SocketService {
   }
 
   public connect(): void {
-    console.error('Connecting to socket');
+    console.log('Connecting to socket');
     if (this.socket && !this.socket.disconnected) return;
     if (this.connecting) return;
 
@@ -81,23 +82,33 @@ export class SocketService {
     newMessage = {...newMessage};
     newMessage.textMessage = this.makeMessageSafe(newMessage.textMessage);
 
-    console.error("SaveMessagge", newMessage)
 
-
-    this.connect();
+    // this.connect();
     this.socket.emit('private text message', { newMessage }, (response: any) => {
-      console.error('Response:', response);
+      console.log('Response:', response);
       callback(response);
     });
   }
 
   public receivePrivateTextMessage(): Observable<any> {
     return new Observable(observer => {
+      if (!this.socket) {
+        console.error('Socket is null');
+        return;
+      }
+  
       this.socket.on('private text message receive', (data: any) => {
+        const messageEvent: MessageEvent = {
+          type: 'received',
+          message: data.RECEIVED_MESSAGE,
+          error: null 
+        }
+  
+        this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
         console.warn('Received:', data);
         observer.next(data);
       });
-
+  
       return () => {
         this.socket.off('private text message receive');
       };
