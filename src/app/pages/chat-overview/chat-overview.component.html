@@ -28,7 +28,7 @@
                 <div class="flow-root divide-y divide-color-1">
                     <ul role="list">
                         @for (chat of chats$ | async; track chat; let i = $index) {
-                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
+                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event, chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
                         }   
                     </ul>
                 </div>
@@ -46,7 +46,7 @@
                 <div class="flow-root divide-y divide-color-1">
                     <ul role="list">
                         @for (chat of chats; track chat; let i = $index) {
-                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
+                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event, chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
                         }
                     </ul>
                 </div>

@@ -19,6 +19,7 @@ import { AsyncPipe } from '@angular/common';
 import { MessageGroup } from 'src/app/models/message.model';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-modal.component';
+import { set } from 'lodash';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -88,10 +89,15 @@ export class ChatOverviewComponent {
     this.destroy$.complete();
   }
 
-  public onTouchStart(e: TouchEvent) {
+  public onTouchStart(e: TouchEvent, chat: Chat) {
     console.log('touch start');
-    this.pressTimer = new Date().getTime(); 
+    this.pressTimer = new Date().getTime();
+    
+    setTimeout(() => {
+      this.onTouchEnd(chat);
+    }, 800);
   }
+
   
   public onTouchEnd(chat: Chat) {
     const pressDuration = new Date().getTime() - this.pressTimer;  // Dauer des Drückens in Millisekunden berechnen
