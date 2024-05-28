@@ -21,6 +21,7 @@ import { Socket } from 'socket.io-client';
 import { MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
 import { MessageEvent } from 'src/app/states/socket/socket.state';
 import { SocketService } from 'src/app/services/socket.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-conversation',
@@ -51,7 +52,7 @@ export class ConversationComponent {
   public emojiPosition = `bottom-[48px]`;
 
 
-  constructor(private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
+  constructor(private router: Router, private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
     });
@@ -66,6 +67,9 @@ export class ConversationComponent {
  */
   ngOnInit(): void {  
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
+    if (!this.friend.userId) {
+      this.router.navigate(['/overview']);
+    }
     this.userName = this.friend.userName;
 
     this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
@@ -80,17 +84,6 @@ export class ConversationComponent {
     this.scrollButton.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
     this.sendButton = document.querySelector(".sendButton");
     this.sendButton.addEventListener('click', this.sendMessage.bind(this));
-
-    // const heightLimit = 200;
-    // const textarea = document.querySelector(".messageInput") as HTMLTextAreaElement;
-    // if (textarea) {      
-    //   textarea.oninput = function() {
-    //     textarea.style.height = ""; /* Reset the height*/
-    //     textarea.style.height = Math.min(textarea.scrollHeight, heightLimit) + "px";
-    //     console.log(textarea.scrollHeight, heightLimit)
-    //   };
-    // }
-
   }
 
 

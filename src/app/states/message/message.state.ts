@@ -145,7 +145,6 @@ clearMessageState({ setState }: StateContext<MessageStateModel>) {
       const timestamp: Date = new Date(message.timestamp);
       const previousTimestamp: Date = new Date(lastGroup.endTimestamp);
       const timeDiff =  Math.abs((timestamp.getTime() - previousTimestamp.getTime()) / (1000 * 60));
-      console.log("Last Id",lastGroup.groupId,"Last sender ID: ", lastGroup.messages[0].senderId, "LastGroup: ", lastGroup) 
   
       if (timeDiff < 2 && message.senderId === lastGroup.messages[0].senderId) {
         // Fügt die Nachricht zur letzten Gruppe hinzu

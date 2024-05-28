@@ -230,6 +230,24 @@ export class SocketState {
     @Action(ChatEventActions.Delete)
     delete(ctx: StateContext<SocketStateModel>, { payload }: { payload: Chat }) {
         console.log("Chat deleted:", payload);
+
+        let chat: Chat = {
+            chatId: payload.chatId,
+            participantIds: payload.participantIds,
+            lastMessage: null,
+            event: "delete",
+        };
+    
+    
+        this.socketService.deleteChat(chat).subscribe({
+            next: (response) => {
+            console.log("Chat deletion response:", response);
+            },
+            error: (error) => {
+            console.error("Chat deletion failed:", error);
+            }
+        });
+          
     }
 
     @Action(ChatEventActions.Update)

@@ -4,8 +4,10 @@ import { Friend } from 'src/app/models/user.model';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { DatePipe, formatDate } from '@angular/common';
 import { Store } from '@ngxs/store';
-import { ChatState } from 'src/app/states/chat/chat.state';
+import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
 import { UserState } from 'src/app/states/user/user.state';
+import { ShowDeleteModal } from 'src/app/states/component/component.action';
+import { UserActions } from 'src/app/states/user/user.actions';
 
 @Component({
   selector: 'app-overview-chat',
@@ -29,6 +31,10 @@ export class OverviewChatComponent {
       this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
     }
     this.chat = this.Chat;
+
+    document.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+    })
   }
 
   displayDate(value: string | Date): string | undefined {
@@ -45,6 +51,18 @@ export class OverviewChatComponent {
     } else {
       return formatDate(date, 'dd.MM.yy', 'en');
     } 
+  }
+
+  showDeleteModal(event: Event, chat: Chat) {
+    event.stopPropagation();
+    this.store.dispatch(new ChatActions.Select(chat.chatId));
+
+    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const friendId = chat.participantIds.find(id => id !== myUserId);
+    if (friendId) {
+      this.store.dispatch(new UserActions.SelectFriend(friendId));
+      this.store.dispatch(new ShowDeleteModal)
+    }
   }
 }
 

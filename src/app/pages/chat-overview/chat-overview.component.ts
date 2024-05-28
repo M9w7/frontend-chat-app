@@ -17,6 +17,8 @@ import { FavoriteModalComponent } from 'src/app/components/favorite-modal/favori
 import { OverviewFavoriteListComponent } from 'src/app/components/overview-favorite-list/overview-favorite-list.component';
 import { AsyncPipe } from '@angular/common';
 import { MessageGroup } from 'src/app/models/message.model';
+import { ShowDeleteModal } from 'src/app/states/component/component.action';
+import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-modal.component';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -25,7 +27,7 @@ import { MessageGroup } from 'src/app/models/message.model';
 @Component({
   selector: 'app-chat-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe],
+  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent],
   templateUrl: './chat-overview.component.html',
   styleUrl: './chat-overview.component.css'
 })
@@ -45,14 +47,16 @@ export class ChatOverviewComponent {
   public chats: Chat[] = [];
   public hideDeleteZone: boolean = true;
   public hideFavoriteModal: boolean = true;
+  public hideDeleteModal: boolean = true;
   public placeholderFavorit = {userId: "", userName: "placeholder", avatar: "", status: ""}
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
   private favoritSortable: Sortable | null = null;
   private deleteZoneSortable: Sortable | null = null;
-
-
+  private pressTimer: number = 0; 
+  private pressInterval: any
+  private noContextMenu: HTMLCollection | null = null
   
   constructor(private store: Store, private router: Router) { }
 
@@ -77,15 +81,37 @@ export class ChatOverviewComponent {
         });
       }
     });
-
-
-
-
   }
 
   ngOnDestroy() {
     this.destroy$.next(true);
     this.destroy$.complete();
+  }
+
+  public onTouchStart(e: TouchEvent) {
+    console.log('touch start');
+    this.pressTimer = new Date().getTime(); 
+  }
+  
+  public onTouchEnd(chat: Chat) {
+    const pressDuration = new Date().getTime() - this.pressTimer;  // Dauer des Drückens in Millisekunden berechnen
+    console.log('press duration: ' + pressDuration);  
+  
+    if (pressDuration >= 800) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
+      console.log('show modal');
+
+      this.store.dispatch(new ChatActions.Select(chat.chatId));
+
+      const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      const friendId = chat.participantIds.find(id => id !== myUserId);
+      if (friendId) {
+        this.store.dispatch(new UserActions.SelectFriend(friendId));
+        this.store.dispatch(new ShowDeleteModal)
+      }
+
+    }
+  
+    this.pressTimer = 0;  // Timer zurücksetzen
   }
 
   public selectChat(chat: Chat) {
@@ -102,6 +128,12 @@ export class ChatOverviewComponent {
   public toggleFavoritModal() { 
     this.hideFavoriteModal = this.hideFavoriteModal;
   }
+
+  public toggleDeleteModal() {
+    this.hideDeleteModal = this.hideDeleteModal;
+  }
+
+
 }
 
 

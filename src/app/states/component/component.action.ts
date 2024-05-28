@@ -9,3 +9,11 @@ export class CloseFavoritModal {
 export class ShowFavoritModal {
     static readonly type = '[Component] Show Favorit Modal';
 }
+
+export class CloseDeleteModal {
+    static readonly type = '[Component] Close Delete Modal';
+}
+
+export class ShowDeleteModal {
+    static readonly type = '[Component] Show Delete Modal';
+}

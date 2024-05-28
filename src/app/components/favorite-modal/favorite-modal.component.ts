@@ -68,7 +68,7 @@ export class FavoriteModalComponent {
 
   this.closeModal();
 
-  this.store.select(ComponentState.getFavoritModal).subscribe((favoritModal: boolean) => {
+  this.store.select(ComponentState.getFavoriteModal).subscribe((favoritModal: boolean) => {
     if (favoritModal) {
       this.modal?.show();
     } else {
