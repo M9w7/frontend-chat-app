@@ -36,6 +36,10 @@ export class ProfileComponent implements OnInit {
   @Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
 
   showSuccessToast: boolean = false;
+  showErrorToast: boolean = false;
+
+
+  errorMessage: string = '';
 
   constructor(private store: Store) {}
 
@@ -43,14 +47,24 @@ export class ProfileComponent implements OnInit {
     this.store.dispatch(new UserActions.FetchMyUser());
     this.store.dispatch(new UserActions.FetchMyFriends());
   }
-
-  onSaveChanges(updates: Partial<User>, successToast: ToastSuccessComponent): void {
-    this.store.dispatch(new UserActions.UpdateMyUser(updates));
-    this.store.dispatch(new UserActions.ToDataBase());
-    this.showToast();
+  onSaveChanges(updates: Partial<User>, successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
+    this.store.dispatch(new UserActions.UpdateMyUser(updates)).subscribe(
+      () => {
+        this.showSuccessToast = true;
+        this.showSToast();
+      },
+      (error) => {
+        this.errorMessage = error.message;
+        this.showErrorToast = true;
+        this.showEToast();
+      }
+    );
   }
 
-  showToast(): void {
+  showSToast(): void {
+    this.showSuccessToast = true;
+  }
+  showEToast(): void {
     this.showSuccessToast = true;
   }
 }

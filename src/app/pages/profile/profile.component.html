@@ -1,6 +1,7 @@
 <div *ngIf="myUser$ | async as user">
   <div class="min-h-screen mx-auto bg-background gap-4 px-4">
     <app-toast-success [hidden]="!showSuccessToast" #successToast style="position: fixed; top: 5px; right: 5px;"></app-toast-success>
+    <app-toast-error [hidden]="!showErrorToast" #errorToast [errorMessage]="errorMessage" style="position: fixed; top: 5px; right: 5px;"></app-toast-error>
     <app-universal-backbutton class=""></app-universal-backbutton>
     <app-profile-badge class="justify-self-center justify-center"></app-profile-badge>
     <div class="flex flex-col gap-4 p-4">
@@ -21,7 +22,7 @@
       </div>
       <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between">
         <app-basic-button class="w-min-1/4 px-5" buttonText="Cancel"></app-basic-button>
-        <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes" (click)="onSaveChanges({ userName: 'New Name' }, successToast)"></app-profile-button>
+        <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes" (click)="onSaveChanges({ userName: 'New Name' }, successToast, errorToast)"></app-profile-button>
       </div>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-toast-error',
@@ -8,5 +8,8 @@ import { Component } from '@angular/core';
   styleUrl: './toast-error.component.css'
 })
 export class ToastErrorComponent {
-
+  @Input() errorMessage: string = 'An error occurred';
 }
+
+
+
