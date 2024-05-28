@@ -44,8 +44,8 @@ export class ProfileComponent implements OnInit {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    this.store.dispatch(new UserActions.FetchMyUser());
-    this.store.dispatch(new UserActions.FetchMyFriends());
+    //this.store.dispatch(new UserActions.FetchMyUser());
+    //this.store.dispatch(new UserActions.FetchMyFriends());
   }
   onSaveChanges(updates: Partial<User>, successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
     this.store.dispatch(new UserActions.UpdateMyUser(updates)).subscribe(
