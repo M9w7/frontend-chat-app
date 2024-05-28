@@ -1,12 +1,32 @@
-<app-universal-backbutton class=""></app-universal-backbutton> 
+<app-universal-backbutton class=""></app-universal-backbutton>
+
 <div class="min-h-screen bg-background px-4">
-    <app-start-conversation-badge class="justify-self-center justify-center"></app-start-conversation-badge>
+  <app-start-conversation-badge class="justify-self-center justify-center"></app-start-conversation-badge>
   <div class="my-12">
-    <app-start-conversation-search></app-start-conversation-search>
+    <!-- Verknüpfung des Eingabefelds mit der search-Funktion -->
+    <form class="max-w-md mx-auto" (submit)="search($event)">
+      <label for="default-search" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search</label>
+      <div class="relative">
+        <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+          <svg class="w-4 h-4 text-primary-3 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+          </svg>
+        </div>
+        <input type="search" id="default-search" name="defaultSearch" class="block w-full p-4 ps-10 text-sm text-white border  placeholder-white rounded-full bg-surface focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Search the person you want to text..." required #defaultSearch />
+      </div>
+    </form>
+    
   </div>
+  
+  <!-- Hier wird der Abschnitt für die Anzeige der Freunde oder der Suchergebnisse hinzugefügt -->
   <div class="app-search-results grid grid-rows-2 mx-5">
-    <app-start-conversation-card class="my-4">  </app-start-conversation-card>
-    <app-start-conversation-card class="my-4 flex-auto">  </app-start-conversation-card>
+    <!-- Anzeige der Freunde -->
+    <div *ngIf="friends && searchResults === null">
+      <app-start-conversation-card *ngFor="let friend of friends.slice(0, 2)" [friend]="friend" class="my-4 "></app-start-conversation-card>
+    </div>
+    <!-- Anzeige der Suchergebnisse, falls vorhanden -->
+    <div *ngIf="searchResults !== null">
+      <app-start-conversation-card *ngFor="let result of searchResults" [friend]="result" class="my-4 "></app-start-conversation-card>
+    </div>
   </div>
 </div>
-  

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { FavoriteActions, UserActions } from './user.actions';
+import { FavoriteActions, SearchActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
@@ -11,7 +11,8 @@ export type UserStateModel = {
   selectedFriend: Friend | null;
   statusMyUser: "pending" | "loading" | "success" | "error";
   statusMyFriends: "pending" | "loading" | "success" | "error";
-  error: string | null;
+  error: string | null,
+  searchResults : Friend[] | null;
 }
 
 const initialState: UserStateModel = {
@@ -20,7 +21,8 @@ const initialState: UserStateModel = {
   selectedFriend: null,
   statusMyUser: "pending",
   statusMyFriends: "pending",
-  error: null
+  error: null,
+  searchResults : null
 }
 
 @State<UserStateModel>({
@@ -125,6 +127,15 @@ export class UserState {
     });
   }
 
+  @Action(SearchActions.FetchSearchResults)
+  fetchSearchResults(ctx: StateContext<UserStateModel>, { query }: SearchActions.FetchSearchResults) {
+    const state = ctx.getState();
+    const results: Friend[] = this.userService.demoEndpointMyFriends()
+    ctx.patchState({
+      searchResults: results 
+    });
+  }
+
   
  @Selector([UserState]) 
  static getMyUser(state: UserStateModel) : User {
@@ -165,5 +176,11 @@ export class UserState {
   static getMyFriendsStatus(state: UserStateModel) : "pending" | "loading" | "success" | "error" {
     return state.statusMyFriends;
   }
+
+  @Selector([UserState])
+  static getSearchResults(state: UserStateModel): Friend[] | null {
+  return state.searchResults;
+}
+
 
 }

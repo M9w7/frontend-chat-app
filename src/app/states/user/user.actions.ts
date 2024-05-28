@@ -43,3 +43,12 @@ export namespace FavoriteActions {
     constructor(public favorites: string[]) {}
   }
 }
+
+
+export namespace SearchActions {
+  export class FetchSearchResults {
+    static readonly type = '[Search] Fetch results';
+    constructor(public query: string) {}
+  }
+
+}
