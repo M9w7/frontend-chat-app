@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext, Store } from '@ngxs/store';
-import { AddMessage, LoadMessagesFromDatabase, MessageStream, UpdateMessage } from './message.actions';
+import { AddMessage, ClearMessageState, LoadMessagesFromDatabase, MessageStream, UpdateMessage } from './message.actions';
 import { MessageService } from 'src/app/services/message.service';
 import { Message, MessageGroup, Messages, createMessageGroup } from 'src/app/models/message.model';
 import _, { Dictionary, get } from 'lodash';
@@ -41,6 +41,8 @@ export class MessageState {
 
 @Action(LoadMessagesFromDatabase)
 loadMessages(ctx: StateContext<MessageStateModel>) {
+  ctx.setState(initialState);
+
   ctx.patchState({
     status: "loading",
   });
@@ -83,6 +85,11 @@ updateMessage({ getState, patchState }: StateContext<MessageStateModel>, { messa
       [groupId]: { ...group, messages: updatedMessages }
     }
   });
+}
+
+@Action(ClearMessageState)
+clearMessageState({ setState }: StateContext<MessageStateModel>) {
+  setState(initialState);
 }
   
 
@@ -128,16 +135,17 @@ updateMessage({ getState, patchState }: StateContext<MessageStateModel>, { messa
 
   private handleMessage(ctx: StateContext<MessageStateModel>, myId: string, message: Message) {
     const state = ctx.getState();
-    const lastGroupId: string = Object.keys(state.messageGroups).sort().pop()?.toString() ?? '';  
+    const lastGroupId: string = Object.keys(state.messageGroups).sort((a, b) => parseInt(a) - parseInt(b)).pop()?.toString() ?? '';  
     let lastGroup = state.messageGroups[lastGroupId!];
   
     if (!state.messageGroups || !lastGroup) {
       // Erstellt die erste Message-Gruppe
       this.createNewGroup(ctx, state, myId, "0", message);
     } else {
-      const timestamp = new Date(message.timestamp);
-      const previousTimestamp = new Date(lastGroup.endTimestamp);
-      const timeDiff = Math.abs(timestamp.getTime() - previousTimestamp.getTime()) / 1000 / 60; // Zeitdifferenz in Minuten
+      const timestamp: Date = new Date(message.timestamp);
+      const previousTimestamp: Date = new Date(lastGroup.endTimestamp);
+      const timeDiff =  Math.abs((timestamp.getTime() - previousTimestamp.getTime()) / (1000 * 60));
+      console.log("Last Id",lastGroup.groupId,"Last sender ID: ", lastGroup.messages[0].senderId, "LastGroup: ", lastGroup) 
   
       if (timeDiff < 2 && message.senderId === lastGroup.messages[0].senderId) {
         // Fügt die Nachricht zur letzten Gruppe hinzu

@@ -104,7 +104,7 @@ export class SocketService {
           error: null 
         }
   
-        this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
+        // this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
         console.warn('Received:', data);
         observer.next(data);
       });
