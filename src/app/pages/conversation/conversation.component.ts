@@ -4,7 +4,7 @@ import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
-import { MessageGroup } from 'src/app/models/message.model';
+import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
@@ -16,7 +16,12 @@ import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { UserState } from 'src/app/states/user/user.state';
 import { Friend } from 'src/app/models/user.model';
-
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Socket } from 'socket.io-client';
+import { MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
+import { MessageEvent } from 'src/app/states/socket/socket.state';
+import { SocketService } from 'src/app/services/socket.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-conversation',
@@ -47,7 +52,7 @@ export class ConversationComponent {
   public emojiPosition = `bottom-[48px]`;
 
 
-  constructor(private store: Store, private fb: FormBuilder) { 
+  constructor(private router: Router, private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
     });
@@ -62,26 +67,23 @@ export class ConversationComponent {
  */
   ngOnInit(): void {  
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
+    if (!this.friend.userId) {
+      this.router.navigate(['/overview']);
+    }
     this.userName = this.friend.userName;
 
-    this.store.dispatch(new LoadMessagesFromDatabase(1))
-    this.store.dispatch(new MessageStream)
+    this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
+      if (status === 'success') {
+        this.store.dispatch(new LoadMessagesFromDatabase(1))
+        this.store.dispatch(new MessageStream)
+      }
+    });
+
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.scrollButton = document.querySelector(".scrollButton");
     this.scrollButton.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
     this.sendButton = document.querySelector(".sendButton");
     this.sendButton.addEventListener('click', this.sendMessage.bind(this));
-
-    // const heightLimit = 200;
-    // const textarea = document.querySelector(".messageInput") as HTMLTextAreaElement;
-    // if (textarea) {      
-    //   textarea.oninput = function() {
-    //     textarea.style.height = ""; /* Reset the height*/
-    //     textarea.style.height = Math.min(textarea.scrollHeight, heightLimit) + "px";
-    //     console.log(textarea.scrollHeight, heightLimit)
-    //   };
-    // }
-
   }
 
 
@@ -182,9 +184,26 @@ export class ConversationComponent {
     if (this.messageForm.get('message')?.status === 'INVALID') {
       return;
     }
-    const message = this.messageForm.get('message')?.value;
-    console.log(message);
-    // this.store.dispatch(new SendMessage(message));
+    const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+    const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
+
+    if (selectedChat && myId && receiverId) {
+      const text = this.messageForm.get('message')?.value;
+      let newMessage: Message = {
+        messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId),
+        chatId: selectedChat.chatId,
+        senderId: myId,
+        receiverId: receiverId,
+        timestamp: new Date(),
+        type: 'text',
+        textMessage: text,
+        imageUrls: [],
+        sendingState: 'sending'
+      };
+      this.store.dispatch(new MessageEventActions.Sending(newMessage));
+
+    }
     this.messageForm.reset();
     this.setTextAreaHeight();
   }

@@ -4,6 +4,8 @@ import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
+import { AuthService } from '@auth0/auth0-angular';
+import { take } from 'rxjs';
 
 export type UserStateModel = {
   myUser: User;
@@ -29,7 +31,7 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService) { }
+  constructor(private userService: UserService, public authService: AuthService,) { }
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
@@ -37,12 +39,21 @@ export class UserState {
       statusMyUser: "loading"
     });
 
-    const myUser = this.userService.demoEndpointMyUser();
-    console.log(myUser)
-    patchState({
-      myUser,
-      statusMyUser: "success"
-    });
+    this.authService.user$.pipe(
+      take(1)
+    ).subscribe(user => {
+      const myUser: User = {
+        userId: user?.sub!,
+        userName: user?.name!,
+        avatar: "",
+        status: "Doing Frontend Stuff",
+        favorites: ["user_1", "user_2", "user_3"]
+      }
+      patchState({
+        myUser,
+        statusMyUser: "success"
+      });
+    })
   }
 
   @Action(UserActions.FetchMyFriends)
@@ -69,6 +80,7 @@ export class UserState {
     });
   }
 
+  //TODO: An Datenabnk anbinden
   @Action(UserActions.ToDataBase)
   toDataBase({ getState }: StateContext<UserStateModel>) {
     const state = getState();

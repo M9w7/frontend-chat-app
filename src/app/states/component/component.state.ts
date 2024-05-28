@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { CloseFavoritModal, ShowFavoritModal } from './component.action';
+import { CloseDeleteModal, CloseFavoritModal, ShowDeleteModal, ShowFavoritModal } from './component.action';
 
 export type ComponentStateModel = {
     favoritModal: boolean;
+    deleteModal: boolean;
 }
 
 const initialState: ComponentStateModel = {
-    favoritModal: false
+    favoritModal: false,
+    deleteModal: false
 }
 
 @State<ComponentStateModel>({
@@ -20,21 +22,40 @@ export class ComponentState {
 
 
   @Action(CloseFavoritModal)
-  closeModal(ctx: StateContext<ComponentStateModel>) {
+  closeFavoriteModal(ctx: StateContext<ComponentStateModel>) {
     ctx.patchState({
       favoritModal: false
     });
   }
 
   @Action(ShowFavoritModal)
-  showModal(ctx: StateContext<ComponentStateModel>) {
+  showFavoriteModal(ctx: StateContext<ComponentStateModel>) {
     ctx.patchState({
       favoritModal: true
     });
   }
 
   @Selector()
-  static getFavoritModal(state: ComponentStateModel) {
+  static getFavoriteModal(state: ComponentStateModel) {
     return state.favoritModal;
+  }
+
+  @Action(CloseDeleteModal)
+  closeDeleteModal(ctx: StateContext<ComponentStateModel>) {
+    ctx.patchState({
+      deleteModal: false
+    });
+  }
+
+  @Action(ShowDeleteModal)
+  showDeleteModal(ctx: StateContext<ComponentStateModel>) {
+    ctx.patchState({
+      deleteModal: true
+    });
+  }
+
+  @Selector()
+  static getDeleteModal(state: ComponentStateModel) {
+    return state.deleteModal;
   }
 }

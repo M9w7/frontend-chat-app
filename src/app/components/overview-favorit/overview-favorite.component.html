@@ -2,8 +2,8 @@
     
     <div id="{{index}}" class="blockCard h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5">  
         <div class="flex flex-col items-center justify-center">
-            <button (click)="toogleModal()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3 rounded-full items-center justify-center" type="button">
-                <svg class="w-8 h-8  text-secondary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <button (click)="toogleModal()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-primary-3 hover:ring-primary-3 rounded-full items-center justify-center" type="button">
+                <svg class="w-8 h-8  text-primary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
                 </svg>
             </button>
@@ -15,14 +15,16 @@
 }
 
 @else{
-    <div id="{{index}}" class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
-        <div class="flex flex-col items-center justify-center">
-            <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.userName" [Size]="'base'"></app-avatar>
-            <div class="flex items-center text-pretty text-center justify-items-center mt-2">
-                <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorite.userName) }}</span>
+    @if(favorite) {
+        <div id="{{index}}" class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
+            <div class="flex flex-col items-center justify-center">
+                <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.userName" [Size]="'base'"></app-avatar>
+                <div class="flex items-center text-pretty text-center justify-items-center mt-2">
+                    <span class="text-xs font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorite.userName) }}</span>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }
 
 
