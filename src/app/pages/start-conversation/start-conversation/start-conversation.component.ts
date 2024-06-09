@@ -12,22 +12,27 @@ import { CommonModule } from '@angular/common';
 import { FormControl } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
-
 @Component({
   selector: 'app-start-conversation',
   standalone: true,
-  imports: [StartConversationSearchComponent,StartConversationCardComponent,StartConversationBadgeComponent,UniversalBackbuttonComponent,CommonModule],
+  imports: [
+    StartConversationSearchComponent,
+    StartConversationCardComponent,
+    StartConversationBadgeComponent,
+    UniversalBackbuttonComponent,
+    CommonModule
+  ],
   templateUrl: './start-conversation.component.html',
-  styleUrl: './start-conversation.component.css'
+  styleUrls: ['./start-conversation.component.css']
 })
 export class StartConversationComponent implements OnInit {
   @Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
   @Select(UserState.getSearchResults) searchResults$!: Observable<Friend[]>;
 
   public friends: Friend[] = [];
-  public searchResults: Friend[] = [];
+  public searchResults: Friend[] | null = null;
 
-  constructor(private store: Store) { }
+  constructor(private store: Store) {}
 
   ngOnInit() {
     this.myFriends$.subscribe(friends => this.friends = friends);
