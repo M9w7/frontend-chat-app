@@ -15,7 +15,7 @@
           </div>
   
           <label class="name block mb-2 text-xl font-medium text-onBackground dark:text-white">{{ editableUser.status }}</label> 
-            <app-profile-status [(status)]="editableUser.status"></app-profile-status>
+          <app-profile-status class="my-4" [status]="editableUser.status"></app-profile-status>
         </div>
         <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between">
           <app-basic-button class="w-min-1/4 px-5" buttonText="Cancel"></app-basic-button>

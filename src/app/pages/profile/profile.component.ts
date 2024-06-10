@@ -55,6 +55,7 @@ export class ProfileComponent implements OnInit {
 
   onSaveChanges(successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
     if (this.editableUser) {
+      console.log(this.editableUser)
       this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
         () => {
           this.showSuccessToast = true;
@@ -68,6 +69,7 @@ export class ProfileComponent implements OnInit {
       );
     }
   }
+
   showSToast(): void {
     this.showSuccessToast = true;
   }
