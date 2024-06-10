@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common'; // Import CommonModule
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ProfileButtonComponent } from 'src/app/components/profile-button/profile-button.component';
 import { ProfileAvatarComponent } from 'src/app/components/profile-avatar/profile-avatar.component';
 import { ProfileStatusComponent } from 'src/app/components/profile-status/profile-status.component';
@@ -18,7 +19,8 @@ import { UserState } from 'src/app/states/user/user.state';
   selector: 'app-profile',
   standalone: true,
   imports: [
-    CommonModule,  // Add CommonModule here
+    CommonModule,
+    FormsModule,
     ProfileButtonComponent,
     ProfileAvatarComponent,
     ProfileStatusComponent,
@@ -37,34 +39,40 @@ export class ProfileComponent implements OnInit {
 
   showSuccessToast: boolean = false;
   showErrorToast: boolean = false;
-
-
   errorMessage: string = '';
+  editableUser: User | null = null;
 
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    //this.store.dispatch(new UserActions.FetchMyUser());
-    //this.store.dispatch(new UserActions.FetchMyFriends());
-  }
-  onSaveChanges(updates: Partial<User>, successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
-    this.store.dispatch(new UserActions.UpdateMyUser(updates)).subscribe(
-      () => {
-        this.showSuccessToast = true;
-        this.showSToast();
-      },
-      (error) => {
-        this.errorMessage = error.message;
-        this.showErrorToast = true;
-        this.showEToast();
-      }
-    );
+    this.store.dispatch(new UserActions.FetchMyUser());
+    this.store.dispatch(new UserActions.FetchMyFriends());
+
+    this.myUser$.subscribe(user => {
+      this.editableUser = { ...user }; // Create a mutable copy
+    });
   }
 
+  onSaveChanges(successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
+    if (this.editableUser) {
+      this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
+        () => {
+          this.showSuccessToast = true;
+          this.showSToast();
+        },
+        (error) => {
+          this.errorMessage = error.message;
+          this.showErrorToast = true;
+          this.showEToast();
+        } 
+      );
+    }
+  }
   showSToast(): void {
     this.showSuccessToast = true;
   }
+
   showEToast(): void {
-    this.showSuccessToast = true;
+    this.showErrorToast = true;
   }
 }

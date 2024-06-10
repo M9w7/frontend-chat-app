@@ -43,3 +43,4 @@ export namespace FavoriteActions {
     constructor(public favorites: string[]) {}
   }
 }
+

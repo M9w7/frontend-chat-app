@@ -1,11 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
+import { Observable } from 'rxjs';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
+  private userUrl = 'https://api.example.com/users';
 
   constructor(private httpClient: HttpClient) { }
 
@@ -117,5 +120,12 @@ export class UserService {
     ]
     return myFriends;
   }
+
+  updateUser(userId: string, updates: Partial<User>): Observable<any> {
+    const url = `${this.userUrl}/${userId}`;
+    return this.httpClient.put<any>(url, updates);
+  }
     
 }
+
+
