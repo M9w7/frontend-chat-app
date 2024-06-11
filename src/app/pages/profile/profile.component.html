@@ -15,6 +15,8 @@
           </div>
   
           <label class="name block mb-2 text-xl font-medium text-onBackground dark:text-white">{{ editableUser.status }}</label> 
+          <input [(ngModel)]="editableUser.status" class="mt-2 mb-4 p-2 border rounded" type="text" placeholder="" />
+
           <app-profile-status class="my-4" [status]="editableUser.status"></app-profile-status>
         </div>
         <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between">
