@@ -4,6 +4,7 @@ export interface User {
     avatar: string;
     status: string;
     favorites: string[];
+    mail: string;
     // friends: string[];
   }
   

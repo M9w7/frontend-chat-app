@@ -19,7 +19,8 @@ export class UserService {
       userName: "Eric Bernet",
       avatar: "",
       status: "Doing Frontend Stuff",
-      favorites: ["user_1", "user_2", "user_3"]
+      favorites: ["user_1", "user_2", "user_3"],
+      mail: "test@gmail.com"
     }
     return myUser;
   }

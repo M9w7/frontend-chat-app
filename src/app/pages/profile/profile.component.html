@@ -11,13 +11,18 @@
   
           <div class="flex items-center justify-center gap-2">
             <input [(ngModel)]="editableUser.userName" class="mt-2 mb-4 p-2 border rounded" type="text" placeholder="Change username" />
-            <svg class="w-6 h-6 text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12-5v.5a2.5 2.5 0 01-2.5 2.5H4.5A2.5 2.5 0 012 7.5V7m0 0V7.5m0-5A2.5 2.5 0 014.5 0h12A2.5 2.5 0 0119 2.5V3m-6 7a2.5 2.5 0 01-2.5-2.5m0 5v.5a2.5 2.5 0 01-2.5 2.5H4.5A2.5 2.5 0 012 12.5V12m0 0V12.5m0-5A2.5 2.5 0 014.5 5h12A2.5 2.5 0 0119 7.5V8"></path></svg>
-          </div>
+            <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z"/>
+            </svg>
+                      </div>
   
-          <label class="name block mb-2 text-xl font-medium text-onBackground dark:text-white">{{ editableUser.status }}</label> 
-          <input [(ngModel)]="editableUser.status" class="mt-2 mb-4 p-2 border rounded" type="text" placeholder="" />
+          <label class="name block mb-2 text-xl font-medium text-onBackground dark:text-white">{{ editableUser.mail}}</label> 
 
-          <app-profile-status class="my-4" [status]="editableUser.status"></app-profile-status>
+          <app-profile-status 
+          class="my-4" 
+          [status]="editableUser.status" 
+          (statusChange)="editableUser.status = $event">
+        </app-profile-status>      
         </div>
         <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between">
           <app-basic-button class="w-min-1/4 px-5" buttonText="Cancel"></app-basic-button>

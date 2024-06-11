@@ -72,6 +72,9 @@ export class ProfileComponent implements OnInit {
 
   showSToast(): void {
     this.showSuccessToast = true;
+    setTimeout(() => {
+      this.showSuccessToast = false;
+    }, 3000); // Hide toast after 3 seconds
   }
 
   showEToast(): void {
