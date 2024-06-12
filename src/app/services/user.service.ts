@@ -1,14 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
 import { Observable } from 'rxjs';
+
+
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-  private userUrl = 'https://api.example.com/users';
+  private apiUrl = 'http://localhost:3000/api';
 
   constructor(private httpClient: HttpClient) { }
 
@@ -20,7 +22,9 @@ export class UserService {
       avatar: "",
       status: "Doing Frontend Stuff",
       favorites: ["user_1", "user_2", "user_3"],
-      mail: "test@gmail.com"
+      email: "test@gmail.com",
+      lastSocketId: "1",
+      friends: ["tim","nochmalTim"] 
     }
     return myUser;
   }
@@ -123,10 +127,57 @@ export class UserService {
   }
 
   updateUser(userId: string, updates: Partial<User>): Observable<any> {
-    const url = `${this.userUrl}/${userId}`;
+    const url = `${this.apiUrl}/${userId}`;
     return this.httpClient.put<any>(url, updates);
+  }
+
+   fetchMyUser(): Observable<User> {
+    return this.httpClient.get<User>(`${this.apiUrl}/users/user_56789`);
+  }
+
+  fetchMyFriends(): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
   }
     
 }
 
 
+ 
+
+/* 
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UserService {
+  private apiUrl = 'http://localhost:3000/api';
+
+  constructor(private httpClient: HttpClient) { }
+
+  fetchMyUser(): Observable<User> {
+    return this.httpClient.get<User>(`${this.apiUrl}/users/me`);
+  }
+
+  fetchMyFriends(): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
+  }
+}
+  getMyFriends(): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
+  }
+
+  updateMyUser(updates: Partial<User>): Observable<User> {
+    return this.httpClient.patch<User>(`${this.apiUrl}/users/me`, updates);
+  }
+
+  getUserById(userId: string): Observable<User> {
+    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+  }
+
+  getFriendsByUserId(userId: string): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
+  }
+  searchFriends(query: string): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/search?query=${query}`);
+  }*/
+ 

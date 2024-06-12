@@ -56,7 +56,7 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  onSaveChanges(successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
+  onSaveChanges(): void {
     if (this.editableUser) {
       this.editableUser.userName = this.changedUserName.trim(); // Assign changed user name without leading/trailing white spaces
       console.log(this.editableUser)
@@ -83,6 +83,9 @@ export class ProfileComponent implements OnInit {
 
   showEToast(): void {
     this.showErrorToast = true;
+    setTimeout(() => {
+      this.showErrorToast = false;
+    }, 3000); // Hide toast after 3 seconds
   }
 
   onEditableUserChange(): void {

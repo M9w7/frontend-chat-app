@@ -4,6 +4,8 @@ import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
+import { tap, catchError } from 'rxjs/operators';
+
 
 export type UserStateModel = {
   myUser: User;
@@ -32,18 +34,28 @@ export class UserState {
   constructor(private userService: UserService) { }
 
   @Action(UserActions.FetchMyUser)
-  fetchMyUser({ patchState }: StateContext<UserStateModel>) {
-    patchState({
-      statusMyUser: "loading"
-    });
+fetchMyUser({ patchState }: StateContext<UserStateModel>) {
+  patchState({
+    statusMyUser: "loading"
+  });
 
-    const myUser = this.userService.demoEndpointMyUser();
-    console.log(myUser)
-    patchState({
-      myUser,
-      statusMyUser: "success"
-    });
-  }
+  return this.userService.fetchMyUser().pipe(
+    tap(
+      myUser => {
+        patchState({
+          myUser, 
+          statusMyUser: "success"
+        });
+      },
+      error => {
+        patchState({
+          error,
+          statusMyUser: "error"
+        });
+      }
+    )
+  );
+}
 
   @Action(UserActions.FetchMyFriends)
   fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
