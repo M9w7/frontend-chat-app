@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProfileButtonComponent } from 'src/app/components/profile-button/profile-button.component';
@@ -37,10 +37,13 @@ export class ProfileComponent implements OnInit {
   @Select(UserState.getMyUser) myUser$!: Observable<User>;
   @Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
 
+  @ViewChild('userNameLabel') userNameLabel!: ElementRef<HTMLLabelElement>;
+
   showSuccessToast: boolean = false;
   showErrorToast: boolean = false;
   errorMessage: string = '';
   editableUser: User | null = null;
+  changedUserName: string = '';
 
   constructor(private store: Store) {}
 
@@ -55,6 +58,7 @@ export class ProfileComponent implements OnInit {
 
   onSaveChanges(successToast: ToastSuccessComponent, errorToast: ToastErrorComponent): void {
     if (this.editableUser) {
+      this.editableUser.userName = this.changedUserName.trim(); // Assign changed user name without leading/trailing white spaces
       console.log(this.editableUser)
       this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
         () => {
@@ -79,5 +83,9 @@ export class ProfileComponent implements OnInit {
 
   showEToast(): void {
     this.showErrorToast = true;
+  }
+
+  onEditableUserChange(): void {
+    this.changedUserName = this.userNameLabel.nativeElement.innerText.trim();
   }
 }
