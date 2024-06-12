@@ -34,8 +34,8 @@ import { UserState } from 'src/app/states/user/user.state';
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  @Select(UserState.getMyUser) myUser$!: Observable<User>;
-  @Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
+  //@Select(UserState.getMyUser) myUser$!: Observable<User>;
+  //@Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
 
   @ViewChild('userNameLabel') userNameLabel!: ElementRef<HTMLLabelElement>;
 
@@ -48,17 +48,21 @@ export class ProfileComponent implements OnInit {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
+    this.store.select(UserState.getMyUser)
+    .subscribe((user => {
+      this.editableUser = { ...user }; // Create a mutable copy
+    }));
+  
+
     this.store.dispatch(new UserActions.FetchMyUser());
     this.store.dispatch(new UserActions.FetchMyFriends());
 
-    this.myUser$.subscribe(user => {
-      this.editableUser = { ...user }; // Create a mutable copy
-    });
   }
+
 
   onSaveChanges(): void {
     if (this.editableUser) {
-      this.editableUser.userName = this.changedUserName.trim(); // Assign changed user name without leading/trailing white spaces
+      this.editableUser.userName = this.changedUserName.trim(); 
       console.log(this.editableUser)
       this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
         () => {
