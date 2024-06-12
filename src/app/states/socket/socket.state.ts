@@ -242,9 +242,11 @@ export class SocketState {
         this.socketService.deleteChat(chat).subscribe({
             next: (response) => {
             console.log("Chat deletion response:", response);
+            this.store.dispatch(new Chats.Delete(payload.chatId!));
             },
             error: (error) => {
             console.error("Chat deletion failed:", error);
+            // TODO: Implement Toast Error
             }
         });
           
