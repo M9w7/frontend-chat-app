@@ -36,7 +36,7 @@ export class AppComponent {
     this.store.select(state => state.user.myUser).subscribe((user: User) => {
       if (user.userId) {
         this.store.dispatch(new UserActions.FetchMyFriends)
-        this.store.dispatch(new ChatActions.FetchAll());
+        this.store.dispatch(new ChatActions.Get());
       }
     });
 }

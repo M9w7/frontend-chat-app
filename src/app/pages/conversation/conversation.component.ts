@@ -197,7 +197,7 @@ export class ConversationComponent {
         receiverId: receiverId,
         timestamp: new Date(),
         type: 'text',
-        textMessage: text,
+        content: text,
         imageUrls: [],
         sendingState: 'sending'
       };

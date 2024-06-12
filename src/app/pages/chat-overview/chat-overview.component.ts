@@ -72,15 +72,20 @@ export class ChatOverviewComponent {
       this.avatarUrl = myUser.avatar;
       this.myUser = myUser;
 
-      if (myUser) {
-        this.store.select(ChatState.getChats)
-        .pipe(
-          distinctUntilChanged(),
-          takeUntil(this.destroy$),
-        ).subscribe((chats: Chat[]) => {
-          this.chats = chats;
-        });
-      }
+      // if (myUser) {
+      //   this.store.select(ChatState.getChats)
+      //   .pipe(
+      //     distinctUntilChanged(),
+      //     takeUntil(this.destroy$),
+      //   ).subscribe((chats: Chat[]) => {
+      //     this.chats = chats;
+      //     console.log('chats', chats);
+      //   });
+      // }
+    });
+
+    this.chats$.subscribe(chats => {
+      console.log('chats', chats);
     });
   }
 

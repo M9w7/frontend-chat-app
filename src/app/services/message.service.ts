@@ -18,7 +18,7 @@ export class MessageService {
       receiverId: "2",
       timestamp: new Date(),
       type: "text",
-      textMessage: "Test für State 🎉",
+      content: "Test für State 🎉",
       imageUrls: [],
       sendingState: "sending"
     }
@@ -34,7 +34,7 @@ export class MessageService {
       receiverId: "1",
       timestamp: new Date(),
       type: "text",
-      textMessage: "Test für State 2 🎉",
+      content: "Test für State 2 🎉",
       imageUrls: [],
       sendingState: "sending"
     }
