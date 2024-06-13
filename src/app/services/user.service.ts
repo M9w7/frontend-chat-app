@@ -1,4 +1,4 @@
- import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
 import { Observable } from 'rxjs';
@@ -18,7 +18,7 @@ export class UserService {
   demoEndpointMyUser(): User {
     const myUser: User = {
       userId: "google-oauth2|109664516804652208168",
-      userName: "Eric Bernet",
+      username: "Eric Bernet",
       avatar: "",
       status: "Doing Frontend Stuff",
       favorites: ["user_1", "user_2", "user_3"],
@@ -131,12 +131,22 @@ export class UserService {
     return this.httpClient.put<any>(url, updates);
   }
 
-   fetchMyUser(): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/`);
+   updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
+    const url = `${this.apiUrl}/users`;
+    const body = { userId, ...updates };  // Including userId in the request body
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json'
+    });
+    return this.httpClient.patch<User>(url, body, { headers, withCredentials: true });
   }
 
-  fetchMyFriends(): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
+
+  fetchMyUser(userId: string): Observable<User> {
+    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+  }
+
+  fetchMyFriends(userId: string): Observable<Friend[]> {
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
   }
     
 }

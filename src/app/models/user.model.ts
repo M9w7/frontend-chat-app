@@ -22,7 +22,7 @@ export interface Friend {
 
 export interface User {
   userId: string;
-  userName: string;
+  username: string;
   avatar: string;
   status: string;
   email: string; 

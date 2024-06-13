@@ -5,6 +5,14 @@ import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
 import { tap, catchError } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
+import { AuthService } from '@auth0/auth0-angular'; 
+import { switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+
+
+
+
 
 
 export type UserStateModel = {
@@ -31,32 +39,53 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService) { }
+  constructor(private userService: UserService, public authService: AuthService,) { }
 
   @Action(UserActions.FetchMyUser)
-fetchMyUser({ patchState }: StateContext<UserStateModel>) {
-  patchState({
-    statusMyUser: "loading"
-  });
+  fetchMyUser({ patchState }: StateContext<UserStateModel>) {
+    patchState({
+      statusMyUser: 'loading',
+      error: undefined,
+    });
 
-  return this.userService.fetchMyUser().pipe(
-    tap(
-      myUser => {
-        patchState({
-          myUser, 
-          statusMyUser: "success"
-        });
-      },
-      error => {
-        patchState({
-          error,
-          statusMyUser: "error"
-        });
-      }
-    )
-  );
-}
+    return this.authService.user$.pipe(
+      switchMap(user => {
+        if (!user || !user.sub) {
+          throw new Error('User or user.sub is undefined');
+        }
 
+        const userId = user.sub;
+
+        return this.userService.fetchMyUser(userId).pipe(
+          tap(
+            (fetchedUser: User) => {
+              console.log('Fetched User:', fetchedUser); // Log fetched user data
+              patchState({
+                myUser: fetchedUser,
+                statusMyUser: 'success',
+                error: undefined,
+              });
+            },
+            (error: any) => {
+              patchState({
+                statusMyUser: 'error',
+                error: error.message || 'Failed to fetch user',
+              });
+            }
+          ),
+          catchError(error => {
+            patchState({
+              statusMyUser: 'error',
+              error: error.message || 'Failed to fetch user',
+            });
+            return of(null); // Return observable to continue flow
+          })
+        );
+      })
+    );
+  }
+
+  
   @Action(UserActions.FetchMyFriends)
   fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
     patchState({
@@ -71,6 +100,27 @@ fetchMyUser({ patchState }: StateContext<UserStateModel>) {
   }
 
   @Action(UserActions.UpdateMyUser)
+updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
+  const state = getState();
+  const userId = state.myUser.userId;
+
+  return this.userService.updateMyUser(userId, updates).pipe(
+    tap((updatedUser: User) => {
+      patchState({
+        myUser: {
+          ...state.myUser,
+          ...updatedUser
+        }
+      });
+    }),
+    catchError(error => {
+      console.error('Failed to update user', error);
+      // Handle the error appropriately in your state
+      return of(null); // Return observable to continue flow
+    })
+  );
+}
+/*   @Action(UserActions.UpdateMyUser)
   updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
     const state = getState();
     patchState({
@@ -79,7 +129,7 @@ fetchMyUser({ patchState }: StateContext<UserStateModel>) {
         ...updates
       }
     });
-  }
+  } */
 
   @Action(UserActions.ToDataBase)
   toDataBase({ getState }: StateContext<UserStateModel>) {

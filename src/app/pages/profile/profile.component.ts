@@ -62,7 +62,7 @@ export class ProfileComponent implements OnInit {
 
   onSaveChanges(): void {
     if (this.editableUser) {
-      this.editableUser.userName = this.changedUserName.trim(); 
+      this.editableUser.username = this.changedUserName.trim(); 
       console.log(this.editableUser)
       this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
         () => {
@@ -77,6 +77,8 @@ export class ProfileComponent implements OnInit {
       );
     }
   }
+
+  // auth0|664503a24e4cb5859ff4187d   auth0%7C664503a24e4cb5859ff4187d   google-oauth2|100069197309642496742
 
   showSToast(): void {
     this.showSuccessToast = true;

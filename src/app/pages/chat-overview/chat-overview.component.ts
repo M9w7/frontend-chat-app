@@ -50,7 +50,7 @@ export class ChatOverviewComponent {
       takeUntil(this.destroy$)
     )
     .subscribe((myUser: User) => {
-      this.userName = myUser.userName;
+      this.userName = myUser.username;
       this.avatarUrl = myUser.avatar;
       this.myUser = myUser;
     });
