@@ -7,7 +7,6 @@ import { MessageState } from 'src/app/states/message/message.state';
 import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
@@ -22,6 +21,7 @@ import { MessageEventActions, SocketActions } from 'src/app/states/socket/socket
 import { MessageEvent } from 'src/app/states/socket/socket.state';
 import { SocketService } from 'src/app/services/socket.service';
 import { Router } from '@angular/router';
+import { MessageActions } from 'src/app/states/message/message.actions';
 
 @Component({
   selector: 'app-conversation',
@@ -55,6 +55,7 @@ export class ConversationComponent {
   constructor(private router: Router, private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
+      console.log("messageGroups", this.messageGroups);
     });
   }
 
@@ -68,14 +69,20 @@ export class ConversationComponent {
   ngOnInit(): void {  
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
     if (!this.friend.userId) {
-      this.router.navigate(['/overview']);
+      console.error("No friend selected");
+      // this.router.navigate(['/overview']);
     }
     this.userName = this.friend.userName;
 
     this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
       if (status === 'success') {
-        this.store.dispatch(new LoadMessagesFromDatabase(1))
-        this.store.dispatch(new MessageStream)
+        const selectChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+        if (selectChat) {
+          this.store.dispatch(new MessageActions.Get(selectChat.chatId))
+        } else {
+          //TODO: Implement Toast
+          console.error("No chat selected")
+        }
       }
     });
 

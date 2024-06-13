@@ -97,8 +97,6 @@ get({ patchState }: StateContext<ChatStateModel>) {
   })
   .then(() => {
     this.store.dispatch(new Chats.Success());
-    console.log("Chats fetched successfully")
-    console.log(this.store.selectSnapshot(ChatState.getChats))
   })
   .catch((error) => console.error(error));
 }

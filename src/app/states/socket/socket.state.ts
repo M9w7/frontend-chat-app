@@ -4,13 +4,13 @@ import { Chat } from "src/app/models/chat.model";
 import { Message } from "src/app/models/message.model";
 import { ChatEventActions, MessageEventActions, SocketActions } from './socket.actions';
 import { SocketService } from 'src/app/services/socket.service';
-import { AddMessage, MessageStream, UpdateMessage } from '../message/message.actions';
 import { MessageState } from '../message/message.state';
 import { UserState } from '../user/user.state';
 import { ChatState } from '../chat/chat.state';
 import { Chats } from '../chat/chat.actions';
 import { Subscription } from 'rxjs';
 import { set } from 'lodash';
+import { MessageActions } from '../message/message.actions';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -141,7 +141,7 @@ export class SocketState {
     receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
         if (selectedFriend && selectedFriend === payload.senderId) {
-            this.store.dispatch(new AddMessage(payload));
+            this.store.dispatch(new MessageActions.Add(payload));
         }
 
         if (payload.chatId) {
@@ -192,7 +192,7 @@ export class SocketState {
 
     @Action(MessageEventActions.Sending)
     sending(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-        this.store.dispatch(new AddMessage(payload));
+        this.store.dispatch(new MessageActions.Add(payload));
 
         let newMessage = payload;
         const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
@@ -212,7 +212,7 @@ export class SocketState {
         if (message) {
             setTimeout(() => {
             let updatedMessage: Message = { ...message, sendingState: "sent" };
-            this.store.dispatch(new UpdateMessage(payload.messageId!, updatedMessage ))
+            this.store.dispatch(new MessageActions.Update(payload.messageId!, updatedMessage ))
             }, 500);
         }
     }
