@@ -118,4 +118,13 @@ export class UserService {
     return myFriends;
   }
     
+
+
+fetchMyUser(userId: string): Observable<User> {
+  return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+}
+
+fetchMyFriends(userId: string): Observable<Friend[]> {
+  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
+}
 }
