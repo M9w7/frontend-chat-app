@@ -31,20 +31,50 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService) { }
+  constructor(private userService: UserService, public authService: AuthService,) { }
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
     patchState({
-      statusMyUser: "loading"
+      statusMyUser: 'loading',
+      error: undefined,
     });
 
-    const myUser = this.userService.demoEndpointMyUser();
-    console.log(myUser)
-    patchState({
-      myUser,
-      statusMyUser: "success"
-    });
+    return this.authService.user$.pipe(
+      switchMap(user => {
+        if (!user || !user.sub) {
+          throw new Error('User or user.sub is undefined');
+        }
+
+        const userId = user.sub;
+
+        return this.userService.fetchMyUser(userId).pipe(
+          tap(
+            (fetchedUser: User) => {
+              console.log('Fetched User:', fetchedUser); // Log fetched user data
+              patchState({
+                myUser: fetchedUser,
+                statusMyUser: 'success',
+                error: undefined,
+              });
+            },
+            (error: any) => {
+              patchState({
+                statusMyUser: 'error',
+                error: error.message || 'Failed to fetch user',
+              });
+            }
+          ),
+          catchError(error => {
+            patchState({
+              statusMyUser: 'error',
+              error: error.message || 'Failed to fetch user',
+            });
+            return of(null); // Return observable to continue flow
+          })
+        );
+      })
+    );
   }
 
   @Action(UserActions.FetchMyFriends)
