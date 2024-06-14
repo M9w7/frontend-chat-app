@@ -1,9 +1,15 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { FavoriteActions, SearchActions, UserActions } from './user.actions';
+import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
+import { tap, catchError } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
+import { AuthService } from '@auth0/auth0-angular'; 
+import { switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+
 
 export type UserStateModel = {
   myUser: User;
