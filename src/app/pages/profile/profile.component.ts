@@ -34,9 +34,6 @@ import { UserState } from 'src/app/states/user/user.state';
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  //@Select(UserState.getMyUser) myUser$!: Observable<User>;
-  //@Select(UserState.getMyFriendsArray) myFriends$!: Observable<Friend[]>;
-
   @ViewChild('userNameLabel') userNameLabel!: ElementRef<HTMLLabelElement>;
 
   showSuccessToast: boolean = false;
@@ -48,22 +45,21 @@ export class ProfileComponent implements OnInit {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    this.store.select(UserState.getMyUser)
-    .subscribe((user => {
+    this.store.select(UserState.getMyUser).subscribe((user) => {
       this.editableUser = { ...user }; // Create a mutable copy
-    }));
-  
+    });
 
     this.store.dispatch(new UserActions.FetchMyUser());
     this.store.dispatch(new UserActions.FetchMyFriends());
-
   }
 
-
-  onSaveChanges(): void {
+  onSaveChanges(event: Event): void {
+    event.preventDefault(); // Prevent default form submission
     if (this.editableUser) {
-      this.editableUser.username = this.changedUserName.trim(); 
-      console.log(this.editableUser)
+      this.editableUser.username = this.changedUserName.trim();
+      console.log(this.editableUser);
+
+      // Update local state immediately
       this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
         () => {
           this.showSuccessToast = true;
@@ -73,12 +69,19 @@ export class ProfileComponent implements OnInit {
           this.errorMessage = error.message;
           this.showErrorToast = true;
           this.showEToast();
-        } 
+        }
       );
     }
   }
 
-  // auth0|664503a24e4cb5859ff4187d   auth0%7C664503a24e4cb5859ff4187d   google-oauth2|100069197309642496742
+  onEditableUserChange(): void {
+    const newValue = this.userNameLabel.nativeElement.innerText.trim();
+    if (newValue === "") {
+      this.userNameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
+    }
+    this.changedUserName = newValue; // Update changedUserName with the trimmed value
+  }
+  
 
   showSToast(): void {
     this.showSuccessToast = true;
@@ -92,9 +95,5 @@ export class ProfileComponent implements OnInit {
     setTimeout(() => {
       this.showErrorToast = false;
     }, 3000); // Hide toast after 3 seconds
-  }
-
-  onEditableUserChange(): void {
-    this.changedUserName = this.userNameLabel.nativeElement.innerText.trim();
   }
 }

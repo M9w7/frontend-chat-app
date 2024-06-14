@@ -23,7 +23,6 @@ export class UserService {
       status: "Doing Frontend Stuff",
       favorites: ["user_1", "user_2", "user_3"],
       email: "test@gmail.com",
-      lastSocketId: "1",
       friends: ["tim","nochmalTim"] 
     }
     return myUser;

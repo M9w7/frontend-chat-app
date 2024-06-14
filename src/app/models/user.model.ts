@@ -26,7 +26,6 @@ export interface User {
   avatar: string;
   status: string;
   email: string; 
-  lastSocketId: string; 
   friends: string[]; 
   favorites: string[];
 }
