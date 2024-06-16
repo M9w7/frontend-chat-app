@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
 import { Observable } from 'rxjs';
@@ -7,6 +7,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class UserService {
+
+  private apiUrl = 'http://localhost:3000/api';
 
   constructor(private httpClient: HttpClient) { }
 
@@ -128,4 +130,15 @@ fetchMyUser(userId: string): Observable<User> {
 fetchMyFriends(userId: string): Observable<Friend[]> {
   return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
 }
+
+
+fetchSearchResults(userId: string, searchString?: string): Observable<Friend[]> {
+  let params = new HttpParams();
+  if (searchString) {
+    params = params.append('searchString', searchString);
+  }
+
+  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params });
+}
+
 }

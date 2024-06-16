@@ -16,6 +16,6 @@ export const routes: Routes = [
   { path: 'overview', component: ChatOverviewComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ConversationComponent, canActivate: [AuthGuard] },
   { path: 'test', component: TestByTimComponent, canActivate: [AuthGuard] },
-  { path: 'profile', component: ProfileComponent },
-  { path: 'friends', component: StartConversationComponent },
+  { path: 'profile', component: ProfileComponent,canActivate: [AuthGuard]  },
+  { path: 'friends', component: StartConversationComponent,canActivate: [AuthGuard]  },
 ];
