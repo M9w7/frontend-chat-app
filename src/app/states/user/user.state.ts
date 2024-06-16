@@ -108,7 +108,7 @@ fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
             // Transformieren der Daten
             const transformedFriends = myFriends.map(friend => ({
               ...friend,
-              userName: friend.username // Transform username to userName
+              username: friend.username // Transform username to username
             }));
 
             patchState({
@@ -155,7 +155,7 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
 
             const transformedResults = results.map(result => ({
               ...result,
-              userName: result.username, // Ensure 'userName' is used here
+              username: result.username, // Ensure 'username' is used here
             }));
 
             patchState({
