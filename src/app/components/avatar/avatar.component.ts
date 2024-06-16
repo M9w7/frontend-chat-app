@@ -9,8 +9,8 @@ import { Component, Input } from '@angular/core';
   styleUrl: './avatar.component.css'
 })
 export class AvatarComponent {
-  @Input() UserName: string | undefined;
-  @Input() AvatarUrl: string | undefined;
+  @Input() UserName: string | null | undefined;
+  @Input() AvatarUrl: string | null | undefined;
   @Input() Size: "small" | "base" | "medium" | "large" = "small";
 
   public avatarUrl: string | undefined;

@@ -4,13 +4,13 @@ import { Chat } from "src/app/models/chat.model";
 import { Message } from "src/app/models/message.model";
 import { ChatEventActions, MessageEventActions, SocketActions } from './socket.actions';
 import { SocketService } from 'src/app/services/socket.service';
-import { AddMessage, MessageStream, UpdateMessage } from '../message/message.actions';
 import { MessageState } from '../message/message.state';
 import { UserState } from '../user/user.state';
 import { ChatState } from '../chat/chat.state';
 import { Chats } from '../chat/chat.actions';
 import { Subscription } from 'rxjs';
 import { set } from 'lodash';
+import { MessageActions } from '../message/message.actions';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -141,7 +141,7 @@ export class SocketState {
     receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
         if (selectedFriend && selectedFriend === payload.senderId) {
-            this.store.dispatch(new AddMessage(payload));
+            this.store.dispatch(new MessageActions.Add(payload));
         }
 
         if (payload.chatId) {
@@ -162,37 +162,9 @@ export class SocketState {
     }
 
 
-    // @Action(MessageEventActions.Receive)
-    // receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-    //     console.log("Received message:", payload);
-    //     const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
-    //     if (selectedFriend && selectedFriend === payload.senderId) {
-    //         this.store.dispatch(new AddMessage(payload));
-    //     }
-
-    //     if (payload.chatId) {
-    //         let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
-    //         if (chat) {
-    //             chat.lastMessage = payload;
-    //             chat.event = "update"; // Add the missing "event" property
-    //             this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
-    //         } else {
-    //             chat = {
-    //                 chatId: payload.chatId!,
-    //                 lastMessage: payload,
-    //                 participantIds: [payload.senderId, payload.receiverId],
-    //                 event: "create" // Add the missing "event" property
-    //             }
-    //             this.store.dispatch(new Chats.Add(chat));
-    //         }
-    //         this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
-    //     }
-    // }
-
-
     @Action(MessageEventActions.Sending)
     sending(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-        this.store.dispatch(new AddMessage(payload));
+        this.store.dispatch(new MessageActions.Add(payload));
 
         let newMessage = payload;
         const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
@@ -212,7 +184,7 @@ export class SocketState {
         if (message) {
             setTimeout(() => {
             let updatedMessage: Message = { ...message, sendingState: "sent" };
-            this.store.dispatch(new UpdateMessage(payload.messageId!, updatedMessage ))
+            this.store.dispatch(new MessageActions.Update(payload.messageId!, updatedMessage ))
             }, 500);
         }
     }
@@ -242,9 +214,11 @@ export class SocketState {
         this.socketService.deleteChat(chat).subscribe({
             next: (response) => {
             console.log("Chat deletion response:", response);
+            this.store.dispatch(new Chats.Delete(payload.chatId!));
             },
             error: (error) => {
             console.error("Chat deletion failed:", error);
+            // TODO: Implement Toast Error
             }
         });
           

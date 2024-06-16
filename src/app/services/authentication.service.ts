@@ -37,8 +37,8 @@ export class AuthenticationService {
 
   sendUserIdToBackend(userId: string, userEmail: string): void {
     const payload = { userId: userId, userEmail: userEmail };
-    this.http.post(environment.backendUrl + '/api/user-database-insert', payload).subscribe({
-      next: (response) => {
+    this.http.post(.backendUrl + '/api/user-database-insert', payload).subscribe({
+      next: (response) => {environment
         this.privateData = 'Data sent to backend';
         console.log("response: ", response)
       },

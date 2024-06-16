@@ -41,13 +41,13 @@ export class TestByTimComponent implements OnInit, OnDestroy {
       receiverId: this.recipientId,
       timestamp: this.socketService.getTimestamp(),
       type: 'text',
-      textMessage: this.message,
+      content: this.message,
       imageUrls: [],
       sendingState: 'sent'
     };
 
     // // Senden
-    // const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
+    // const sendSub = this.socketService.sendPrivatecontent(newMessage, (response) => {
     //   console.log("Sendestatus der Nachricht:", response);
     //   console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
     //   this.store.dispatch(new MessageEventActions.Sending(response.sendingMessage));
@@ -55,9 +55,9 @@ export class TestByTimComponent implements OnInit, OnDestroy {
 
 
     // // Empfangen
-    // const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
+    // const receiveSub = this.socketService.receivePrivatecontent().subscribe({
     //   next: (data) => {
-    //     console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
+    //     console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.content)
     //     console.log("Empfangener Chat:", data.chatObject);
     //     this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
     //   },

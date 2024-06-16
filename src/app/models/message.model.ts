@@ -5,7 +5,7 @@ export interface Message {
   receiverId: string;
   timestamp: Date;
   type: "text" | "image";
-  textMessage: string;
+  content: string;
   imageUrls: string[];
   sendingState: "sending" | "sent" | "error";
 }

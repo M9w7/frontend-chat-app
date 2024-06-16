@@ -10,15 +10,15 @@ let timestamps = [
 ];
 
 export let messagesDemo: Message[] = [
-    { messageId: "1", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[1], type: "text", textMessage: "Hallo Moritz 😊", imageUrls: [], sendingState: "sent" },
-    { messageId: "2", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[1], type: "text", textMessage: "Wie geht es dir?", imageUrls: [], sendingState: "sent" },
-    { messageId: "3", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[3], type: "image", textMessage: "Moin", imageUrls: ["./../../../assets/avatars/user_3.jpg"], sendingState: "sent" },
-    { messageId: "4", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "text", textMessage: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
+    { messageId: "1", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[1], type: "text", content: "Hallo Moritz 😊", imageUrls: [], sendingState: "sent" },
+    { messageId: "2", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[1], type: "text", content: "Wie geht es dir?", imageUrls: [], sendingState: "sent" },
+    { messageId: "3", chatId: "1", senderId: "google-oauth2|109787891383526562316", receiverId: "auth0|661be1a82875554618de88bd", timestamp: timestamps[3], type: "image", content: "Moin", imageUrls: ["./../../../assets/avatars/user_3.jpg"], sendingState: "sent" },
+    { messageId: "4", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "text", content: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
 
-    { messageId: "5", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", textMessage: "Ah stimmt, ich wollte dir doch auch noch von unserem letzten Meeting berichten. Du warst ja leider krank. Tim hat schon die Authentifizierung umgesetzt, wir können also demnächst starten 👍", imageUrls: [], sendingState: "sent" },
-    { messageId: "6", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", textMessage: "Muss doch MWA Projekt machen 🥲", imageUrls: ["./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg", "./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg", "./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg"], sendingState: "sent" },
-    { messageId: "7", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "text", textMessage: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
-    { messageId: "8", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", textMessage: "Ah stimmt, ich wollte dir doch auch noch von unserem letzten Meeting berichten. Du warst ja leider krank. Tim hat schon die Authentifizierung umgesetzt, wir können also demnächst starten 👍", imageUrls: [], sendingState: "sent" },
+    { messageId: "5", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", content: "Ah stimmt, ich wollte dir doch auch noch von unserem letzten Meeting berichten. Du warst ja leider krank. Tim hat schon die Authentifizierung umgesetzt, wir können also demnächst starten 👍", imageUrls: [], sendingState: "sent" },
+    { messageId: "6", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", content: "Muss doch MWA Projekt machen 🥲", imageUrls: ["./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg", "./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg", "./../../../assets/avatars/user_5.jpg", "./../../../assets/avatars/user_6.jpg"], sendingState: "sent" },
+    { messageId: "7", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "text", content: "Puh Wochenende wird schwierig", imageUrls: [], sendingState: "sending" },
+    { messageId: "8", chatId: "1", senderId: "auth0|661be1a82875554618de88bd", receiverId: "google-oauth2|109787891383526562316", timestamp: timestamps[3], type: "image", content: "Ah stimmt, ich wollte dir doch auch noch von unserem letzten Meeting berichten. Du warst ja leider krank. Tim hat schon die Authentifizierung umgesetzt, wir können also demnächst starten 👍", imageUrls: [], sendingState: "sent" },
 
 
     {
@@ -28,7 +28,7 @@ export let messagesDemo: Message[] = [
         receiverId: "google-oauth2|109787891383526562316",
         timestamp: timestamps[0],
         type: "text",
-        textMessage: "Hey, wie geht's? 😊",
+        content: "Hey, wie geht's? 😊",
         imageUrls: [],
         sendingState: "sent"
     },
@@ -39,7 +39,7 @@ export let messagesDemo: Message[] = [
         receiverId: "auth0|661be1a82875554618de88bd",
         timestamp: timestamps[0],
         type: "text",
-        textMessage: "Hallo! Mir geht's gut, danke! Und dir? 🌟",
+        content: "Hallo! Mir geht's gut, danke! Und dir? 🌟",
         imageUrls: [],
         sendingState: "sent"
     },
@@ -50,7 +50,7 @@ export let messagesDemo: Message[] = [
         receiverId: "google-oauth2|109787891383526562316",
         timestamp: timestamps[1],
         type: "text",
-        textMessage: "Mir geht's auch gut! Hast du Lust, heute Abend etwas zu unternehmen? 🎉",
+        content: "Mir geht's auch gut! Hast du Lust, heute Abend etwas zu unternehmen? 🎉",
         imageUrls: [],
         sendingState: "sending"
     },
@@ -61,7 +61,7 @@ export let messagesDemo: Message[] = [
         receiverId: "auth0|661be1a82875554618de88bd",
         timestamp: timestamps[1],
         type: "text",
-        textMessage: "Klar! Was schlägst du vor? 🤔",
+        content: "Klar! Was schlägst du vor? 🤔",
         imageUrls: [],
         sendingState: "error"
     },
@@ -72,7 +72,7 @@ export let messagesDemo: Message[] = [
         receiverId: "google-oauth2|109787891383526562316",
         timestamp: timestamps[2],
         type: "text",
-        textMessage: "Vielleicht können wir ins Kino gehen? 🎬",
+        content: "Vielleicht können wir ins Kino gehen? 🎬",
         imageUrls: [],
         sendingState: "sent"
     },
@@ -83,7 +83,7 @@ export let messagesDemo: Message[] = [
         receiverId: "auth0|661be1a82875554618de88bd",
         timestamp: timestamps[2],
         type: "text",
-        textMessage: "Super Idee! Wann und welchen Film? 🍿",
+        content: "Super Idee! Wann und welchen Film? 🍿",
         imageUrls: [],
         sendingState: "sent"
     },
