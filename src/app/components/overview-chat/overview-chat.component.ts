@@ -1,4 +1,4 @@
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { Chat } from 'src/app/models/chat.model';
 import { Friend } from 'src/app/models/user.model';
 import { AvatarComponent } from '../avatar/avatar.component';
@@ -22,15 +22,18 @@ export class OverviewChatComponent {
   public friend: Friend = {} as Friend;
   public chat: Chat = {} as Chat;
 
-  constructor(private store: Store) {}
+  constructor(private store: Store, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-    const friendId = this.Chat.participantIds.find(id => id !== myUserId);
-    if (friendId) {
-      this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
-    }
+    // const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    // const friendId = this.Chat.participantIds.find(id => id !== myUserId);
+    // if (friendId) {
+    //   this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
+    // }
+
     this.chat = this.Chat;
+    console.log("List Component: ", this.chat)
+    this.cdr.detectChanges();
 
     document.addEventListener('contextmenu', (event) => {
       event.preventDefault();
@@ -66,11 +69,4 @@ export class OverviewChatComponent {
   }
 }
 
-const friend: Friend = {
-  userId: "2",
-  userName: "Tim Burkei",
-  avatar: "",
-  status: "Busy",
-  // chatId: "1",
-};
 

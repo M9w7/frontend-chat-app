@@ -80,7 +80,7 @@ export class SocketService {
     }
 
     newMessage = {...newMessage};
-    newMessage.textMessage = this.makeMessageSafe(newMessage.textMessage);
+    newMessage.content = this.makeMessageSafe(newMessage.content);
 
 
     // this.connect();
@@ -244,7 +244,7 @@ export class SocketService {
       console.error('Invalid message type');
       return false;
     }
-    if (message.type === 'text' && !this.isValidTextMessage(message.textMessage)) {
+    if (message.type === 'text' && !this.isValidTextMessage(message.content)) {
       console.error('Invalid text message');
       return false;
     }
@@ -260,7 +260,7 @@ export class SocketService {
       console.error('Invalid sender ID');
       return false;
     }
-    if (!this.isValidMessage(message.textMessage)) {
+    if (!this.isValidMessage(message.content)) {
       console.error('Invalid message');
       return false;
     }

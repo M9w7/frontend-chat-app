@@ -16,7 +16,7 @@ export namespace Chats {
     constructor(public payload: {updatedChat: Chat, chatId: string}) {}
   }
 
-  export class FetchAll {
+  export class Get {
     static readonly type = '[Chats] Fetch All';
   }
 
@@ -28,5 +28,14 @@ export namespace Chats {
   export class Select {
     static readonly type = '[Chats] Select';
     constructor(public chatId: string) {}
+  }
+
+  export class Success {
+    static readonly type = '[Chats] Success';
+  }
+
+  export class Error {
+    static readonly type = '[Chats] Error';
+    constructor(public error: any) {}
   }
 }
