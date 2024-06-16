@@ -6,7 +6,7 @@ export interface Chat {
   participantIds: string[];
   lastMessage: Message | null ;
   friend?: Friend | null | undefined;
-  event: "delete" | "create" | "update";
+  event?: "delete" | "create" | "update";
 }
 
 export interface Chats {

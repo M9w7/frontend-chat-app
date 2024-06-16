@@ -17,13 +17,14 @@ import { UserState } from 'src/app/states/user/user.state';
 import { Friend } from 'src/app/models/user.model';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { Socket } from 'socket.io-client';
-import { MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
+import { ChatEventActions, MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
 import { MessageEvent } from 'src/app/states/socket/socket.state';
 import { SocketService } from 'src/app/services/socket.service';
 import { Router } from '@angular/router';
 import { MessageActions } from 'src/app/states/message/message.actions';
 import { MessageStartConversationComponent } from 'src/app/components/message-start-conversation/message-start-conversation.component';
 import { User } from '@auth0/auth0-angular';
+import { Chat } from 'src/app/models/chat.model';
 
 @Component({
   selector: 'app-conversation',
@@ -192,30 +193,49 @@ export class ConversationComponent {
   }
 
   sendMessage(): void {
-    console.log(this.messageForm.get('message')?.status)
-    if (this.messageForm.get('message')?.status === 'INVALID') {
-      return;
-    }
-    const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
-    const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
-    const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
-
-    if (selectedChat && myId && receiverId) {
+    try {
+      console.log(this.messageForm.get('message')?.status)
+      if (this.messageForm.get('message')?.status === 'INVALID') {
+        return;
+      }
+      const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+      const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
+  
       const text = this.messageForm.get('message')?.value;
+  
       let newMessage: Message = {
-        messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId),
-        chatId: selectedChat.chatId,
+        messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId!),
+        chatId: selectedChat?.chatId ? selectedChat?.chatId : `chat_${myId}_${receiverId}`,
         senderId: myId,
-        receiverId: receiverId,
+        receiverId: receiverId!,
         timestamp: new Date(),
         type: 'text',
         content: text,
         imageUrls: [],
         sendingState: 'sending'
       };
+  
+  
+      // if (this.isNewConversation) {
+      //   const newChat: Chat = {
+      //     chatId: `chat_${myId}_${receiverId}`,
+      //     participantIds: [myId, receiverId!],
+      //     lastMessage: newMessage,
+      //   }
+      //   this.store.dispatch(new ChatEventActions.Create(newChat)) 
+      // }
+  
+  
       this.store.dispatch(new MessageEventActions.Sending(newMessage));
-
+    } catch {
+      if (this.isNewConversation) {
+        console.error("Failed to create the new chat")
+      } else {
+        console.error("Failed to send the message")
+      }
     }
+    
     this.messageForm.reset();
     this.setTextAreaHeight();
   }

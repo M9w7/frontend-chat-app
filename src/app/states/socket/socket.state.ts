@@ -162,34 +162,6 @@ export class SocketState {
     }
 
 
-    // @Action(MessageEventActions.Receive)
-    // receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-    //     console.log("Received message:", payload);
-    //     const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
-    //     if (selectedFriend && selectedFriend === payload.senderId) {
-    //         this.store.dispatch(new AddMessage(payload));
-    //     }
-
-    //     if (payload.chatId) {
-    //         let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
-    //         if (chat) {
-    //             chat.lastMessage = payload;
-    //             chat.event = "update"; // Add the missing "event" property
-    //             this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
-    //         } else {
-    //             chat = {
-    //                 chatId: payload.chatId!,
-    //                 lastMessage: payload,
-    //                 participantIds: [payload.senderId, payload.receiverId],
-    //                 event: "create" // Add the missing "event" property
-    //             }
-    //             this.store.dispatch(new Chats.Add(chat));
-    //         }
-    //         this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": chat }))
-    //     }
-    // }
-
-
     @Action(MessageEventActions.Sending)
     sending(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         this.store.dispatch(new MessageActions.Add(payload));
