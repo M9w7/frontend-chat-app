@@ -48,4 +48,13 @@ export namespace FavoriteActions {
     static readonly type = '[Favorites] Update order';
     constructor(public favorites: string[]) {}
   }
-} 
+}
+
+
+export namespace SearchActions {
+  export class FetchSearchResults {
+    static readonly type = '[Search] Fetch results';
+    constructor(public query: string) {}
+  }
+
+}

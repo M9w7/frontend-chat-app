@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
 import { AuthService } from '@auth0/auth0-angular';
@@ -137,6 +137,28 @@ export class UserService {
     ]
     return myFriends;
   }
+    
+
+
+fetchMyUser(userId: string): Observable<User> {
+  return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+}
+
+fetchMyFriends(userId: string): Observable<Friend[]> {
+  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
+}
+
+
+fetchSearchResults(userId: string, searchString?: string): Observable<Friend[]> {
+  let params = new HttpParams();
+  if (searchString) {
+    params = params.append('searchString', searchString);
+  }
+
+  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params });
+}
+
+
 
   updateUser(userId: string, updates: Partial<User>): Observable<any> {
     const url = `${this.apiUrl}/${userId}`;
@@ -152,14 +174,6 @@ export class UserService {
     return this.httpClient.patch<User>(url, body, { headers, withCredentials: true });
   }
 
-
-  fetchMyUser(userId: string): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
-  }
-
-  fetchMyFriends(userId: string): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
-  }
     
 }
 

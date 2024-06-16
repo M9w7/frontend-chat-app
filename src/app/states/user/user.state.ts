@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
-import { FavoriteActions, UserActions } from './user.actions';
+import { FavoriteActions, UserActions, SearchActions } from './user.actions'; // Hier importieren
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
@@ -14,24 +14,26 @@ export type UserStateModel = {
   statusMyUser: "pending" | "loading" | "success" | "error";
   statusMyFriends: "pending" | "loading" | "success" | "error";
   error: string | null;
-}
+  searchResults: Friend[] | null;
+};
 
 const initialState: UserStateModel = {
   myUser: {} as User,
-  myFriends: {} as { [userId: string]: Friend},
+  myFriends: {} as { [userId: string]: Friend },
   selectedFriend: null,
   statusMyUser: "pending",
   statusMyFriends: "pending",
-  error: null
-}
+  error: null,
+  searchResults: null,
+};
 
 @State<UserStateModel>({
   name: 'user',
-  defaults: initialState
+  defaults: initialState,
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService, public authService: AuthService,) { }
+  constructor(private userService: UserService, public authService: AuthService) {}
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
@@ -43,7 +45,11 @@ export class UserState {
     return this.authService.user$.pipe(
       switchMap(user => {
         if (!user || !user.sub) {
-          throw new Error('User or user.sub is undefined');
+          patchState({
+            statusMyUser: 'error',
+            error: 'User or user.sub is undefined',
+          });
+          return of(null);
         }
 
         const userId = user.sub;
@@ -79,51 +85,107 @@ export class UserState {
 
   
   @Action(UserActions.FetchMyFriends)
-  fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
-    patchState({
-      statusMyFriends: "loading"
-    });
+fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
+  patchState({
+    statusMyFriends: "loading",
+  });
 
-    const myFriends = this.userService.demoEndpointMyFriends();
-    patchState({
-      myFriends: _.fromPairs(myFriends.map(friend => [friend.userId, friend])),
-      statusMyFriends: "success"
-    });
-  }
+  return this.authService.user$.pipe(
+    switchMap(user => {
+      if (!user || !user.sub) {
+        patchState({
+          statusMyFriends: 'error',
+          error: 'User or user.sub is undefined',
+        });
+        return of(null);
+      }
 
-  @Action(UserActions.UpdateMyUser)
-updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
-  const state = getState();
-  const userId = state.myUser.userId;
+      return this.userService.fetchMyFriends(user.sub).pipe(
+        tap(
+          (myFriends: any[]) => {
+            console.log('Fetched Friends:', myFriends); // Log fetched friends data
 
-  return this.userService.updateMyUser(userId, updates).pipe(
-    tap((updatedUser: User) => {
-      patchState({
-        myUser: {
-          ...state.myUser,
-          ...updatedUser
-        }
-      });
-    }),
-    catchError(error => {
-      console.error('Failed to update user', error);
-      // Handle the error appropriately in your state
-      return of(null); // Return observable to continue flow
+            // Transformieren der Daten
+            const transformedFriends = myFriends.map(friend => ({
+              ...friend,
+              userName: friend.username // Transform username to userName
+            }));
+
+            patchState({
+              myFriends: _.fromPairs(transformedFriends.map(friend => [friend.userId, friend])),
+              statusMyFriends: "success",
+            });
+          },
+          (error: any) => {
+            patchState({
+              statusMyFriends: 'error',
+              error: error.message || 'Failed to fetch friends',
+            });
+          }
+        ),
+        catchError(error => {
+          patchState({
+            statusMyFriends: 'error',
+            error: error.message || 'Failed to fetch friends',
+          });
+          return of(null); 
+        })
+      );
     })
   );
 }
-/*   @Action(UserActions.UpdateMyUser)
-  updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
-    const state = getState();
-    patchState({
-      myUser: {
-        ...state.myUser,
-        ...updates
+@Action(SearchActions.FetchSearchResults)
+fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: SearchActions.FetchSearchResults) {
+  return this.authService.user$.pipe(
+    switchMap(user => {
+      if (!user || !user.sub) {
+        patchState({
+          searchResults: [],
+          error: 'User or user.sub is undefined',
+        });
+        return of([]);
       }
-    });
-  } */
 
-  //TODO: An Datenabnk anbinden
+      return this.userService.fetchSearchResults(user.sub, query).pipe(
+        tap(
+          (results: any[]) => {
+            if (!Array.isArray(results)) {
+              throw new Error('Unexpected response format: Results are not an array.');
+            }
+
+            const transformedResults = results.map(result => ({
+              ...result,
+              userName: result.username, // Ensure 'userName' is used here
+            }));
+
+            patchState({
+              searchResults: transformedResults,
+            });
+
+            console.log('Fetched Search Results:', transformedResults); // Log fetched results
+          },
+          (error: any) => {
+            patchState({
+              searchResults: [],
+              error: error.message || 'Failed to fetch search results',
+            });
+
+            console.error('Error fetching search results:', error); // Log error
+          }
+        ),
+        catchError(error => {
+          patchState({
+            searchResults: [],
+            error: error.message || 'Failed to fetch search results',
+          });
+
+          console.error('Error fetching search results:', error); // Log error
+          return of([]);
+        })
+      );
+    })
+  );
+}
   @Action(UserActions.ToDataBase)
   toDataBase({ getState }: StateContext<UserStateModel>) {
     const state = getState();
@@ -132,30 +194,20 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
 
   @Action(UserActions.SelectFriend)
   selectFriend(ctx: StateContext<UserStateModel>, { userId }: UserActions.SelectFriend) {
-    const state = ctx.getState()
+    const state = ctx.getState();
     const selectedFriend = state.myFriends[userId];
     ctx.patchState({
-      selectedFriend: selectedFriend
+      selectedFriend: selectedFriend,
     });
   }
-
-  // @Action(UserActions.UpdateMyFavorites)
-  // updateMyFavorites({ getState, patchState }: StateContext<UserStateModel>, { favorites }: UpdateMyFavorites) {
-  //   const state = getState();
-  //   let myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
-  //   myUser.favorites = favorites;
-  //   patchState({
-  //     myUser: myUser
-  //   });
-  // }
 
   @Action(FavoriteActions.Add)
   addFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Add) {
     const state = getState();
-    let myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
+    const myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
     myUser.favorites = [userId, ...myUser.favorites];
     patchState({
-      myUser: myUser
+      myUser: myUser,
     });
   }
 
@@ -165,24 +217,24 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
     ctx.patchState({
       myUser: {
         ...state.myUser,
-        favorites: favorites
-      }
+        favorites: favorites,
+      },
     });
   }
 
   @Action(FavoriteActions.Remove)
   removeFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Remove) {
     const state = getState();
-    let myUser: User = { ...state.myUser };
+    const myUser: User = { ...state.myUser };
     myUser.favorites = myUser.favorites.filter((favoriteUserId: string) => favoriteUserId !== userId);
     patchState({
-      myUser: myUser
+      myUser: myUser,
     });
   }
 
-  
- @Selector([UserState]) 
- static getMyUser(state: UserStateModel) : User {
+
+  @Selector([UserState])
+  static getMyUser(state: UserStateModel): User {
     return state.myUser;
   }
 
@@ -192,33 +244,37 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
   }
 
   @Selector([UserState])
-  static getMyFriends(state: UserStateModel) : { [userId: string]: Friend } {
+  static getMyFriends(state: UserStateModel): { [userId: string]: Friend } {
     return state.myFriends;
   }
 
   @Selector([UserState])
-  static getSelectedFriend(state: UserStateModel) : Friend | null {
+  static getSelectedFriend(state: UserStateModel): Friend | null {
     return state.selectedFriend;
   }
 
   @Selector([UserState])
-  static getFriendById(state: UserStateModel) : (userId: string) => Friend {
+  static getFriendById(state: UserStateModel): (userId: string) => Friend {
     return (userId: string) => state.myFriends[userId];
   }
 
   @Selector([UserState])
-  static getMyFriendsArray(state: UserStateModel) : Friend[] {
+  static getMyFriendsArray(state: UserStateModel): Friend[] {
     return Object.values(state.myFriends);
   }
 
   @Selector([UserState])
-  static getMyUserStatus(state: UserStateModel) : "pending" | "loading" | "success" | "error" {
+  static getMyUserStatus(state: UserStateModel): "pending" | "loading" | "success" | "error" {
     return state.statusMyUser;
   }
 
   @Selector([UserState])
-  static getMyFriendsStatus(state: UserStateModel) : "pending" | "loading" | "success" | "error" {
+  static getMyFriendsStatus(state: UserStateModel): "pending" | "loading" | "success" | "error" {
     return state.statusMyFriends;
   }
 
+  @Selector([UserState])
+  static getSearchResults(state: UserStateModel): Friend[] | null {
+    return state.searchResults;
+  }
 }
