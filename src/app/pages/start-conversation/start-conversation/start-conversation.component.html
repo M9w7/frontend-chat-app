@@ -4,8 +4,8 @@
   <div class="w-full flex justify-start">
     <app-start-conversation-badge class="justify-self-start"></app-start-conversation-badge>
   </div>
-  <div class="my-12 w-full">
-    <!-- Verknüpfung des Eingabefelds mit der search-Funktion -->
+  <app-error-toast [errorMessage]="errorMessage"></app-error-toast>
+    <div class="my-12 w-full">
     <form class="max-w-md mx-auto w-full" (submit)="search($event)">
       <label for="default-search" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search</label>
       <div class="relative">
