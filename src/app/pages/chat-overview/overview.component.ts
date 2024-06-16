@@ -42,14 +42,14 @@ export class OverviewComponent {
   @Select(ChatState.getChats) chats$!: Observable<Chat[]>;
 
 
-  public userName: string = "";
+  public username: string = "";
   public avatarUrl: string = "";
   public favoritList: Friend[] = [];
   public chats: Chat[] = [];
   public hideDeleteZone: boolean = true;
   public hideFavoriteModal: boolean = true;
   public hideDeleteModal: boolean = true;
-  public placeholderFavorit = {userId: "", userName: "placeholder", avatar: "", status: ""}
+  public placeholderFavorit = {userId: "", username: "placeholder", avatar: "", status: ""}
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
@@ -68,7 +68,7 @@ export class OverviewComponent {
       takeUntil(this.destroy$)
     )
     .subscribe((myUser: User) => {
-      this.userName = myUser.userName;
+      this.username = myUser.username;
       this.avatarUrl = myUser.avatar;
       this.myUser = myUser;
 

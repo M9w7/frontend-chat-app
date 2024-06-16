@@ -18,12 +18,12 @@
                     <div class="flow-root divide-y divide-color-1 ">
                         <ul role="list">
                             @for(friend of friends; track friend; let i = $index) {
-                            <li id="friend-{{i}}" [attr.index]="i" [attr.userName]="friend.userName" (click)="toggleFavorite(i)" class="py-3 sm:py-3">
+                            <li id="friend-{{i}}" [attr.index]="i" [attr.username]="friend.username" (click)="toggleFavorite(i)" class="py-3 sm:py-3">
                                 <div class="flex items-center justify-between">
                                     <div class="flex flex-row">
-                                        <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.userName"[Size]="'small'"></app-avatar>
+                                        <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'small'"></app-avatar>
                                         <div class="ml-2 flex items-start flex-col rtl:space-x-reverse">
-                                            <span class=" text-sm font-light text-onSurface">{{friend.userName}}</span>
+                                            <span class=" text-sm font-light text-onSurface">{{friend.username}}</span>
                                             <span class=" text-sm lg:text-sm font-normal text-color-3 text-ellipsis">{{
                                                 friend.status }}</span>
                                         </div>

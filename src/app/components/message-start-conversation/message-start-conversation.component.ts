@@ -17,8 +17,8 @@ export class MessageStartConversationComponent {
     constructor(private store: Store) {}
 
     ngOnInit(): void {  
-      this.me = this.store.selectSnapshot(UserState.getMyUser).userName
-      this.friend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userName!
+      this.me = this.store.selectSnapshot(UserState.getMyUser).username
+      this.friend = this.store.selectSnapshot(UserState.getSelectedFriend)?.username!
 
       if (!this.friend) {
         this.friend = "Moritz Renner"

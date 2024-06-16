@@ -1,12 +1,12 @@
 <div [attr.groupId]="groupId" class="flex gap-2.5 mb-5 text-sm lg:text-base" [class.flex-row-reverse]="!messageGroup.showHeader"> 
 
     @if (messageGroup.showHeader) {
-        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'small'"></app-avatar>
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'small'"></app-avatar>
     }
     <div class="flex flex-col gap-2 max-w-72 md:max-w-xl lg:max-w-3xl" [class.place-items-end]="messageGroup.align != 'left'">
         @if (messageGroup.align === 'left') {
             <div class="flex items-center space-x-2 rtl:space-x-reverse">
-                <span class=" font-semibold text-onSurface">{{userName}}</span>
+                <span class=" font-semibold text-onSurface">{{username}}</span>
                 <span class=" text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm' }}</span>
             </div>
         }

@@ -1,19 +1,47 @@
-
-<div class="min-h-screen mx-auto bg-background gap-4">
-  <div class="flex flex-row items-center grid grid-cols-3">
+<div *ngIf="editableUser">
+  <div class="min-h-screen mx-auto bg-background gap-4 px-4">
+    <app-toast-success [hidden]="!showSuccessToast" #successToast style="position: fixed; top: 5px; right: 5px;"></app-toast-success>
+    <app-toast-error [hidden]="!showErrorToast" #errorToast [errorMessage]="errorMessage" style="position: fixed; top: 5px; right: 5px;"></app-toast-error>
     <app-universal-backbutton class=""></app-universal-backbutton>
     <app-profile-badge class="justify-self-center justify-center"></app-profile-badge>
+    <div class="flex flex-col gap-4 p-4">
+      <div class="flex flex-col justify-center items-center self-auto">
+        <app-profile-avatar class="my-4"></app-profile-avatar>
+        <div class="flex flex-col gap-2 bg-background items-center py-5">
+          <div class="">
+            <label #usernameLabel
+            class="name text-white block mb-2 text-xl font-medium dark:text-white flex items-center gap-2"
+            contenteditable="true"
+            style="outline: none !important; border: 1px solid transparent !important; box-shadow: none !important;"
+            (input)="onEditableUserChange()">
+       {{ editableUser.username || 'Enter your username' }}
+       <svg class="w-6 h-6 text-gray-800 dark:text-white cursor-pointer" fill="none" stroke="currentColor"
+            viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+         <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"
+               d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
+       </svg>
+     </label>
+     
+          </div>
+          <div>
+            <label class="name text-gray-500 block mb-2 text-xl font-medium dark:text-white flex items-center gap-2" contenteditable="true" style="outline: none !important; border: 1px solid transparent !important; box-shadow: none !important;">
+              {{ editableUser.email }}
+              <svg class="w-6 h-6 text-gray-800 dark:text-white cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2" d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
+              </svg>
+            </label>            
+          </div>
+        </div>
+        <app-profile-status 
+          class="my-8" 
+          [status]="editableUser.status" 
+          (statusChange)="editableUser.status = $event">
+        </app-profile-status>      
+      </div>
+      <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between">
+        <app-basic-button class="w-min-1/4 px-5" buttonText="Cancel"></app-basic-button>
+        <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes" (click)="onSaveChanges($event)"></app-profile-button>
+      </div>
+    </div>
   </div>
-         <div class="flex flex-col gap-4 p-4">
-  <div class="flex flex-col justify-center items-center self-auto">
-    <app-profile-avatar class="my-4"></app-profile-avatar>
-    <p class="text-center mb-4 mt-2 text-sm text-primary-1 my-4">Tap to change profile picture</p>
-    <label class=" name block mb-2 text-xl font-medium text-onBackground dark:text-white">Tim Cook</label>
-    <app-profile-status class="my-4" ></app-profile-status>
-  </div>
-  <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between"> 
-     <app-profile-button class="w-min-1/4 px-5" buttonText="Save changes"></app-profile-button>
-    <app-basic-button class="w-min-1/4 px-5" buttonText ="Cancel"></app-basic-button>
-  </div>
-  </div>      
 </div>

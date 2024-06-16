@@ -17,13 +17,13 @@ export class OverviewHeaderComponent {
 @Input() UserName: string = "";
 @Input() AvatarUrl: string = "";
 
-public userName: string = "";
+public username: string = "";
 public avatarUrl: string = "";
 
   constructor(private router: Router, private store: Store) { }
 
   ngOnInit(): void {
-    this.userName = this.UserName;
+    this.username = this.UserName;
     this.avatarUrl = this.AvatarUrl;
   }
 

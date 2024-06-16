@@ -28,14 +28,14 @@ export class MessageComponent implements OnInit {
   public msgId: string = "";
   public messageGroup: MessageGroup = {} as MessageGroup;
   public messages: Message[] = [];
-  public userName: string | undefined;
+  public username: string | undefined;
   public avatarUrl: string | undefined;
   
   constructor(private store: Store) {}
 
   ngOnInit(): void {
     this.groupId = this.GroupId
-    this.userName = this.UserName;
+    this.username = this.UserName;
     this.avatarUrl = this.AvatarUrl;
     
     

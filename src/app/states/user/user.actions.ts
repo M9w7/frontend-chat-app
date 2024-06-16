@@ -6,26 +6,32 @@ export namespace UserActions {
     static readonly type = '[User] Fetch my user';
   }
 
+
   export class FetchMyFriends {
     static readonly type = '[User] Fetch my friends';
   }
+  export class SelectFriend {
+    static readonly type = '[User] Select friend';
+    constructor(public userId: string) {}
+  }
+  export class ToDataBase {
+    static readonly type = '[User] Updating User in database';
+  }
+
 
   export class UpdateMyUser {
     static readonly type = '[User] Update my user';
     constructor(public updates: Partial<User>) {}
   }
 
-  export class ToDataBase {
-    static readonly type = '[User] Updating User in database';
-  }
+  
 
-  export class SelectFriend {
-    static readonly type = '[User] Select friend';
-    constructor(public userId: string) {}
+ 
+  export class FetchSearchResults {
+    static readonly type = '[User] Fetch search results';
+    constructor(public query: string) {}
   }
 }
-
-
 
 export namespace FavoriteActions {
   export class Add {
@@ -42,4 +48,13 @@ export namespace FavoriteActions {
     static readonly type = '[Favorites] Update order';
     constructor(public favorites: string[]) {}
   }
+}
+
+
+export namespace SearchActions {
+  export class FetchSearchResults {
+    static readonly type = '[Search] Fetch results';
+    constructor(public query: string) {}
+  }
+
 }
