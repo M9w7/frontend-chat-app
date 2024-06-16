@@ -1,9 +1,9 @@
 <div class="conversation-header sticky top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface z-40 backdrop-blur-md">
     <!-- <app-universal-backbutton></app-universal-backbutton> -->
     <app-back-button></app-back-button>
-    <span class="text-lg font-small text-onSurface">{{ userName }}</span>
+    <span class="text-lg font-small text-onSurface">{{ username }}</span>
     <div class="px-2.5">
-        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="userName" [Size]="'base'"></app-avatar>
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
     </div>
 </div>
 
@@ -21,7 +21,7 @@
                 </div>
             }    
             <div class="my-5">
-                <app-message [GroupId]="group.groupId" [AvatarUrl]="avatarUrl" [UserName]="userName"></app-message>
+                <app-message [GroupId]="group.groupId" [AvatarUrl]="avatarUrl" [UserName]="username"></app-message>
             </div>
         }
     }

@@ -36,7 +36,7 @@ export class DeleteModalComponent {
       },
       onShow: () => {
           this.chatToDelete = this.store.selectSnapshot(ChatState.getSelectedChat);
-          this.nameOfChatToDelete = this.store.selectSnapshot(UserState.getSelectedFriend)?.userName || "Error-Fetching-Chat-Name";
+          this.nameOfChatToDelete = this.store.selectSnapshot(UserState.getSelectedFriend)?.username || "Error-Fetching-Chat-Name";
           console.log('modal is shown');
       },
       onToggle: () => {

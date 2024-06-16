@@ -34,7 +34,7 @@ import { UserState } from 'src/app/states/user/user.state';
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  @ViewChild('userNameLabel') userNameLabel!: ElementRef<HTMLLabelElement>;
+  @ViewChild('usernameLabel') usernameLabel!: ElementRef<HTMLLabelElement>;
 
   showSuccessToast: boolean = false;
   showErrorToast: boolean = false;
@@ -75,9 +75,9 @@ export class ProfileComponent implements OnInit {
   }
 
   onEditableUserChange(): void {
-    const newValue = this.userNameLabel.nativeElement.innerText.trim();
+    const newValue = this.usernameLabel.nativeElement.innerText.trim();
     if (newValue === "") {
-      this.userNameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
+      this.usernameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
     }
     this.changedUserName = newValue; // Update changedUserName with the trimmed value
   }

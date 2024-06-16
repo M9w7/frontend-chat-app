@@ -50,7 +50,7 @@ export class ConversationComponent {
   public messageGroups: MessageGroup[] = [];
   public lastMessageId: string = "";
   public showScrollButton: boolean = false;
-  public userName = "";
+  public username = "";
   public avatarUrl = "";
   private marginEmoji = 48;
   public emojiPosition = `bottom-[48px]`;
@@ -78,7 +78,7 @@ export class ConversationComponent {
       //TODO: Implement rerouting, when no friend is selected, as soon as Moritz changes are implemented
       // this.router.navigate(['/overview']);
     }
-    this.userName = this.friend.userName;
+    this.username = this.friend.username;
 
     this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
       if (status === 'success') {

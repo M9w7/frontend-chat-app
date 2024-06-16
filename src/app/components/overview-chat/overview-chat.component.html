@@ -2,11 +2,11 @@
 <li class="chat-list-element py-3 sm:py-6 cursor-pointer hover:show-svg">
     <div class="flex items-center">
         <div class="flex-shrink-0">
-            <app-avatar [AvatarUrl]="chat.friend?.avatar" [UserName]="chat.friend?.userName" [Size]="'small'"></app-avatar>            
+            <app-avatar [AvatarUrl]="chat.friend?.avatar" [UserName]="chat.friend?.username" [Size]="'small'"></app-avatar>            
         </div>
         <div class="flex-1 min-w-0 ms-4">
             <p class="text-sm font-semibold text-onSurface truncate">
-                {{ chat.friend?.userName }}
+                {{ chat.friend?.username }}
             </p>
             <p class="font-normal text-color-3 truncate">
                 {{ chat.lastMessage?.content }}

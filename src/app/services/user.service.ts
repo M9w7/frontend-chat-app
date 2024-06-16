@@ -31,105 +31,105 @@ export class UserService {
     const myFriends: Friend[] = [
       {
         userId: "google-oauth2|109787891383526562316",
-        userName: "Google Eric",
+        username: "Google Eric",
         avatar: "",
         status: "Google Account",
         // chatId: "chat_0"
       },
       {
         userId: "auth0|661be1a82875554618de88bd",
-        userName: "Auth0 Eric",
+        username: "Auth0 Eric",
         avatar: "",
         status: "Auth0 Account",
         // chatId: "chat_0"
       },
       {
         userId: "user_1",
-        userName: "Tim Burkei",
+        username: "Tim Burkei",
         avatar: "",
         status: "Meister der Sockets",
         // chatId: "chat_1"
       },
       {
         userId: "user_2",
-        userName: "Moritz_Renner",
+        username: "Moritz_Renner",
         avatar: "",
         status: "TailwindCSS Fanboy",
         // chatId: "chat_2"
       },
       {
         userId: "user_3",
-        userName: "Jhonny",
+        username: "Jhonny",
         avatar: "",
         status: "Hat den dicksten Barsch",
         // chatId: "chat_3"
       },
       {
         userId: "user_4",
-        userName: "Niklas",
+        username: "Niklas",
         avatar: "",
         status: "Hat MongoDB im Blut",
         // chatId: "chat_4"
       },
       {
         userId: "user_5",
-        userName: "Michi",
+        username: "Michi",
         avatar: "",
         status: "Hat REST erfunden",
         // chatId: "chat_5"
       },
       {
         userId: "user_6",
-        userName: "Anna",
+        username: "Anna",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_7",
-        userName: "Felix",
+        username: "Felix",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_8",
-        userName: "Hans",
+        username: "Hans",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_9",
-        userName: "Lisa",
+        username: "Lisa",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_10",
-        userName: "Michael",
+        username: "Michael",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_11",
-        userName: "Pia",
+        username: "Pia",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_12",
-        userName: "Tamara",
+        username: "Tamara",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
       },
       {
         userId: "user_13",
-        userName: "Zabrina",
+        username: "Zabrina",
         avatar: "",
         status: "Demo User",
         // chatId: "chat_5"
