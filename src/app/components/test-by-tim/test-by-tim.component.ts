@@ -3,6 +3,8 @@ import { Subscription } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { SocketService } from 'src/app/services/socket.service';
 import { Chat } from 'src/app/models/chat.model';
+import { Store } from '@ngxs/store';
+import { MessageEventActions } from 'src/app/states/socket/socket.actions';
 
 
 @Component({
@@ -13,12 +15,12 @@ import { Chat } from 'src/app/models/chat.model';
 })
 export class TestByTimComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
-  recipientId = 'google-oauth2|109664516804652208168';
+  recipientId = 'auth0|661be1a82875554618de88bd';
   message = '<script>Hallo, das ist ein Test!</script>';
   //chatId = '60f3b3b3b3b3b3b3b3b3b3b3';
   chatId = '';
 
-  constructor(private socketService: SocketService) { }
+  constructor(private socketService: SocketService, private store: Store) { }
 
   ngOnInit() {
     this.initiateChat();
@@ -39,31 +41,33 @@ export class TestByTimComponent implements OnInit, OnDestroy {
       receiverId: this.recipientId,
       timestamp: this.socketService.getTimestamp(),
       type: 'text',
-      textMessage: this.message,
+      content: this.message,
       imageUrls: [],
       sendingState: 'sent'
     };
 
-    // Senden
-    const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
-      console.log("Sendestatus der Nachricht:", response);
-      console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
-    });
+    // // Senden
+    // const sendSub = this.socketService.sendPrivatecontent(newMessage, (response) => {
+    //   console.log("Sendestatus der Nachricht:", response);
+    //   console.log("Gesendete Nachricht Objekt:", response.sendingMessage,);
+    //   this.store.dispatch(new MessageEventActions.Sending(response.sendingMessage));
+    // });
 
 
-    // Empfangen
-    const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
-      next: (data) => {
-        console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.textMessage)
-        console.log("Empfangener Chat:", data.chatObject);
-      },
-      error: (error) => {
-        console.error("Fehler beim Empfang der Nachricht:", error);
-      }
-    });
+    // // Empfangen
+    // const receiveSub = this.socketService.receivePrivatecontent().subscribe({
+    //   next: (data) => {
+    //     console.log("Empfangene Nachricht:", data.RECEIVED_MESSAGE.content)
+    //     console.log("Empfangener Chat:", data.chatObject);
+    //     this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
+    //   },
+    //   error: (error) => {
+    //     console.error("Fehler beim Empfang der Nachricht:", error);
+    //   }
+    // });
 
-    this.subscriptions.add(sendSub);
-    this.subscriptions.add(receiveSub);
+    // this.subscriptions.add(sendSub);
+    // this.subscriptions.add(receiveSub);
   }
 
   // neuen chat starten
@@ -100,7 +104,7 @@ export class TestByTimComponent implements OnInit, OnDestroy {
   deleteChat() {
     let chat: Chat = {
       chatId: this.chatId,
-      participant_ids: [this.socketService.getSenderId(), this.recipientId],
+      participantIds: [this.socketService.getSenderId(), this.recipientId],
       lastMessage: null,
       event: "update",
     };

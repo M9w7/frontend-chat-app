@@ -1,10 +1,9 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
+import { AuthService } from '@auth0/auth0-angular';
+import { map, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-
-
-
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +11,7 @@ import { Observable } from 'rxjs';
 export class UserService {
   private apiUrl = 'http://localhost:3000/api';
 
-  constructor(private httpClient: HttpClient) { }
+  constructor(private authService: AuthService, private httpClient: HttpClient) { }
 
 
   demoEndpointMyUser(): User {
@@ -30,6 +29,20 @@ export class UserService {
 
   demoEndpointMyFriends(): Friend[] {
     const myFriends: Friend[] = [
+      {
+        userId: "google-oauth2|109787891383526562316",
+        userName: "Google Eric",
+        avatar: "",
+        status: "Google Account",
+        // chatId: "chat_0"
+      },
+      {
+        userId: "auth0|661be1a82875554618de88bd",
+        userName: "Auth0 Eric",
+        avatar: "",
+        status: "Auth0 Account",
+        // chatId: "chat_0"
+      },
       {
         userId: "user_1",
         userName: "Tim Burkei",

@@ -1,13 +1,12 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
 import { MessageComponent } from 'src/app/components/message/message.component';
 import { MessageState } from 'src/app/states/message/message.state';
-import { MessageGroup } from 'src/app/models/message.model';
+import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { LoadMessagesFromDatabase, MessageStream } from 'src/app/states/message/message.actions';
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
@@ -16,12 +15,21 @@ import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { UserState } from 'src/app/states/user/user.state';
 import { Friend } from 'src/app/models/user.model';
-
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Socket } from 'socket.io-client';
+import { ChatEventActions, MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
+import { MessageEvent } from 'src/app/states/socket/socket.state';
+import { SocketService } from 'src/app/services/socket.service';
+import { Router } from '@angular/router';
+import { MessageActions } from 'src/app/states/message/message.actions';
+import { MessageStartConversationComponent } from 'src/app/components/message-start-conversation/message-start-conversation.component';
+import { User } from '@auth0/auth0-angular';
+import { Chat } from 'src/app/models/chat.model';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -36,6 +44,7 @@ export class ConversationComponent {
   private sendButton: any;
   private height: number = 0;
   public friend: Friend = {} as Friend;
+  public isNewConversation: boolean = false
 
   public showEmojis = false;
   public messageGroups: MessageGroup[] = [];
@@ -47,9 +56,10 @@ export class ConversationComponent {
   public emojiPosition = `bottom-[48px]`;
 
 
-  constructor(private store: Store, private fb: FormBuilder) { 
+  constructor(private router: Router, private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
+      console.log("messageGroups", this.messageGroups);
     });
   }
 
@@ -61,27 +71,31 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    console.log("New Conversation Init ?", this.isNewConversation)
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
+    if (!this.friend.userId) {
+      console.error("No friend selected");
+      //TODO: Implement rerouting, when no friend is selected, as soon as Moritz changes are implemented
+      // this.router.navigate(['/overview']);
+    }
     this.userName = this.friend.userName;
 
-    this.store.dispatch(new LoadMessagesFromDatabase(1))
-    this.store.dispatch(new MessageStream)
+    this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
+      if (status === 'success') {
+        const selectChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+        if (selectChat) {
+          this.store.dispatch(new MessageActions.Get(selectChat.chatId))
+        } else {
+          this.isNewConversation = true
+        }
+      }
+    });
+
     window.addEventListener('scroll', this.handleScroll.bind(this));
     this.scrollButton = document.querySelector(".scrollButton");
     this.scrollButton.addEventListener('click', this.scrollToLastMessage.bind(this, "smooth"));
     this.sendButton = document.querySelector(".sendButton");
     this.sendButton.addEventListener('click', this.sendMessage.bind(this));
-
-    // const heightLimit = 200;
-    // const textarea = document.querySelector(".messageInput") as HTMLTextAreaElement;
-    // if (textarea) {      
-    //   textarea.oninput = function() {
-    //     textarea.style.height = ""; /* Reset the height*/
-    //     textarea.style.height = Math.min(textarea.scrollHeight, heightLimit) + "px";
-    //     console.log(textarea.scrollHeight, heightLimit)
-    //   };
-    // }
-
   }
 
 
@@ -116,6 +130,7 @@ export class ConversationComponent {
   ngOnDestroy(): void {
     this.destroy$.next(true);
     this.destroy$.unsubscribe();
+    //TODO: Clear selected friend, when this component is destroyed
   }
 
   /**
@@ -178,13 +193,49 @@ export class ConversationComponent {
   }
 
   sendMessage(): void {
-    console.log(this.messageForm.get('message')?.status)
-    if (this.messageForm.get('message')?.status === 'INVALID') {
-      return;
+    try {
+      console.log(this.messageForm.get('message')?.status)
+      if (this.messageForm.get('message')?.status === 'INVALID') {
+        return;
+      }
+      const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
+      const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
+  
+      const text = this.messageForm.get('message')?.value;
+  
+      let newMessage: Message = {
+        messageId: this.socketService.getMessageId(this.socketService.getSenderId(), receiverId!),
+        chatId: selectedChat?.chatId ? selectedChat?.chatId : `chat_${myId}_${receiverId}`,
+        senderId: myId,
+        receiverId: receiverId!,
+        timestamp: new Date(),
+        type: 'text',
+        content: text,
+        imageUrls: [],
+        sendingState: 'sending'
+      };
+  
+  
+      // if (this.isNewConversation) {
+      //   const newChat: Chat = {
+      //     chatId: `chat_${myId}_${receiverId}`,
+      //     participantIds: [myId, receiverId!],
+      //     lastMessage: newMessage,
+      //   }
+      //   this.store.dispatch(new ChatEventActions.Create(newChat)) 
+      // }
+  
+  
+      this.store.dispatch(new MessageEventActions.Sending(newMessage));
+    } catch {
+      if (this.isNewConversation) {
+        console.error("Failed to create the new chat")
+      } else {
+        console.error("Failed to send the message")
+      }
     }
-    const message = this.messageForm.get('message')?.value;
-    console.log(message);
-    // this.store.dispatch(new SendMessage(message));
+    
     this.messageForm.reset();
     this.setTextAreaHeight();
   }

@@ -1,6 +1,10 @@
 import { Component, Input } from '@angular/core';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { Router } from '@angular/router';
+import { Store } from '@ngxs/store';
+import { Chats } from 'src/app/states/chat/chat.actions';
+import { UserState } from 'src/app/states/user/user.state';
+import { UserActions } from 'src/app/states/user/user.actions';
 
 @Component({
   selector: 'app-overview-header',
@@ -16,7 +20,7 @@ export class OverviewHeaderComponent {
 public userName: string = "";
 public avatarUrl: string = "";
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private store: Store) { }
 
   ngOnInit(): void {
     this.userName = this.UserName;
@@ -29,6 +33,20 @@ public avatarUrl: string = "";
   }
 
   public createChat() {
-    this.router.navigate(['/friends']);
+    //TODO: Remove the Test for creating a chat and replace with navigation to friends page
+    // this.router.navigate(['/friends'])
+
+    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    const friendId = "auth0|6668b21538617bdf5245d07d"
+    if (friendId) {
+      this.store.dispatch(new UserActions.SelectFriend(friendId));
+    }
+
+    const chatId = `chat_${myUserId}_${friendId}`
+    this.store.dispatch(new Chats.Select(chatId));
+
+
+    this.router.navigate(['/chat']);
+
   }
 }

@@ -4,16 +4,8 @@ import { FavoriteActions, UserActions } from './user.actions';
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
-import { tap, catchError } from 'rxjs/operators';
-import { take } from 'rxjs/operators';
-import { AuthService } from '@auth0/auth0-angular'; 
-import { switchMap } from 'rxjs/operators';
-import { of } from 'rxjs';
-
-
-
-
-
+import { catchError, of, switchMap, tap } from 'rxjs';
+import { AuthService } from '@auth0/auth0-angular';
 
 export type UserStateModel = {
   myUser: User;
@@ -131,6 +123,7 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
     });
   } */
 
+  //TODO: An Datenabnk anbinden
   @Action(UserActions.ToDataBase)
   toDataBase({ getState }: StateContext<UserStateModel>) {
     const state = getState();

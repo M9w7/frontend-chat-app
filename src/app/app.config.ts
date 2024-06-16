@@ -13,6 +13,8 @@ import { provideAnimations} from '@angular/platform-browser/animations'
 import { UserState } from './states/user/user.state';
 import { ChatState } from './states/chat/chat.state';
 import { ComponentState } from './states/component/component.state';
+import { Socket } from 'socket.io-client';
+import { SocketState } from './states/socket/socket.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,7 +30,7 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(
       NgxsModule.forRoot([
-        MessageState, UserState, ChatState, ComponentState
+        MessageState, UserState, ChatState, ComponentState, SocketState
       ], 
       { developmentMode: true})
     ),

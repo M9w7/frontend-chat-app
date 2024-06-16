@@ -1,11 +1,11 @@
 export interface Message {
-    messageId: string;
+  messageId: string;
   chatId: string | null;
   senderId: string;
   receiverId: string;
   timestamp: Date;
   type: "text" | "image";
-  textMessage: string;
+  content: string;
   imageUrls: string[];
   sendingState: "sending" | "sent" | "error";
 }

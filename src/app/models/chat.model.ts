@@ -1,10 +1,12 @@
 import { Message } from './message.model';
+import { Friend } from './user.model';
 
 export interface Chat {
   chatId: string;
-  participant_ids: string[];
+  participantIds: string[];
   lastMessage: Message | null ;
-  event: "delete" | "create" | "update";
+  friend?: Friend | null | undefined;
+  event?: "delete" | "create" | "update";
 }
 
 export interface Chats {

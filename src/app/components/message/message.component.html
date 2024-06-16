@@ -13,7 +13,7 @@
 
         @for (message of messages; track message.messageId) { 
             <div [attr.msgId]="message.messageId" class="flex flex-col leading-1.5 p-3 w-fit" [class]="messageGroup.align === 'left' ? 'rounded-e-xl rounded-es-xl bg-surface' : 'rounded-b-xl rounded-tl-xl bg-primary-3'">
-                <p class="font-normal" [class]="messageGroup.align === 'left' ? 'text-onSurface': 'text-color-1'">{{ message.textMessage }}</p>
+                <p class="font-normal" [class]="messageGroup.align === 'left' ? 'text-onSurface': 'text-color-1'">{{ message.content }}</p>
                     @if (message.type === 'image' && message.imageUrls.length == 1) {
                         <app-message-image [ImageUrls]="message.imageUrls"></app-message-image>
                    }

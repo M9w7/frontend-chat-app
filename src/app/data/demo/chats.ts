@@ -2,14 +2,30 @@ import { Chat } from "src/app/models/chat.model";
 
 export const chatData: Chat[] = [
   {
+    chatId: "chat_1",
+    participantIds: ["google-oauth2|109787891383526562316", "auth0|661be1a82875554618de88bd"],
+    lastMessage: {
+      chatId: "chat_1",
+      receiverId: "auth0|661be1a82875554618de88bd",
+      messageId: "1",
+      senderId: "2",
+      content: "Demo für Realtime ⚡️",
+      timestamp: new Date(Date.now()),
+      type: "text",
+      imageUrls: [],
+      sendingState: "sent",
+    },
+    event: "update",
+  },
+  {
     chatId: "1",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_1"],
+    participantIds: ["user_1", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "1",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Hey, wie gehts? 👋",
+      content: "Hey, wie gehts? 👋",
       timestamp: new Date(Date.now() - 1  * 24 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
@@ -19,13 +35,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "2",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_2"],
+    participantIds: ["user_2", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "1",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Ich hab die Profilseite gepush 🎉",
+      content: "Ich hab die Profilseite gepush 🎉",
       timestamp: new Date(Date.now()),
       type: "text",
       imageUrls: [],
@@ -35,13 +51,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "3",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_3"],
+    participantIds: ["user_3", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "3",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Lust Wochenende angeln zu gehen? 🎣",
+      content: "Lust Wochenende angeln zu gehen? 🎣",
       timestamp: new Date(Date.now() - 1  * 23 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
@@ -51,13 +67,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "4",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_4"],
+    participantIds: ["user_4", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "4",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Jo, ich hab die API fertiggestellt. Kannst du mal drüber schauen?",
+      content: "Jo, ich hab die API fertiggestellt. Kannst du mal drüber schauen?",
       timestamp: new Date(Date.now() - 2  * 22 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
@@ -67,13 +83,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "5",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_5"],
+    participantIds: ["user_5", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "5",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Ich hab die Business Idee 💡",
+      content: "Ich hab die Business Idee 💡",
       timestamp: new Date(Date.now() - 1  * 21 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
@@ -83,13 +99,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "6",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_6"],
+    participantIds: ["user_6", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "6",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
+      content: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
       timestamp: new Date(Date.now() - 2  * 20 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
@@ -99,13 +115,13 @@ export const chatData: Chat[] = [
   },
   {
     chatId: "7",
-    participant_ids: ["google-oauth2|109664516804652208168", "user_7"],
+    participantIds: ["user_7", "google-oauth2|109787891383526562316"],
     lastMessage: {
       chatId: "7",
       receiverId: "1",
       messageId: "1",
       senderId: "2",
-      textMessage: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
+      content: "Hey, wie gehts? Hast du schon den Socket angebunden? Hab noch nichts auf Git gesehen.",
       timestamp: new Date(Date.now() - 1  * 19 * 60 * 60 * 1000),
       type: "text",
       imageUrls: [],
