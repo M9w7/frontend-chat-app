@@ -4,14 +4,11 @@ import { Friend, User } from '../models/user.model';
 import { AuthService } from '@auth0/auth0-angular';
 import { map, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-
-  private apiUrl = 'http://localhost:3000/api';
 
   private apiUrl = 'http://localhost:3000/api';
 
