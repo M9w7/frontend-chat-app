@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { Observable, Subject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { MessageImageComponent } from 'src/app/components/message-image/message-image.component';
@@ -22,11 +22,13 @@ import { MessageEvent } from 'src/app/states/socket/socket.state';
 import { SocketService } from 'src/app/services/socket.service';
 import { Router } from '@angular/router';
 import { MessageActions } from 'src/app/states/message/message.actions';
+import { MessageStartConversationComponent } from 'src/app/components/message-start-conversation/message-start-conversation.component';
+import { User } from '@auth0/auth0-angular';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
@@ -41,6 +43,7 @@ export class ConversationComponent {
   private sendButton: any;
   private height: number = 0;
   public friend: Friend = {} as Friend;
+  public isNewConversation: boolean = false
 
   public showEmojis = false;
   public messageGroups: MessageGroup[] = [];
@@ -67,9 +70,11 @@ export class ConversationComponent {
  * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
  */
   ngOnInit(): void {  
+    console.log("New Conversation Init ?", this.isNewConversation)
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
     if (!this.friend.userId) {
       console.error("No friend selected");
+      //TODO: Implement rerouting, when no friend is selected, as soon as Moritz changes are implemented
       // this.router.navigate(['/overview']);
     }
     this.userName = this.friend.userName;
@@ -80,8 +85,7 @@ export class ConversationComponent {
         if (selectChat) {
           this.store.dispatch(new MessageActions.Get(selectChat.chatId))
         } else {
-          //TODO: Implement Toast
-          console.error("No chat selected")
+          this.isNewConversation = true
         }
       }
     });
@@ -125,6 +129,7 @@ export class ConversationComponent {
   ngOnDestroy(): void {
     this.destroy$.next(true);
     this.destroy$.unsubscribe();
+    //TODO: Clear selected friend, when this component is destroyed
   }
 
   /**

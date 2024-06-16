@@ -26,13 +26,13 @@ import { set } from 'lodash';
 
 
 @Component({
-  selector: 'app-chat-overview',
+  selector: 'app-overview',
   standalone: true,
   imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent],
-  templateUrl: './chat-overview.component.html',
-  styleUrl: './chat-overview.component.css'
+  templateUrl: './overview.component.html',
+  styleUrl: './overview.component.css'
 })
-export class ChatOverviewComponent {
+export class OverviewComponent {
 
   @Select(MessageState.getAllMessages) messageGroups$: Observable<{[groupId: string]: MessageGroup}> | undefined;
   @Select(UserState.getMyFavorites) favoriteList$: Observable<Friend[]> | undefined;
