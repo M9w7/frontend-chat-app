@@ -1,6 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
+import { AuthService } from '@auth0/auth0-angular';
+import { map, take } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -10,22 +13,69 @@ export class UserService {
 
   private apiUrl = 'http://localhost:3000/api';
 
-  constructor(private httpClient: HttpClient) { }
+  private apiUrl = 'http://localhost:3000/api';
 
+  constructor(private authService: AuthService, private httpClient: HttpClient) { }
 
-  demoEndpointMyUser(): User {
-    const myUser: User = {
-      userId: "google-oauth2|109664516804652208168",
-      userName: "Eric Bernet",
-      avatar: "",
-      status: "Doing Frontend Stuff",
-      favorites: ["user_1", "user_2", "user_3"]
-    }
-    return myUser;
+demoEndpointMyUser(): User {
+  const defaultUser: User = {
+    userId: "user_1",
+    userName: "Eric Bernet",
+    avatar: "",
+    status: "Doing Frontend Stuff",
+    favorites: ["user_1", "user_2", "user_3"]
   }
+
+  this.authService.user$.pipe(
+    take(1),
+    map(user => {
+      let userId = "user_1";
+      let eMail = "";
+      let userName = "Eric Bernet";
+  
+      if (user && user.sub && user.email) {
+        userId = user.sub;
+        eMail = user.email;
+        
+        if (userId === "google-oauth2|109787891383526562316") {
+          userName = "Google Eric";
+        } else if (userId === "auth0|661be1a82875554618de88bd") {
+          userName = "Auth0 Eric";
+        } else {
+          userName = "Eric Bernet";
+        }
+    
+        const myUser: User = {
+          userId: userId,
+          userName: userName,
+          avatar: "",
+          status: "Doing Frontend Stuff",
+          favorites: ["user_1", "user_2", "user_3"]
+        }
+        return myUser;
+      }
+      return defaultUser;
+    })
+  );
+  return defaultUser;
+}
 
   demoEndpointMyFriends(): Friend[] {
     const myFriends: Friend[] = [
+      {
+        userId: "google-oauth2|109787891383526562316",
+        userName: "Google Eric",
+        avatar: "",
+        status: "Google Account",
+        // chatId: "chat_0"
+      },
+      {
+        userId: "auth0|661be1a82875554618de88bd",
+        userName: "Auth0 Eric",
+        avatar: "",
+        status: "Auth0 Account",
+        // chatId: "chat_0"
+      },
       {
         userId: "user_1",
         userName: "Tim Burkei",

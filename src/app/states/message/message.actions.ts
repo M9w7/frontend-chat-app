@@ -18,3 +18,7 @@ export class UpdateMessage {
   static readonly type = '[Message] Update';
   constructor(public messageId: string, public updates: Partial<Message>) {}
 }
+
+export class ClearMessageState {
+  static readonly type = '[Message] Clear state';
+}

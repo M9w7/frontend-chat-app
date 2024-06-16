@@ -1,5 +1,5 @@
 export interface Message {
-    messageId: string;
+  messageId: string;
   chatId: string | null;
   senderId: string;
   receiverId: string;

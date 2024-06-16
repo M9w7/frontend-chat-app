@@ -1,7 +1,6 @@
 @if(friend && chat) {
-    <li class="py-3 sm:py-6 cursor-pointer">
+    <li class="chat-list-element py-3 sm:py-6 cursor-pointer hover:show-svg">
         <div class="flex items-center">
-    
             <div class="flex-shrink-0">
                 <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.userName" [Size]="'small'"></app-avatar>
             </div>
@@ -20,10 +19,17 @@
                     </p>
                 }
             </div>
-            <div class="inline-flex self-start text-sm font-light text-color-3">
+            <div class="flex flex-col self-start text-sm font-light text-color-3 items-end">
                 @if (chat.lastMessage) {
                     {{ displayDate(chat.lastMessage.timestamp) }}
                 }
+                    <div class="context-menu mt-2 text-color-2 hover:text-primary-1 block" (click)="showDeleteModal($event, chat)">
+                        <div class="max-w-12 max-h-4 hover:rounded-full hover:bg-primary-3/50 flex justify-center items-center">
+                            <svg class="w-9 h-8 hidden-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 12h.01m6 0h.01m5.99 0h.01"/>
+                            </svg>
+                        </div>
+                    </div>
             </div>
         </div>
     </li>

@@ -1,0 +1,7 @@
+.context-menu .hidden-svg {
+    visibility: hidden;
+}
+
+.chat-list-element:hover .hidden-svg {
+    visibility: visible;
+}
