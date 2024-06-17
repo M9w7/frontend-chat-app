@@ -23,7 +23,7 @@
   <div class="app-search-results grid gap-4 w-full px-4">
     <!-- Anzeige der Freunde, falls keine Suchergebnisse -->
     <div *ngIf="searchResults == null || searchResults.length === 0">
-      <app-start-conversation-card *ngFor="let friend of friends.slice(0, 2)" [friend]="friend" class="my-4"></app-start-conversation-card>
+      <app-start-conversation-card *ngFor="let friend of friends" [friend]="friend" class="my-4"></app-start-conversation-card>
     </div>
     <!-- Anzeige der Suchergebnisse, falls vorhanden -->
     <div *ngIf="searchResults && searchResults.length > 0">

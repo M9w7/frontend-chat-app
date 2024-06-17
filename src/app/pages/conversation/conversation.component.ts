@@ -105,6 +105,7 @@ export class ConversationComponent {
    * It is responsble to decide whether to scroll to the last message instantly or smoothly, depending on whether the chat was just opened or is in a longer session with new messages.
    */
   ngAfterViewChecked(): void {
+    // Promise.resolve().then(() => {
     this.store.select(MessageState.getLastMessageId)
       .pipe(
         distinctUntilChanged(),
@@ -121,6 +122,7 @@ export class ConversationComponent {
         }
         this.previousLastMessageId = lastMessageId;
       });
+    // });
     }
 
   /**
@@ -226,7 +228,8 @@ export class ConversationComponent {
       //   this.store.dispatch(new ChatEventActions.Create(newChat)) 
       // }
   
-  
+      console.log("Sending:", newMessage)
+      this.isNewConversation = false
       this.store.dispatch(new MessageEventActions.Sending(newMessage));
     } catch {
       if (this.isNewConversation) {

@@ -31,7 +31,7 @@ export namespace Chats {
   }
 
   export class Success {
-    static readonly type = '[Chats] Success';
+    static readonly type = '[Chats] Update Success';
   }
 
   export class Error {

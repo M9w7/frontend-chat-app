@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Chat, Chats } from '../models/chat.model';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { chatData } from '../data/demo/chats';
 import { User } from '../models/user.model';
 import { environment } from '@environments/environment';
 import { Message } from '../models/message.model';

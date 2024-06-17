@@ -31,11 +31,12 @@ export class AppComponent {
     initFlowbite();
 
     this.store.dispatch(new SocketActions.Connect)
-    this.store.dispatch(new UserActions.FetchMyUser)
+    this.store.dispatch(new UserActions.FetchMyUser());
+    this.store.dispatch(new UserActions.FetchMyFriends());
 
     this.store.select(state => state.user.myUser).subscribe((user: User) => {
       if (user.userId) {
-        this.store.dispatch(new UserActions.FetchMyFriends)
+        // this.store.dispatch(new UserActions.FetchMyFriends)
         this.store.dispatch(new ChatActions.Get());
       }
     });

@@ -55,7 +55,10 @@ export class FavoriteModalComponent {
   });
 
   this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
-  this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
+  // this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
+  this.store.select(UserState.getMyFriends).subscribe((friends: { [userId: string]: Friend; }) => {
+    this.friends = Object.values(friends);
+  });
 
   const $modalElement: HTMLElement = document.getElementById('favorite-modal') as HTMLElement;
   const instanceOptions: InstanceOptions = {

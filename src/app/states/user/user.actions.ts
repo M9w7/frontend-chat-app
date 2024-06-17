@@ -1,4 +1,4 @@
-import { User } from "src/app/models/user.model";
+import { Friend, User } from "src/app/models/user.model";
 
 export namespace UserActions {
 
@@ -12,7 +12,9 @@ export namespace UserActions {
   }
   export class SelectFriend {
     static readonly type = '[User] Select friend';
-    constructor(public userId: string) {}
+    // constructor(public payload {"userId": string}) {}
+    constructor(public payload: {userId: string | null, friend: Friend | null}) {}
+
   }
   export class ToDataBase {
     static readonly type = '[User] Updating User in database';

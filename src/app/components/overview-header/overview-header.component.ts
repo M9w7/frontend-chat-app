@@ -34,19 +34,19 @@ public avatarUrl: string = "";
 
   public createChat() {
     //TODO: Remove the Test for creating a chat and replace with navigation to friends page
-    // this.router.navigate(['/friends'])
+    this.router.navigate(['/friends'])
 
-    const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-    const friendId = "auth0|6668b21538617bdf5245d07d"
-    if (friendId) {
-      this.store.dispatch(new UserActions.SelectFriend(friendId));
-    }
+    // const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    // const friendId = "auth0|6668b21538617bdf5245d07d"
+    // if (friendId) {
+    //   this.store.dispatch(new UserActions.SelectFriend(friendId));
+    // }
 
-    const chatId = `chat_${myUserId}_${friendId}`
-    this.store.dispatch(new Chats.Select(chatId));
+    // const chatId = `chat_${myUserId}_${friendId}`
+    // this.store.dispatch(new Chats.Select(chatId));
 
 
-    this.router.navigate(['/chat']);
+    // this.router.navigate(['/chat']);
 
   }
 }

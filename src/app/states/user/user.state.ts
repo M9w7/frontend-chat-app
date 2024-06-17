@@ -193,9 +193,15 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
   }
 
   @Action(UserActions.SelectFriend)
-  selectFriend(ctx: StateContext<UserStateModel>, { userId }: UserActions.SelectFriend) {
+  selectFriend(ctx: StateContext<UserStateModel>, { payload }: UserActions.SelectFriend) {
     const state = ctx.getState();
-    const selectedFriend = state.myFriends[userId];
+    let selectedFriend: Friend = {} as Friend
+    if (payload.userId) {
+      selectedFriend = state.myFriends[payload.userId!];
+    } else if (payload.friend) {
+      selectedFriend = payload.friend
+    }
+
     ctx.patchState({
       selectedFriend: selectedFriend,
     });

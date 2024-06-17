@@ -32,7 +32,7 @@ export class OverviewChatComponent {
     // }
 
     this.chat = this.Chat;
-    console.log("List Component: ", this.chat)
+
     this.cdr.detectChanges();
 
     document.addEventListener('contextmenu', (event) => {
@@ -63,7 +63,7 @@ export class OverviewChatComponent {
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     const friendId = chat.participantIds.find(id => id !== myUserId);
     if (friendId) {
-      this.store.dispatch(new UserActions.SelectFriend(friendId));
+      this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
       this.store.dispatch(new ShowDeleteModal)
     }
   }

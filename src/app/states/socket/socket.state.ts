@@ -11,6 +11,7 @@ import { Chats } from '../chat/chat.actions';
 import { Subscription } from 'rxjs';
 import { set } from 'lodash';
 import { MessageActions } from '../message/message.actions';
+import { UserActions } from '../user/user.actions';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -139,8 +140,9 @@ export class SocketState {
 
     @Action(MessageEventActions.Receive)
     receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-        const selectedFriend = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
-        if (selectedFriend && selectedFriend === payload.senderId) {
+        let friend = this.store.selectSnapshot(UserState.getSelectedFriend);
+        const friendId = friend?.userId
+        if (friendId && friendId === payload.senderId) {
             this.store.dispatch(new MessageActions.Add(payload));
         }
 
@@ -150,10 +152,15 @@ export class SocketState {
                 let updatedChat: Chat = { ...chat, lastMessage: payload, event: "update" };
                 this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": updatedChat }))
             } else {
+                if (!friend) {
+                    this.store.dispatch(new UserActions.FetchMyFriends)
+                    friend = this.store.selectSnapshot(UserState.getFriendById)(payload.senderId)
+                }
                 let newChat: Chat = {
                     chatId: payload.chatId!,
                     lastMessage: payload,
                     participantIds: [payload.senderId, payload.receiverId],
+                    friend: friend,
                     event: "create"
                 }
                 this.store.dispatch(new Chats.Add(newChat));
@@ -166,6 +173,12 @@ export class SocketState {
     sending(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         this.store.dispatch(new MessageActions.Add(payload));
 
+        let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
+        if (chat) {
+            let updatedChat: Chat = { ...chat, lastMessage: payload, event: "update" };
+            this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": updatedChat }))
+        }
+        
         let newMessage = payload;
         const sendSub = this.socketService.sendPrivateTextMessage(newMessage, (response) => {
             this.store.dispatch(new MessageEventActions.Sent(newMessage));

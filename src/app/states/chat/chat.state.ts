@@ -30,24 +30,30 @@ export class ChatState {
 
   @Action(Chats.Add)
   add(ctx: StateContext<ChatStateModel>, { payload }: Chats.Add) {
-    this.chatService.createChat(payload)
-    .then((response: Chat) => {
-      let state = ctx.getState();
-      let chats = [...state.chats, response];
-    
-      chats = _.sortBy(chats, chat => {
-        return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
-      });
-    
-      ctx.patchState({ chats });
+    const state = ctx.getState()
+    const chats = [payload, ...state.chats]
+    ctx.patchState({
+      chats: chats
     })
-    .then(() => {
-      ctx.dispatch(new Chats.Success());
-    })
-    .catch((error) => {
-      ctx.dispatch(new Chats.Error(error));
-    }
-    );
+    // this.chatService.createChat(payload)
+    // .then((response: Chat) => {
+    //   let state = ctx.getState();
+    //   let chats = [...state.chats, response];
+    
+    //   chats = _.sortBy(chats, chat => {
+    //     return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
+    //   });
+    
+    //   ctx.patchState({ chats });
+    // })
+    // .then(() => {
+    //   ctx.dispatch(new Chats.Success());
+    // })
+    // .catch((error) => {
+    //   ctx.dispatch(new Chats.Error(error));
+    // }
+    // );
+
   }
 
 @Action(Chats.Update)
@@ -85,10 +91,8 @@ get({ patchState }: StateContext<ChatStateModel>) {
       const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
       return { ...chat, friend };
     })
-    .sort((a, b) => {
-      const aTimestamp = a.lastMessage?.timestamp ? -new Date(a.lastMessage.timestamp).getTime() : 0;
-      const bTimestamp = b.lastMessage?.timestamp ? -new Date(b.lastMessage.timestamp).getTime() : 0;
-      return bTimestamp - aTimestamp;
+    chats = _.sortBy(chats, chat => {
+      return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
     });
 
     patchState({

@@ -6,7 +6,7 @@ import { AuthGuard } from '@auth0/auth0-angular';
 import { ProfileComponent as ProfileComponent } from './pages/profile/profile.component';
 import { StartConversationComponent } from './pages/start-conversation/start-conversation/start-conversation.component';
 import { TestByTimComponent } from './components/test-by-tim/test-by-tim.component';
-import { OverviewComponent } from './pages/chat-overview/overview.component';
+import { OverviewComponent } from './pages/overview/overview.component';
 
 
 
