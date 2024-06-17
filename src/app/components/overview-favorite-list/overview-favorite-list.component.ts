@@ -68,7 +68,8 @@ export class OverviewFavoriteListComponent {
   }
 
   showChat(favorite: Friend) {
-    this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
+    // this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
+    this.store.dispatch(new UserActions.SelectFriend({ userId: favorite.userId, friend: null }));
     this.router.navigate(['/chat']);  
   }
 }

@@ -62,6 +62,7 @@ export class OverviewComponent {
   constructor(private store: Store, private router: Router) { }
 
   ngOnInit() {
+    this.store.dispatch(new ChatActions.Get());
     this.store.select(UserState.getMyUser)
     .pipe(
       distinctUntilChanged(),
@@ -116,7 +117,7 @@ export class OverviewComponent {
       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
       const friendId = chat.participantIds.find(id => id !== myUserId);
       if (friendId) {
-        this.store.dispatch(new UserActions.SelectFriend(friendId));
+        this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
         this.store.dispatch(new ShowDeleteModal)
       }
 
@@ -131,7 +132,7 @@ export class OverviewComponent {
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     const friendId = chat.participantIds.find(id => id !== myUserId);
     if (friendId) {
-      this.store.dispatch(new UserActions.SelectFriend(friendId));
+      this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
     }
     this.router.navigate(['/chat']);
   }
