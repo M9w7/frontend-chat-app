@@ -134,6 +134,29 @@ fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
     })
   );
 }
+
+@Action(UserActions.UpdateMyUser)
+updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
+  const state = getState();
+  const userId = state.myUser.userId;
+
+  return this.userService.updateMyUser(userId, updates).pipe(
+    tap((updatedUser: User) => {
+      patchState({
+        myUser: {
+          ...state.myUser,
+          ...updatedUser
+        }
+      });
+    }),
+    catchError(error => {
+      console.error('Failed to update user', error);
+      // Handle the error appropriately in your state
+      return of(null); // Return observable to continue flow
+    })
+  );
+}
+
 @Action(SearchActions.FetchSearchResults)
 fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: SearchActions.FetchSearchResults) {
   return this.authService.user$.pipe(
