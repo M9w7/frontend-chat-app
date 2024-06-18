@@ -82,27 +82,32 @@ get({ patchState }: StateContext<ChatStateModel>) {
   patchState({
     status: "loading"
   });
+  
+  this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
+    if (status === 'success') {
+      const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      this.chatService.getUserChats(myUserId)
+      .then(chats => {
+        chats = chats.map(chat => {
+          const friendId = chat.participantIds.find(id => id !== myUserId);
+          const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
+          return { ...chat, friend };
+        })
+        chats = _.sortBy(chats, chat => {
+          return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
+        });
 
-  const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-  this.chatService.getUserChats(myUserId)
-  .then(chats => {
-    chats = chats.map(chat => {
-      const friendId = chat.participantIds.find(id => id !== myUserId);
-      const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
-      return { ...chat, friend };
-    })
-    chats = _.sortBy(chats, chat => {
-      return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
-    });
-
-    patchState({
-      chats: chats,
-    });
-  })
-  .then(() => {
-    this.store.dispatch(new Chats.Success());
-  })
-  .catch((error) => console.error(error));
+        patchState({
+          chats: chats,
+          status: "success"
+        });
+      })
+      .then(() => {
+        this.store.dispatch(new Chats.Success());
+      })
+      .catch((error) => console.error(error));
+    }
+  });
 }
 
   @Action(Chats.Delete)
