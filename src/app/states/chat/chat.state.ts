@@ -141,4 +141,11 @@ get({ patchState }: StateContext<ChatStateModel>) {
   static getChatById(state: ChatStateModel): (chatId: string) => Chat | undefined {
     return (chatId: string) => state.chats.find(chat => chat.chatId === chatId);
   }
+
+  @Selector([ChatState])
+  static getChatByParticipantIds(state: ChatStateModel): (participantIds: string[]) => Chat | undefined {
+    return (participantIds: string[]) => {
+      return state.chats.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
+    };
+  }
 }

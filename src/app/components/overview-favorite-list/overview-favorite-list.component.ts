@@ -9,6 +9,9 @@ import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
 import { User } from '@auth0/auth0-angular';
 import { Subject } from 'rxjs';
 import { Router } from '@angular/router';
+import { Chats } from 'src/app/states/chat/chat.actions';
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Chat } from 'src/app/models/chat.model';
 
 @Component({
   selector: 'app-overview-favorite-list',
@@ -70,6 +73,12 @@ export class OverviewFavoriteListComponent {
   showChat(favorite: Friend) {
     // this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
     this.store.dispatch(new UserActions.SelectFriend({ userId: favorite.userId, friend: null }));
+    const selectedChat: Chat | undefined = this.store.selectSnapshot(ChatState.getChatByParticipantIds)([favorite.userId, this.store.selectSnapshot(UserState.getMyUser).userId]);
+    if (!selectedChat) {
+      console.error('Chat for selected favorite not found');
+      return;
+    }
+    this.store.dispatch(new Chats.Select(selectedChat.chatId));
     this.router.navigate(['/chat']);  
   }
 }
