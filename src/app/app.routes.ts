@@ -12,7 +12,7 @@ import { OverviewComponent } from './pages/overview/overview.component';
 
 
 export const routes: Routes = [
-  { path: '', component: AppComponent, canActivate: [AuthGuard] },
+  { path: '', component: OverviewComponent, canActivate: [AuthGuard] },
   { path: 'overview', component: OverviewComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ConversationComponent, canActivate: [AuthGuard] },
   { path: 'test', component: TestByTimComponent, canActivate: [AuthGuard] },
