@@ -100,18 +100,16 @@ export class OverviewComponent {
     this.pressTimer = new Date().getTime();
     
     setTimeout(() => {
-      this.onTouchEnd(chat);
+        this.onTouchEnd(chat);
     }, 800);
   }
 
   
   public onTouchEnd(chat: Chat) {
     const pressDuration = new Date().getTime() - this.pressTimer;  // Dauer des Drückens in Millisekunden berechnen
-    console.log('press duration: ' + pressDuration);  
   
-    if (pressDuration >= 800) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
+    if (pressDuration >= 800 && this.pressTimer > 0) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
       console.log('show modal');
-
       this.store.dispatch(new ChatActions.Select(chat.chatId));
 
       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
