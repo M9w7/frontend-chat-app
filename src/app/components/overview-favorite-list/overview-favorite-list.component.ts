@@ -59,15 +59,20 @@ export class OverviewFavoriteListComponent {
       const movedItem = favorites.splice(evt.oldIndex, 1)[0];
       favorites.splice(evt.newIndex, 0, movedItem);
     }
-
+  
     const favoriteIds: string[] = favorites.map((favorite: Friend) => favorite.userId)
     this.store.dispatch(new FavoriteActions.UpdateOrder(favoriteIds));
+  
+    let updatedUser = { ...this.store.selectSnapshot(UserState.getMyUser) };
+    updatedUser.favorites = favoriteIds;
+    this.store.dispatch(new UserActions.UpdateMyUser(updatedUser));
   }
 
   deleteFavorite(index: number){
     const favorites = this.store.selectSnapshot(UserState.getMyFavorites)
     const userId = favorites[index].userId
     this.store.dispatch(new FavoriteActions.Remove(userId));
+    this.store.dispatch(new UserActions.UpdateMyUser(this.store.selectSnapshot(UserState.getMyUser)));
   }
 
   showChat(favorite: Friend) {

@@ -50,6 +50,11 @@ export namespace FavoriteActions {
     static readonly type = '[Favorites] Update order';
     constructor(public favorites: string[]) {}
   }
+
+  export class Restore {
+    static readonly type = '[Favorites] Restore favorites before modification';
+    constructor(public favorites: string[]) {}
+  }
 }
 
 
