@@ -59,7 +59,6 @@ export class ConversationComponent {
   constructor(private router: Router, private store: Store, private fb: FormBuilder, private socketService: SocketService) { 
     this.messageGroups$?.subscribe((messageGroups: { [groupId: string]: MessageGroup }) => {
       this.messageGroups = Object.values(messageGroups);
-      console.log("messageGroups", this.messageGroups);
     });
   }
 
@@ -74,9 +73,7 @@ export class ConversationComponent {
     console.log("New Conversation Init ?", this.isNewConversation)
     this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || {} as Friend;
     if (!this.friend.userId) {
-      console.error("No friend selected");
-      //TODO: Implement rerouting, when no friend is selected, as soon as Moritz changes are implemented
-      // this.router.navigate(['/overview']);
+      this.router.navigate(['/overview']);
     }
     this.username = this.friend.username;
 
@@ -148,7 +145,6 @@ export class ConversationComponent {
     } else {
       this.showScrollButton = false;
     }
-    // console.log("scrolling", window.scrollY, this.height, this.showScrollButton)
   }
 
   /**
