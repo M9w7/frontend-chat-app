@@ -261,6 +261,17 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
     });
   }
 
+  @Action(FavoriteActions.Restore)
+  restoreFavorite(ctx: StateContext<UserStateModel>, { favorites }: FavoriteActions.Restore) {
+    const state = ctx.getState();
+    ctx.patchState({
+      myUser: {
+        ...state.myUser,
+        favorites: favorites,
+      },
+    });
+  }
+
 
   @Selector([UserState])
   static getMyUser(state: UserStateModel): User {
