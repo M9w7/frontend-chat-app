@@ -34,6 +34,7 @@ export class StartConversationComponent implements OnInit {
   public friends: Friend[] = [];
   public searchResults: Friend[] | null = null;
   public errorMessage: string | null = null; // Add errorMessage property
+  showErrorToast: boolean = false; // Add showErrorToast property
 
   constructor(private store: Store) {}
 
@@ -41,6 +42,7 @@ export class StartConversationComponent implements OnInit {
     this.myFriends$.subscribe(friends => this.friends = friends);
     this.searchResults$.subscribe(results => this.searchResults = results);
   }
+
   search(event: Event) {
     event.preventDefault();
     const query = (event.target as HTMLFormElement).elements.namedItem('defaultSearch') as HTMLInputElement;
@@ -54,16 +56,28 @@ export class StartConversationComponent implements OnInit {
         if (result.error && result.error.includes('No results')) {
           this.errorMessage = 'No results found for this search.';
           this.searchResults = []; // Set searchResults to an empty array or null
-          console.log("test")
+          this.showErrorToast = true; // Show error toast
+          this.showEToast();
         } else {
           this.searchResults = result; // Assign search results normally
           this.errorMessage = null; // Clear any previous error message
+          this.showErrorToast = false; // Hide error toast
         }
       },
       error: (err) => {
         console.log('Search Error:', err);
         this.errorMessage = err.message || 'Failed to fetch search results';
+        this.searchResults = []; // Clear search results on error
+        this.showErrorToast = true; // Show error toast
+        this.showEToast();
       }
     });
+  }
+
+  showEToast(): void {
+    this.showErrorToast = true;
+    setTimeout(() => {
+      this.showErrorToast = false;
+    }, 3000); // Hide toast after 3 seconds
   }
 }

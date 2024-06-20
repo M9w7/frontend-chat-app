@@ -11,7 +11,7 @@ import { ToastSuccessComponent } from 'src/app/components/toast-success/toast-su
 import { ToastErrorComponent } from 'src/app/components/toast-error/toast-error.component';
 import { Store, Select } from '@ngxs/store';
 import { Observable } from 'rxjs';
-import { User, Friend } from 'src/app/models/user.model';
+import { User } from 'src/app/models/user.model';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { UserState } from 'src/app/states/user/user.state';
 
@@ -35,18 +35,22 @@ import { UserState } from 'src/app/states/user/user.state';
 })
 export class ProfileComponent implements OnInit {
   @ViewChild('usernameLabel') usernameLabel!: ElementRef<HTMLLabelElement>;
+  @ViewChild('emailLabel') emailLabel!: ElementRef<HTMLLabelElement>;
 
   showSuccessToast: boolean = false;
   showErrorToast: boolean = false;
   errorMessage: string = '';
   editableUser: User | null = null;
   changedUserName: string = '';
+  changedEmail: string = '';
 
   constructor(private store: Store) {}
 
   ngOnInit(): void {
     this.store.select(UserState.getMyUser).subscribe((user) => {
       this.editableUser = { ...user }; // Create a mutable copy
+      this.changedUserName = user.username; // Initialize changedUserName
+      this.changedEmail = user.email; // Initialize changedEmail
     });
 
     this.store.dispatch(new UserActions.FetchMyUser());
@@ -56,12 +60,12 @@ export class ProfileComponent implements OnInit {
   onSaveChanges(event: Event): void {
     event.preventDefault(); // Prevent default form submission
     if (this.editableUser) {
-      this.editableUser.username = this.changedUserName.trim();
-      console.log(this.editableUser);
+      const updatedUser = { ...this.editableUser, username: this.changedUserName.trim(), email: this.changedEmail.trim() };
 
       // Update local state immediately
-      this.store.dispatch(new UserActions.UpdateMyUser({ ...this.editableUser })).subscribe(
+      this.store.dispatch(new UserActions.UpdateMyUser(updatedUser)).subscribe(
         () => {
+          this.editableUser = updatedUser; // Update local state
           this.showSuccessToast = true;
           this.showSToast();
         },
@@ -74,14 +78,21 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  onEditableUserChange(): void {
-    const newValue = this.usernameLabel.nativeElement.innerText.trim();
-    if (newValue === "") {
-      this.usernameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
+  onEditableUserChange(labelType: 'username' | 'email'): void {
+    if (labelType === 'username') {
+      const newValue = this.usernameLabel.nativeElement.innerText.trim();
+      if (newValue === "") {
+        this.usernameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
+      }
+      this.changedUserName = newValue; // Update changedUserName with the trimmed value
+    } else if (labelType === 'email') {
+      const newValue = this.emailLabel.nativeElement.innerText.trim();
+      if (newValue === "") {
+        this.emailLabel.nativeElement.innerText = "Enter your email"; // Placeholder text
+      }
+      this.changedEmail = newValue; // Update changedEmail with the trimmed value
     }
-    this.changedUserName = newValue; // Update changedUserName with the trimmed value
   }
-  
 
   showSToast(): void {
     this.showSuccessToast = true;
