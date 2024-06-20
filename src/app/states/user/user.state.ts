@@ -203,7 +203,7 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
           });
 
           console.error('Error fetching search results:', error); // Log error
-          return of([]);
+          return error;
         })
       );
     })
