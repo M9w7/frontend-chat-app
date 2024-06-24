@@ -61,7 +61,7 @@ export namespace ChatEventActions {
 
     export class Delete {
         static readonly type = "[Socket] Delete";
-        constructor(public payload: Chat) { }
+        constructor(public payload: {"chat": Chat, "senderId": string, "receiverId": string}) { }
     }
 
     export class Update {

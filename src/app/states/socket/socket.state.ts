@@ -111,7 +111,7 @@ export class SocketState {
                 this.store.dispatch(new ChatEventActions.Create(payload.chat));
                 break;
             case "delete":
-                this.store.dispatch(new ChatEventActions.Delete(payload.chat));
+                // this.store.dispatch(new ChatEventActions.Delete(payload.chat));
                 break;
             case "update":
                 this.store.dispatch(new ChatEventActions.Update(payload.chat));
@@ -213,21 +213,23 @@ export class SocketState {
     }
 
     @Action(ChatEventActions.Delete)
-    delete(ctx: StateContext<SocketStateModel>, { payload }: { payload: Chat }) {
+    delete(ctx: StateContext<SocketStateModel>, { payload }: { payload: {"chat": Chat, "senderId": string, "receiverId": string}}) {
         console.log("Chat deleted:", payload);
 
         let chat: Chat = {
-            chatId: payload.chatId,
-            participantIds: payload.participantIds,
+            chatId: payload.chat.chatId,
+            participantIds: payload.chat.participantIds,
             lastMessage: null,
             event: "delete",
         };
+
+        let socketChatObject = { ...chat, senderId: payload.senderId, receiverId: payload.receiverId };
     
     
-        this.socketService.deleteChat(chat).subscribe({
+        this.socketService.deleteChat(socketChatObject).subscribe({
             next: (response) => {
             console.log("Chat deletion response:", response);
-            this.store.dispatch(new Chats.Delete(payload.chatId!));
+            this.store.dispatch(new Chats.Delete(payload.chat.chatId!));
             },
             error: (error) => {
             console.error("Chat deletion failed:", error);

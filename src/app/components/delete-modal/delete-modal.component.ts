@@ -72,7 +72,12 @@ export class DeleteModalComponent {
     }
 
     deleteChat() {
-      this.store.dispatch(new ChatEventActions.Delete(this.chatToDelete as Chat));
+      const payload: any = {
+        chat: this.chatToDelete,
+        senderId: this.store.selectSnapshot(UserState.getMyUser).userId,
+        receiverId: this.store.selectSnapshot(UserState.getSelectedFriend)?.userId
+      }
+      this.store.dispatch(new ChatEventActions.Delete(payload));
       this.closeModal();
     }
 }
