@@ -10,38 +10,48 @@
     </div>
 </form> -->
 
-@if(username) {
+
     <app-overview-header [AvatarUrl]="avatarUrl" [UserName]="username"></app-overview-header>
     
     <app-overview-favorite-list></app-overview-favorite-list>
-}
-    <div class="conversation-list">
-        <div class="my-4 px-4">
-            <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
-                <div class="flex items-center justify-between mb-4">
-                    <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h4>
-                    <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
-                        View all
-                    </a> -->
-            </div>
-            <div class="flex flex-col mt-4">
-                <div class="flow-root divide-y divide-color-1">
-                    <ul role="list">
-                        @for (chat of chats$ | async; track chat; let i = $index) {
-                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event, chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
-                        }   
-                    </ul>
+
+    <div class="conversation-list">   
+        @if (!noChats) {
+            <div class="my-4 px-4">
+                <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h4>
+                    </div>
+                
+                    <div class="flex flex-col mt-4">
+                        <div class="flow-root divide-y divide-color-1">
+                            <ul role="list">
+                                @for (chat of chats$ | async; track chat; let i = $index) {
+                                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart($event, chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
+                                }   
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        }     
+
         
-        <div class="w-full mt-4 p-4 sm:p-8">
+        
+        <div class="w-full mt-4 p-8 sm:p-12">
             <div class="flex items-center justify-between mb-4">
-                <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Older</h4>
-                <!-- <a href="#" class="text-sm font-medium text-primary-3 hover:underline dark:text-blue-500">
-                    View all
-                </a> -->
+                <h4 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Messages</h4>
             </div>
+            @if (noChats) {
+                <div class="flex justify-center">
+                    <app-overview-no-chat></app-overview-no-chat>
+                </div>
+            } @else if (noOlderChats) {
+                <div class="flex justify-center">
+                    <app-overview-no-older-chat></app-overview-no-older-chat>
+                </div>
+            }
+
             <div class="flex flex-col mt-4">
                 <div class="flow-root divide-y divide-color-1">
                     <ul role="list">
@@ -53,5 +63,6 @@
             </div>
         </div>
     </div>
+
     <app-favorite-modal [class]="{'hidden': !hideFavoriteModal}"></app-favorite-modal>
     <app-delete-modal [class]="{'hidden': !hideDeleteModal}"></app-delete-modal>

@@ -10,11 +10,13 @@ import { ChangeDetectorRef } from '@angular/core';
 import { ComponentState } from 'src/app/states/component/component.state';
 import { CloseFavoritModal, ShowFavoritModal } from 'src/app/states/component/component.action';
 import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
+import { OverviewNoChatComponent } from '../overview-no-chat/overview-no-chat.component';
+import { OverviewNoFriendsComponent } from '../overview-no-friends/overview-no-friends.component';
 
 @Component({
   selector: 'app-favorite-modal',
   standalone: true,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, OverviewNoFriendsComponent],
   templateUrl: './favorite-modal.component.html',
   styleUrl: './favorite-modal.component.css'
 })
