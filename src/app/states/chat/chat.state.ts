@@ -7,15 +7,18 @@ import _ from 'lodash';
 
 import { Chats } from './chat.actions';
 import { append, patch, removeItem, updateItem } from '@ngxs/store/operators';
+import { switchMap, forkJoin, of, catchError } from 'rxjs';
 
 export type ChatStateModel = {
   chats: Chat[];
+  chatsToday: Chat[]
   selectedChat: Chat | null;
   status: "pending" | "loading" | "success" | "error";
 }
 
 const initialState: ChatStateModel = {
   chats: [],
+  chatsToday: [],
   selectedChat: null,
   status: "pending"
 }
@@ -35,25 +38,6 @@ export class ChatState {
     ctx.patchState({
       chats: chats
     })
-    // this.chatService.createChat(payload)
-    // .then((response: Chat) => {
-    //   let state = ctx.getState();
-    //   let chats = [...state.chats, response];
-    
-    //   chats = _.sortBy(chats, chat => {
-    //     return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
-    //   });
-    
-    //   ctx.patchState({ chats });
-    // })
-    // .then(() => {
-    //   ctx.dispatch(new Chats.Success());
-    // })
-    // .catch((error) => {
-    //   ctx.dispatch(new Chats.Error(error));
-    // }
-    // );
-
   }
 
 @Action(Chats.Update)
@@ -79,35 +63,51 @@ update(ctx: StateContext<ChatStateModel>, { payload }: Chats.Update) {
 
 @Action(Chats.Get)
 get({ patchState }: StateContext<ChatStateModel>) {
-  patchState({
-    status: "loading"
-  });
-  
-  this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
-    if (status === 'success') {
-      const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-      this.chatService.getUserChats(myUserId)
-      .then(chats => {
-        chats = chats.map(chat => {
-          const friendId = chat.participantIds.find(id => id !== myUserId);
-          const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
-          return { ...chat, friend };
-        })
-        chats = _.sortBy(chats, chat => {
-          return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
-        });
+  patchState({ status: "loading" });
 
-        patchState({
-          chats: chats,
-          status: "success"
+  this.store.select(UserState.getMyUserStatus).pipe(
+    switchMap((status: string) => {
+      if (status === 'success') {
+        const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+        return forkJoin({
+          chatsToday: this.chatService.getChatsToday(myUserId),
+          olderChats: this.chatService.getOlderChats(myUserId)
         });
-      })
-      .then(() => {
-        this.store.dispatch(new Chats.Success());
-      })
-      .catch((error) => console.error(error));
+      }
+      return of({ chatsToday: [], olderChats: [] }); // Keine Aktion, wenn der Status nicht 'success' ist
+    }),
+    catchError(error => {
+      console.error(error);
+      patchState({ status: "error" });
+      return of({ chatsToday: [], olderChats: [] });
+    })
+  ).subscribe(({ chatsToday, olderChats }) => {
+    if (chatsToday && olderChats) {
+      patchState({
+        chatsToday: this.processChats(chatsToday),
+        chats: this.processChats(olderChats),
+        status: "success"
+      });
+
+      this.store.dispatch(new Chats.Success());
     }
   });
+}
+
+private processChats (chats: Chat[]) {
+  const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+  chats = chats.map(chat => {
+    const friendId = chat.participantIds.find(id => id !== myUserId);
+    const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
+    return { ...chat, friend };
+  });
+
+  chats = _.sortBy(chats, chat => {
+    return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
+  });
+
+  return chats;
+
 }
 
   @Action(Chats.Delete)
@@ -125,8 +125,11 @@ get({ patchState }: StateContext<ChatStateModel>) {
   @Action(Chats.Select)
   selectChat(ctx: StateContext<ChatStateModel>, { chatId }: Chats.Select) {
     const state = ctx.getState()
-    const chat = state.chats.find(chat => chat.chatId === chatId);
-    
+    let chat = state.chatsToday.find(chat => chat.chatId === chatId);
+    if (!chat) {
+      chat = state.chats.find(chat => chat.chatId === chatId);
+    }
+
     ctx.patchState({
       selectedChat: chat ? chat : null
     });
@@ -137,6 +140,11 @@ get({ patchState }: StateContext<ChatStateModel>) {
     ctx.patchState({
       selectedChat: null
     });
+  }
+
+  @Selector([ChatState])
+  static getChatsToday(state: ChatStateModel): Chat[] {
+    return state.chatsToday;
   }
 
   @Selector([ChatState])
