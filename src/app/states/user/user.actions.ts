@@ -6,20 +6,27 @@ export namespace UserActions {
     static readonly type = '[User] Fetch my user';
   }
 
-
   export class FetchMyFriends {
     static readonly type = '[User] Fetch my friends';
   }
+
+  export class AddFriend {
+    static readonly type = '[User] Add friend';
+    constructor(public friendId: string) {}
+  }
+
   export class SelectFriend {
     static readonly type = '[User] Select friend';
-    // constructor(public payload {"userId": string}) {}
     constructor(public payload: {userId: string | null, friend: Friend | null}) {}
-
   }
+
+  export class ClearSelectedFriend {
+    static readonly type = '[User] Clear selected friend';
+  }
+
   export class ToDataBase {
     static readonly type = '[User] Updating User in database';
   }
-
 
   export class UpdateMyUser {
     static readonly type = '[User] Update my user';

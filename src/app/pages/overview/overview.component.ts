@@ -63,6 +63,7 @@ export class OverviewComponent {
 
   ngOnInit() {
     this.store.dispatch(new ChatActions.Get());
+    this.store.dispatch(new UserActions.FetchMyUser());
     this.store.select(UserState.getMyUser)
     .pipe(
       distinctUntilChanged(),

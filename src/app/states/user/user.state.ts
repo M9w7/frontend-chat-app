@@ -135,6 +135,18 @@ fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
   );
 }
 
+@Action(UserActions.AddFriend) 
+addFriend(ctx: StateContext<UserStateModel>, { friendId } : UserActions.AddFriend) {
+  const state = ctx.getState();
+  const myUser: User = { ...state.myUser }; 
+  myUser.friends = [friendId, ...myUser.friends];
+
+  ctx.patchState({
+    myUser: myUser,
+  });
+}
+
+
 @Action(UserActions.UpdateMyUser)
 updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
   const state = getState();
@@ -227,6 +239,13 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
 
     ctx.patchState({
       selectedFriend: selectedFriend,
+    });
+  }
+
+  @Action(UserActions.ClearSelectedFriend)
+  clearSelectedFriend(ctx: StateContext<UserStateModel>) {
+    ctx.patchState({
+      selectedFriend: null,
     });
   }
 

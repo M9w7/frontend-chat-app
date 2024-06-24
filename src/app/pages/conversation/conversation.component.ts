@@ -14,7 +14,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { UserState } from 'src/app/states/user/user.state';
-import { Friend } from 'src/app/models/user.model';
+import { Friend, User } from 'src/app/models/user.model';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { Socket } from 'socket.io-client';
 import { ChatEventActions, MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
@@ -23,8 +23,11 @@ import { SocketService } from 'src/app/services/socket.service';
 import { Router } from '@angular/router';
 import { MessageActions } from 'src/app/states/message/message.actions';
 import { MessageStartConversationComponent } from 'src/app/components/message-start-conversation/message-start-conversation.component';
-import { User } from '@auth0/auth0-angular';
+// import { User } from '@auth0/auth0-angular';
 import { Chat } from 'src/app/models/chat.model';
+import { Chats } from 'src/app/states/chat/chat.actions';
+import { UserActions } from 'src/app/states/user/user.actions';
+import { set } from 'lodash';
 
 @Component({
   selector: 'app-conversation',
@@ -84,6 +87,7 @@ export class ConversationComponent {
           this.store.dispatch(new MessageActions.Get(selectChat.chatId))
         } else {
           this.isNewConversation = true
+          this.store.dispatch(new MessageActions.Clear)
         }
       }
     });
@@ -129,6 +133,9 @@ export class ConversationComponent {
   ngOnDestroy(): void {
     this.destroy$.next(true);
     this.destroy$.unsubscribe();
+    this.store.dispatch(new MessageActions.Clear)
+    this.store.dispatch(new Chats.Clear)
+    this.store.dispatch(new UserActions.ClearSelectedFriend)
     //TODO: Clear selected friend, when this component is destroyed
   }
 
@@ -140,6 +147,10 @@ export class ConversationComponent {
    */
   handleScroll(): void {
     // Check if the user scrolled to the top
+    if (this.height === 0) {
+      this.height = window.scrollY
+    }
+
     if (window.scrollY < this.height - 50) {
       this.showScrollButton = true;
     } else {
@@ -157,8 +168,8 @@ export class ConversationComponent {
     setTimeout(() => {
       const lastMessageElement = document.querySelector(`div[msgid="${this.lastMessageId}"]`);
       lastMessageElement?.scrollIntoView({ behavior: animation });
-      console.log("scrolling to last message", this.lastMessageId)
-  }, 20)
+      // console.log("scrolling to last message", this.lastMessageId)
+  }, 50)
     if (window.scrollY > this.height) {
       this.height = window.scrollY
     }
@@ -181,14 +192,14 @@ export class ConversationComponent {
 
   previousDate: string = '';
 
-  shouldDisplayBadge(timestamp: Date): boolean {
-    const date = new Date(timestamp).toDateString();
-    if (date !== this.previousDate) {
-      this.previousDate = date;
-      return true;
-    }
-    return false;
+  shouldDisplayBadge(timestamp: Date, previousGroup: MessageGroup | null | undefined): boolean {
+    const date = new Date(timestamp);
+    const previousDate = previousGroup ? new Date(previousGroup.endTimestamp) : null;
+
+    const shouldDisplay = !previousDate || date.toDateString() !== previousDate.toDateString();
+    return shouldDisplay;
   }
+
 
   sendMessage(): void {
     try {
@@ -197,7 +208,8 @@ export class ConversationComponent {
         return;
       }
       const selectedChat = this.store.selectSnapshot(ChatState.getSelectedChat);
-      const myId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      const myUser = this.store.selectSnapshot(UserState.getMyUser);
+      const myId = myUser.userId;
       const receiverId = this.store.selectSnapshot(UserState.getSelectedFriend)?.userId;
   
       const text = this.messageForm.get('message')?.value;
@@ -225,8 +237,15 @@ export class ConversationComponent {
       // }
   
       console.log("Sending:", newMessage)
-      this.isNewConversation = false
       this.store.dispatch(new MessageEventActions.Sending(newMessage));
+
+      if (this.isNewConversation) {
+        const myUser: User = this.store.selectSnapshot(UserState.getMyUser);
+        const updatedUser: User = {...myUser, friends: [...myUser.friends, receiverId!]}
+        this.store.dispatch(new UserActions.UpdateMyUser(updatedUser))
+        this.store.dispatch(new UserActions.AddFriend(receiverId!))
+      }
+      this.isNewConversation = false
     } catch {
       if (this.isNewConversation) {
         console.error("Failed to create the new chat")
