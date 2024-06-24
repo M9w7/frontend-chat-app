@@ -41,6 +41,7 @@ export class OverviewComponent {
   @Select(UserState.getMyFriends)friends$!: Observable<Friend[]>;
   @Select(UserState.getMyUser) myUser$!: Observable<User>;
   // @Select(UserState.getFavoriteList) favoriteList$!: Observable<Friend[]>;
+  @Select(ChatState.getChatsToday) chatsToday$!: Observable<Chat[]>;
   @Select(ChatState.getChats) chats$!: Observable<Chat[]>;
 
 
@@ -133,7 +134,11 @@ export class OverviewComponent {
   }
 
   public selectChat(chat: Chat) {
+    console.log('select chat', chat);
+
     this.store.dispatch(new ChatActions.Select(chat.chatId));
+
+    console.log('chat from state', this.store.selectSnapshot(ChatState.getSelectedChat) )
 
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     const friendId = chat.participantIds.find(id => id !== myUserId);
