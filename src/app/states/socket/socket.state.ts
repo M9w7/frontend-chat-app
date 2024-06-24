@@ -72,9 +72,21 @@ export class SocketState {
             }
         });
 
+        // Chat löschen
+        const chatDeletedSub = this.socketService.onChatDeleted().subscribe({
+            next: (data) => {
+                this.store.dispatch(new Chats.Delete(data.chat.chatId!));
+            },
+            error: (error) => {
+                //TODO Toast Error
+              console.error("Error receiving chat deleted notification:", error);
+            }
+          });
+      
         const subscription = new Subscription();
         // subscription.add(sendSub);
         subscription.add(receiveSub);
+        subscription.add(chatDeletedSub);
         ctx.patchState({
             subscription: subscription,
             status: "connected"
