@@ -1,4 +1,4 @@
-<div class="flex flex-col h-screen">
+<div class="flex flex-col">
 
     <div class="conversation-header sticky top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface z-40 backdrop-blur-md">
         <!-- <app-universal-backbutton></app-universal-backbutton> -->
@@ -9,15 +9,15 @@
         </div>
     </div>
     
-    <div class="conversation-body flex-grow overflow-auto py-8 mb-12 px-4">
+    <div class="conversation-body flex-grow py-8 mb-12 px-4">
         @if (isNewConversation) {
             <div class="flex justify-center">
                 <app-message-start-conversation></app-message-start-conversation>
             </div>
         }
         @else {
-            @for (group of messageGroups; track group?.groupId) {
-                @if ($first || shouldDisplayBadge(group.startTimestamp)) {
+            @for (group of messageGroups; track group?.groupId; let i = $index) {
+                @if ($first || shouldDisplayBadge(group.startTimestamp, messageGroups[i - 1])) {
                     <div class="flex justify-center">
                         <span class="left-1/2 text-sm font-medium my-3 px-4 py-1 rounded-full bg-surface text-onSurface">{{ getBadgeText(group.startTimestamp) }}</span>
                     </div>

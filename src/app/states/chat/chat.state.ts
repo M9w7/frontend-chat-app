@@ -132,6 +132,13 @@ get({ patchState }: StateContext<ChatStateModel>) {
     });
   }
 
+  @Action(Chats.Clear)
+  clearSelectedChat(ctx: StateContext<ChatStateModel>) {
+    ctx.patchState({
+      selectedChat: null
+    });
+  }
+
   @Selector([ChatState])
   static getChats(state: ChatStateModel): Chat[] {
     return state.chats;

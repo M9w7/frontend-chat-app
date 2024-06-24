@@ -21,6 +21,9 @@ fetchMyFriends(userId: string): Observable<Friend[]> {
   return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
 }
 
+// fetchUserById(userId: string): Observable<User> {
+//   return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+// }
 
 fetchSearchResults(userId: string, searchString?: string): Observable<Friend[]> {
   let params = new HttpParams();
