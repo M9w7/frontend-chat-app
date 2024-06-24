@@ -20,6 +20,8 @@ import { MessageGroup } from 'src/app/models/message.model';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-modal.component';
 import { set } from 'lodash';
+import { OverviewNoChatComponent } from 'src/app/components/overview-no-chat/overview-no-chat.component';
+import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-older-chat/overview-no-older-chat.component';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -28,7 +30,7 @@ import { set } from 'lodash';
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent],
+  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
@@ -50,6 +52,8 @@ export class OverviewComponent {
   public hideFavoriteModal: boolean = true;
   public hideDeleteModal: boolean = true;
   public placeholderFavorit = {userId: "", username: "placeholder", avatar: "", status: ""}
+  public noChats: boolean = true;
+  public noOlderChats: boolean = true;
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
@@ -87,7 +91,10 @@ export class OverviewComponent {
     });
 
     this.chats$.subscribe(chats => {
-      console.log('chats', chats);
+      //TODO: Adjust, when chats for today and older are connected
+      this.noChats = chats.length == 0 ? true : false;
+      this.noOlderChats = chats.length == 0 ? true : false;
+      console.log('noChats', this.noChats);
     });
   }
 
