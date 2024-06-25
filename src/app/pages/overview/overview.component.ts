@@ -53,8 +53,8 @@ export class OverviewComponent {
   public hideFavoriteModal: boolean = true;
   public hideDeleteModal: boolean = true;
   public placeholderFavorit = {userId: "", username: "placeholder", avatar: "", status: ""}
-  public noChats: boolean = true;
-  public noOlderChats: boolean = true;
+  public noChatsToday: boolean = false;
+  public noOlderChats: boolean = false;
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
@@ -92,12 +92,22 @@ export class OverviewComponent {
     });
 
     this.chats$.subscribe(chats => {
-      //TODO: Adjust, when chats for today and older are connected
-      this.noChats = chats.length == 0 ? true : false;
-      this.noOlderChats = chats.length == 0 ? true : false;
-      console.log('noChats', this.noChats);
+      const status = this.store.selectSnapshot(ChatState.getStatus);
+      if (status === 'success' && chats) {
+        this.noOlderChats = chats.length > 0 ? false : true;
+        console.log('no older chats', this.noOlderChats);
+      }
+    });
+
+    this.chatsToday$.subscribe(chats => {
+      const status = this.store.selectSnapshot(ChatState.getStatus);
+      if (status === 'success' && chats) {
+        this.noChatsToday = chats.length > 0 ? false : true;
+        console.log('no chats today', this.noChatsToday);
+      }
     });
   }
+
 
   ngOnDestroy() {
     this.destroy$.next(true);

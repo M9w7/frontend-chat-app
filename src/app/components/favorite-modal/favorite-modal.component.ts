@@ -97,7 +97,7 @@ export class FavoriteModalComponent {
 
   isAlreadyFavorite(userId: string) {
     const favorites = this.store.selectSnapshot(UserState.getMyUser).favorites;
-    return favorites.includes(userId);
+    return favorites?.includes(userId);
   }
 
   getUserIdByIndex(index: number): string { 
