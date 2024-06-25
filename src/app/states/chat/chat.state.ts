@@ -44,11 +44,16 @@ export class ChatState {
 update(ctx: StateContext<ChatStateModel>, { payload }: Chats.Update) {
   this.chatService.updateLastMessage(payload.chatId, payload.updatedChat.lastMessage!)
     .then((response: Chat) => {
+      const updatedChat: Chat = this.processChats([response])[0];
       ctx.setState(
         patch<ChatStateModel>({
           chats: updateItem<Chat>(
             chat => chat.chatId === payload.chatId,
-            response
+            updatedChat
+          ),
+          chatsToday: updateItem<Chat>(
+            chatToday => chatToday.chatId === payload.chatId,
+            updatedChat
           )
         })
       );
