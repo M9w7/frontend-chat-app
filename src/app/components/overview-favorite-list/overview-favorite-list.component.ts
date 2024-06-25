@@ -76,14 +76,20 @@ export class OverviewFavoriteListComponent {
   }
 
   showChat(favorite: Friend) {
-    // this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
     this.store.dispatch(new UserActions.SelectFriend({ userId: favorite.userId, friend: null }));
     const selectedChat: Chat | undefined = this.store.selectSnapshot(ChatState.getChatByParticipantIds)([favorite.userId, this.store.selectSnapshot(UserState.getMyUser).userId]);
-    if (!selectedChat) {
-      console.error('Chat for selected favorite not found');
-      return;
+    let chatId: string | null = null;
+    if (selectedChat) {
+      chatId = selectedChat.chatId;
+    } else {
+      chatId = `chat_${this.store.selectSnapshot(UserState.getMyUser).userId}_${favorite.userId}`
     }
-    this.store.dispatch(new Chats.Select(selectedChat.chatId));
+
+    if (!chatId){
+      console.error("ChatId not found. Failed to create new chat.")
+    }
+
+    this.store.dispatch(new Chats.Select(chatId));
     this.router.navigate(['/chat']);  
   }
 }
