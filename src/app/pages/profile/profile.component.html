@@ -16,7 +16,7 @@
               contenteditable="true"
               style="outline: none !important; border: 1px solid transparent !important; box-shadow: none !important;"
               (input)="onEditableUserChange('username')">
-              {{ editableUser.username || 'Enter your username' }}
+              {{ editableUser.username ? editableUser.username : 'Enter your username' }}
               <svg class="w-6 h-6 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10 3xl:w-12 3xl:h-12 h-sm:w-4 h-sm:h-4 text-gray-200 dark:text-white cursor-pointer" fill="none" stroke="currentColor"
                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"

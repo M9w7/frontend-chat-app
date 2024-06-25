@@ -160,11 +160,6 @@ fetchSearchResults(userId: string, searchString?: string): Observable<Friend[]> 
 
 
 
- /*  updateUser(userId: string, updates: Partial<User>): Observable<any> {
-    const url = `${this.apiUrl}/${userId}`;
-    console.log("tried to update" + updates)
-    return this.httpClient.put<any>(url, updates);
-  } */
 
    updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
      console.log("did call")
