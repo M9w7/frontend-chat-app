@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
-import { State, Action, StateContext, Selector } from '@ngxs/store';
+import { State, Action, StateContext, Selector, Store } from '@ngxs/store';
 import { FavoriteActions, UserActions, SearchActions } from './user.actions'; // Hier importieren
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { catchError, of, skip, switchMap, tap } from 'rxjs';
 import { AuthService } from '@auth0/auth0-angular';
+import { HttpResponse } from '@angular/common/http';
+import { ShowToast } from '../component/component.action';
 
 export type UserStateModel = {
   myUser: User;
@@ -33,7 +35,7 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService, public authService: AuthService) {}
+  constructor(private store: Store, private userService: UserService, public authService: AuthService) {}
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
@@ -182,40 +184,36 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
       }
 
       return this.userService.fetchSearchResults(user.sub, query).pipe(
-        tap(
-          (results: any[]) => {
-            if (!Array.isArray(results)) {
-              throw new Error('Unexpected response format: Results are not an array.');
-            }
-
-            const transformedResults = results.map(result => ({
-              ...result,
-              username: result.username, // Ensure 'username' is used here
-            }));
-
-            patchState({
-              searchResults: transformedResults,
-            });
-
-            console.log('Fetched Search Results:', transformedResults); // Log fetched results
-          },
-          (error: any) => {
-            patchState({
-              searchResults: [],
-              error: error.message || 'Failed to fetch search results',
-            });
-
-            console.error('Error fetching search results:', error); // Log error
+        tap((response: HttpResponse<Friend[]>) => {
+          if (response.status === 204) {
+            this.store.dispatch(new ShowToast('No results found for this search.', 'error'));
           }
-        ),
+
+          else if (!Array.isArray(response.body)) {
+            throw new Error('Unexpected response format: Results are not an array.');
+          }
+
+          const transformedResults = response.body?.map(result => ({
+            ...result,
+            username: result.username, // Ensure 'username' is used here
+          }));
+
+          console.log("Transformed Results:", transformedResults)
+          patchState({
+            searchResults: transformedResults,
+          });
+
+          console.log('Fetched Search Results:', transformedResults); // Log fetched results
+        }),
         catchError(error => {
           patchState({
             searchResults: [],
             error: error.message || 'Failed to fetch search results',
           });
 
+          this.store.dispatch(new ShowToast('Server Error', 'error'));
           console.error('Error fetching search results:', error); // Log error
-          return error;
+          return of(null); // Return observable to continue flow
         })
       );
     })
