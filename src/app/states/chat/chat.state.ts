@@ -7,7 +7,7 @@ import _ from 'lodash';
 
 import { Chats } from './chat.actions';
 import { append, patch, removeItem, updateItem } from '@ngxs/store/operators';
-import { switchMap, forkJoin, of, catchError } from 'rxjs';
+import { switchMap, forkJoin, of, catchError, skip } from 'rxjs';
 
 export type ChatStateModel = {
   chats: Chat[];
@@ -34,9 +34,9 @@ export class ChatState {
   @Action(Chats.Add)
   add(ctx: StateContext<ChatStateModel>, { payload }: Chats.Add) {
     const state = ctx.getState()
-    const chats = [payload, ...state.chats]
+    const chatsToday = [payload, ...state.chatsToday]
     ctx.patchState({
-      chats: chats
+      chatsToday: chatsToday
     })
   }
 
@@ -61,6 +61,46 @@ update(ctx: StateContext<ChatStateModel>, { payload }: Chats.Update) {
     });
 }
 
+// @Action(Chats.Get)
+// get({ patchState }: StateContext<ChatStateModel>) {
+
+//   patchState({
+//     status: "loading"
+//   });
+  
+//   this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
+//     if (status === 'success') {
+//       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+//       this.chatService.getChatsToday(myUserId)
+//       .then(chatsToday => {
+//         return chatsToday = this.processChats(chatsToday);
+//       })
+//       .then(chatsToday => {
+//         patchState({
+//           chatsToday: chatsToday!,
+//         });
+//       })
+//       this.chatService.getOlderChats(myUserId)
+//         .then(chats => {
+//           return this.processChats(chats);
+//         })
+//         .then(processedChats => {
+//           patchState({
+//             chats: processedChats,
+//             status: "success",
+//           });
+//           console.log("Received Chats", processedChats);  
+//         })
+//       .catch((error) => {
+//         console.error(error);
+//         patchState({
+//           status: "error",
+//         });
+//       }); 
+//     }
+//   });
+// }
+
 @Action(Chats.Get)
 get({ patchState }: StateContext<ChatStateModel>) {
   patchState({ status: "loading" });
@@ -76,6 +116,7 @@ get({ patchState }: StateContext<ChatStateModel>) {
       }
       return of({ chatsToday: [], olderChats: [] }); // Keine Aktion, wenn der Status nicht 'success' ist
     }),
+    skip(1),
     catchError(error => {
       console.error(error);
       patchState({ status: "error" });
@@ -93,6 +134,7 @@ get({ patchState }: StateContext<ChatStateModel>) {
     }
   });
 }
+
 
 private processChats (chats: Chat[]) {
   const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
@@ -115,6 +157,7 @@ private processChats (chats: Chat[]) {
 
     ctx.setState(
       patch<ChatStateModel>({
+        chatsToday: removeItem<Chat>(chat => chat.chatId === chatId),
         chats: removeItem<Chat>(chat => chat.chatId === chatId)
       })
     );
@@ -159,13 +202,30 @@ private processChats (chats: Chat[]) {
 
   @Selector([ChatState])
   static getChatById(state: ChatStateModel): (chatId: string) => Chat | undefined {
-    return (chatId: string) => state.chats.find(chat => chat.chatId === chatId);
+    return (chatId: string) => {
+      let chat = state.chatsToday.find(chat => chat.chatId === chatId);
+      if (!chat) {
+        chat = state.chats.find(chat => chat.chatId === chatId);
+      }
+      return chat;
+    }
   }
 
   @Selector([ChatState])
   static getChatByParticipantIds(state: ChatStateModel): (participantIds: string[]) => Chat | undefined {
     return (participantIds: string[]) => {
-      return state.chats.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
+      let chat = state.chatsToday.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
+      if (!chat) {
+        chat = state.chats.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
+      }
+      return chat;
     };
   }
+
+  @Selector([ChatState])
+  static getStatus(state: ChatStateModel): string {
+    return state.status;
+  }
+
+
 }

@@ -46,21 +46,28 @@ export class ChatService {
     return await response.json();
   }
 
-  async getChatsToday(userId: string): Promise<Chat[]> {
-    const myHeaders = new Headers();
-    myHeaders.append("accept", "application/json");
+async getChatsToday(userId: string): Promise<Chat[]> {
+  const myHeaders = new Headers();
+  myHeaders.append("accept", "application/json");
 
-    const requestOptions: RequestInit = {
-      method: "GET",
-      headers: myHeaders,
-    };
+  const requestOptions: RequestInit = {
+    method: "GET",
+    headers: myHeaders,
+  };
 
+  try {
     const response = await fetch(`${this.apiUrl}/today/${userId}`, requestOptions);
-    if (!response.ok) {
+    if (response.status === 404) {
+      return [];
+    } else if (!response.ok) {
       throw new Error('Failed to fetch today chats');
     }
     return await response.json();
+  } catch (error) {
+    console.error('An unexpected error occurred:', error);
+    throw new Error('Failed to fetch chats today');
   }
+}
 
   async getOlderChats(userId: string): Promise<Chat[]> {
     const myHeaders = new Headers();
@@ -71,11 +78,18 @@ export class ChatService {
       headers: myHeaders,
     };
 
-    const response = await fetch(`${this.apiUrl}/not-today/${userId}`, requestOptions);
-    if (!response.ok) {
-      throw new Error('Failed to fetch older chats');
+    try {
+      const response = await fetch(`${this.apiUrl}/not-today/${userId}`, requestOptions);
+      if (response.status === 404) {
+        return [];
+      } else if (!response.ok) {
+        throw new Error('Failed to fetch older chats');
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('An unexpected error occurred:', error);
+      throw new Error('Failed to fetch chats today');
     }
-    return await response.json();
   }
 
   async updateLastMessage(chatId: string, lastMessage: Message): Promise<Chat> {
