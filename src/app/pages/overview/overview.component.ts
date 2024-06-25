@@ -95,7 +95,6 @@ export class OverviewComponent {
       const status = this.store.selectSnapshot(ChatState.getStatus);
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
-        console.log('no older chats', this.noOlderChats);
       }
     });
 
@@ -103,7 +102,6 @@ export class OverviewComponent {
       const status = this.store.selectSnapshot(ChatState.getStatus);
       if (status === 'success' && chats) {
         this.noChatsToday = chats.length > 0 ? false : true;
-        console.log('no chats today', this.noChatsToday);
       }
     });
   }
