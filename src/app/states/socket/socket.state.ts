@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 import { set } from 'lodash';
 import { MessageActions } from '../message/message.actions';
 import { UserActions } from '../user/user.actions';
+import { UserService } from 'src/app/services/user.service';
 
 export type MessageEvent = {
     type: "received" | "sending" | "sent" | "error";
@@ -46,7 +47,7 @@ const initialState: SocketStateModel = {
 @Injectable()
 export class SocketState {
 
-    constructor(private store: Store, private socketService: SocketService) {
+    constructor(private store: Store, private userService: UserService, private socketService: SocketService) {
         this.store.dispatch(new SocketActions.Connect);
      }
 
@@ -151,7 +152,7 @@ export class SocketState {
 
 
     @Action(MessageEventActions.Receive)
-    receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
+    async receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
         let friend = this.store.selectSnapshot(UserState.getSelectedFriend);
         const friendId = friend?.userId
         if (friendId && friendId === payload.senderId) {
@@ -169,6 +170,9 @@ export class SocketState {
                 if (!friend) {
                     this.store.dispatch(new UserActions.FetchMyFriends)
                     friend = this.store.selectSnapshot(UserState.getFriendById)(payload.senderId)
+                    if (!friend) {
+                        friend = await this.userService.fetchUserById(payload.receiverId, payload.senderId)
+                    }
                 }
                 let newChat: Chat = {
                     chatId: payload.chatId!,

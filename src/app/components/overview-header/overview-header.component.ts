@@ -5,26 +5,39 @@ import { Store } from '@ngxs/store';
 import { Chats } from 'src/app/states/chat/chat.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { UserActions } from 'src/app/states/user/user.actions';
+import { Observable } from 'rxjs';
+import { User } from 'src/app/models/user.model';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-overview-header',
   standalone: true,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, AsyncPipe],
   templateUrl: './overview-header.component.html',
   styleUrl: './overview-header.component.css'
 })
 export class OverviewHeaderComponent {
+@Input() User: Observable<User> | undefined;
 @Input() UserName: string = "";
 @Input() AvatarUrl: string = "";
 
 public username: string = "";
 public avatarUrl: string = "";
+public user: User = {} as User;
 
   constructor(private router: Router, private store: Store) { }
 
   ngOnInit(): void {
-    this.username = this.UserName;
+    // this.username = this.UserName;
     this.avatarUrl = this.AvatarUrl;
+    this.User?.subscribe(user => {
+    if (Object.keys(user).length === 0) {
+      return;
+    } else {
+      this.user = user
+      this.username = user.username;
+    }
+    });
   }
 
   public showProfile() {
@@ -33,20 +46,6 @@ public avatarUrl: string = "";
   }
 
   public createChat() {
-    //TODO: Remove the Test for creating a chat and replace with navigation to friends page
     this.router.navigate(['/friends'])
-
-    // const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-    // const friendId = "auth0|6668b21538617bdf5245d07d"
-    // if (friendId) {
-    //   this.store.dispatch(new UserActions.SelectFriend(friendId));
-    // }
-
-    // const chatId = `chat_${myUserId}_${friendId}`
-    // this.store.dispatch(new Chats.Select(chatId));
-
-
-    // this.router.navigate(['/chat']);
-
   }
 }

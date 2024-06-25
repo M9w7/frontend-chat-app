@@ -136,7 +136,6 @@ export class ConversationComponent {
     this.store.dispatch(new MessageActions.Clear)
     this.store.dispatch(new Chats.Clear)
     this.store.dispatch(new UserActions.ClearSelectedFriend)
-    //TODO: Clear selected friend, when this component is destroyed
   }
 
   /**
