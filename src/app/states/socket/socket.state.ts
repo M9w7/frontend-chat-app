@@ -160,8 +160,10 @@ export class SocketState {
 
         if (payload.chatId) {
             let chat = this.store.selectSnapshot(ChatState.getChatById)(payload.chatId!)
+            console.log("Chat to be updated:", chat)
             if (chat) {
                 let updatedChat: Chat = { ...chat, lastMessage: payload, event: "update" };
+                console.log("Updated chat:", updatedChat)
                 this.store.dispatch(new Chats.Update({ "chatId": payload.chatId!, "updatedChat": updatedChat }))
             } else {
                 if (!friend) {
