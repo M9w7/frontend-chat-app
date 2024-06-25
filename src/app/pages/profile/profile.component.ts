@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
 import { User } from 'src/app/models/user.model';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { UserState } from 'src/app/states/user/user.state';
+import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 
 @Component({
   selector: 'app-profile',
@@ -28,7 +29,8 @@ import { UserState } from 'src/app/states/user/user.state';
     UniversalBackbuttonComponent,
     BasicButtonComponent,
     ToastSuccessComponent,
-    ToastErrorComponent
+    ToastErrorComponent,
+    AvatarComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']
