@@ -2,8 +2,8 @@ import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Friend, User } from '../models/user.model';
 import { AuthService } from '@auth0/auth0-angular';
-import { map, take } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { catchError, map, take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -25,13 +25,13 @@ fetchMyFriends(userId: string): Observable<Friend[]> {
 //   return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
 // }
 
-fetchSearchResults(userId: string, searchString?: string): Observable<Friend[]> {
+fetchSearchResults(userId: string, searchString?: string) {
   let params = new HttpParams();
   if (searchString) {
     params = params.append('searchString', searchString);
   }
 
-  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params });
+  return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params , observe: 'response' })
 }
 
 

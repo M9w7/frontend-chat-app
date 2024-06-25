@@ -17,3 +17,13 @@ export class CloseDeleteModal {
 export class ShowDeleteModal {
     static readonly type = '[Component] Show Delete Modal';
 }
+
+export class ShowToast {
+    static readonly type = '[Component] Show Toast';
+    constructor(public message: string, public type: "success" | "error") {}
+}
+
+export class CloseToast {
+    static readonly type = '[Component] Close Toast';
+    constructor(public id: number) {}
+}

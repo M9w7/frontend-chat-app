@@ -57,7 +57,7 @@ async getChatsToday(userId: string): Promise<Chat[]> {
 
   try {
     const response = await fetch(`${this.apiUrl}/today/${userId}`, requestOptions);
-    if (response.status === 404) {
+    if (response.status === 204) {
       return [];
     } else if (!response.ok) {
       throw new Error('Failed to fetch today chats');
@@ -80,7 +80,7 @@ async getChatsToday(userId: string): Promise<Chat[]> {
 
     try {
       const response = await fetch(`${this.apiUrl}/not-today/${userId}`, requestOptions);
-      if (response.status === 404) {
+      if (response.status === 204) {
         return [];
       } else if (!response.ok) {
         throw new Error('Failed to fetch older chats');
