@@ -21,8 +21,25 @@ fetchMyFriends(userId: string): Observable<Friend[]> {
   return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
 }
 
-// fetchUserById(userId: string): Observable<User> {
-//   return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
+async fetchUserById(userId: string, friendId: string): Promise<Friend> {
+  const myHeaders = new Headers();
+  myHeaders.append("Content-Type", "application/json");
+
+  const requestOptions: RequestInit = {
+    method: "GET",
+    headers: myHeaders,
+  };
+
+  const response = await fetch(`${this.apiUrl}/users/${userId}/friend/${friendId}`, requestOptions);
+  if (!response.ok) {
+    throw new Error('Failed to fetch friend');
+  }
+  return await response.json();
+}
+
+// fetchUserById(userId: string, friendId: string) {
+
+  // return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friend/${friendId}`, { observe: 'response' });
 // }
 
 fetchSearchResults(userId: string, searchString?: string) {

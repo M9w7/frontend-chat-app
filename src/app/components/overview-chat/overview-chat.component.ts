@@ -8,6 +8,7 @@ import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { UserActions } from 'src/app/states/user/user.actions';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
   selector: 'app-overview-chat',
@@ -22,7 +23,7 @@ export class OverviewChatComponent {
   public friend: Friend = {} as Friend;
   public chat: Chat = {} as Chat;
 
-  constructor(private store: Store, private cdr: ChangeDetectorRef) {}
+  constructor(private userService: UserService, private store: Store, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     // const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
@@ -31,9 +32,22 @@ export class OverviewChatComponent {
     //   this.friend = this.store.selectSnapshot(UserState.getFriendById)(friendId);
     // }
 
-    this.chat = this.Chat;
 
-    this.cdr.detectChanges();
+
+    if (!this.Chat.friend) {
+      const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+      const friendId = this.Chat.participantIds.find(id => id !== myUserId);
+      this.userService.fetchUserById(myUserId, friendId!)
+      .then(friend => {
+        this.chat = { ...this.Chat, friend };
+        this.friend = friend;
+        this.cdr.detectChanges();
+      });
+    } else {
+      this.chat = this.Chat;
+      this.cdr.detectChanges();
+    }
+
 
     document.addEventListener('contextmenu', (event) => {
       event.preventDefault();

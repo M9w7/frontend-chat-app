@@ -72,28 +72,30 @@ export class MessageState {
     { messageId, updates }: MessageActions.Update
   ) {
     const state = getState();
-    const groupId = state.messageIndex[messageId];
-    const group = state.messageGroups[groupId];
-    if (!group) {
-      throw new Error(`Group not found for message with id ${messageId}`);
+    if ( Object.keys(state.messageGroups).length > 0) {
+      const groupId = state.messageIndex[messageId];
+      const group = state.messageGroups[groupId];
+      if (!group) {
+        throw new Error(`Group not found for message with id ${messageId}`);
+      }
+      const messageIndex = group.messages.findIndex(
+        (msg: Message) => msg.messageId === messageId
+      );
+      if (messageIndex === -1) {
+        throw new Error(`Message with id ${messageId} not found`);
+      }
+      const updatedMessages = [...group.messages];
+      updatedMessages[messageIndex] = {
+        ...updatedMessages[messageIndex],
+        ...updates,
+      };
+      patchState({
+        messageGroups: {
+          ...state.messageGroups,
+          [groupId]: { ...group, messages: updatedMessages },
+        },
+      });
     }
-    const messageIndex = group.messages.findIndex(
-      (msg: Message) => msg.messageId === messageId
-    );
-    if (messageIndex === -1) {
-      throw new Error(`Message with id ${messageId} not found`);
-    }
-    const updatedMessages = [...group.messages];
-    updatedMessages[messageIndex] = {
-      ...updatedMessages[messageIndex],
-      ...updates,
-    };
-    patchState({
-      messageGroups: {
-        ...state.messageGroups,
-        [groupId]: { ...group, messages: updatedMessages },
-      },
-    });
   }
 
   @Action(MessageActions.Clear)

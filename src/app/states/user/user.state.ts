@@ -226,21 +226,23 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
   }
 
   @Action(UserActions.SelectFriend)
-  selectFriend(ctx: StateContext<UserStateModel>, { payload }: UserActions.SelectFriend) {
+  async selectFriend(ctx: StateContext<UserStateModel>, { payload }: UserActions.SelectFriend) {
     const state = ctx.getState();
     let selectedFriend: Friend = {} as Friend
     if (payload.userId) {
       selectedFriend = 
       selectedFriend = state.myFriends[payload.userId!];
       if (!selectedFriend) {
-        //TODO Fallback logic, dass wenn kein Freund gefunden wird, der Endpunkt friends/userId abgerufen wird. Wenn dann immer noch Fehler, dann Toast
-        console.error('Friend not found in myFriends');
-        return;
+        selectedFriend = await this.userService.fetchUserById(this.store.selectSnapshot(UserState.getMyUser).userId, payload.userId);
       }
     } else if (payload.friend) {
       selectedFriend = payload.friend
     }
 
+    if (!selectedFriend) {
+      console.error('Friend not found');
+      return;
+    }
     ctx.patchState({
       selectedFriend: selectedFriend,
     });
@@ -320,7 +322,6 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
 
   @Selector([UserState])
   static getFriendById(state: UserStateModel): (userId: string) => Friend {
-    //TODO: Fallback Logic, dass wenn kein Freund gefunden wird, der Endpunkt friends/userId abgerufen wird
     return (userId: string) => state.myFriends[userId];
   }
 

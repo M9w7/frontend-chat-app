@@ -8,6 +8,7 @@ import _ from 'lodash';
 import { Chats } from './chat.actions';
 import { append, patch, removeItem, updateItem } from '@ngxs/store/operators';
 import { switchMap, forkJoin, of, catchError, skip } from 'rxjs';
+import { UserService } from 'src/app/services/user.service';
 
 export type ChatStateModel = {
   chats: Chat[];
@@ -29,12 +30,14 @@ const initialState: ChatStateModel = {
 })
 @Injectable()
 export class ChatState {
-  constructor(private chatService: ChatService, private store: Store) {}
+  constructor(private userService: UserService, private chatService: ChatService, private store: Store) {}
 
   @Action(Chats.Add)
-  add(ctx: StateContext<ChatStateModel>, { payload }: Chats.Add) {
+  async add(ctx: StateContext<ChatStateModel>, { payload }: Chats.Add) {
     const state = ctx.getState()
-    const chatsToday = [payload, ...state.chatsToday]
+    const newChats = await this.processChats([payload]);
+    const newChat = newChats[0];
+    const chatsToday = [newChat, ...state.chatsToday]
     ctx.patchState({
       chatsToday: chatsToday
     })
@@ -43,18 +46,15 @@ export class ChatState {
 @Action(Chats.Update)
 update(ctx: StateContext<ChatStateModel>, { payload }: Chats.Update) {
   this.chatService.updateLastMessage(payload.chatId, payload.updatedChat.lastMessage!)
-    .then((response: Chat) => {
-      const updatedChat: Chat = this.processChats([response])[0];
+    .then(async (response: Chat) => {
+      const updatedChat: Chat[] = await this.processChats([response]);
       ctx.setState(
         patch<ChatStateModel>({
-          chats: updateItem<Chat>(
-            chat => chat.chatId === payload.chatId,
-            updatedChat
-          ),
-          chatsToday: updateItem<Chat>(
-            chatToday => chatToday.chatId === payload.chatId,
-            updatedChat
-          )
+          chats: removeItem<Chat>(chat => chat.chatId === payload.chatId),
+          chatsToday: [
+            updatedChat[0],
+            ...ctx.getState().chatsToday.filter(chat => chat.chatId !== payload.chatId)
+          ],
         })
       );
     })
@@ -127,11 +127,11 @@ get({ patchState }: StateContext<ChatStateModel>) {
       patchState({ status: "error" });
       return of({ chatsToday: [], olderChats: [] });
     })
-  ).subscribe(({ chatsToday, olderChats }) => {
+  ).subscribe(async ({ chatsToday, olderChats }) => {
     if (chatsToday && olderChats) {
       patchState({
-        chatsToday: this.processChats(chatsToday),
-        chats: this.processChats(olderChats),
+        chatsToday: await this.processChats(chatsToday),
+        chats: await this.processChats(olderChats),
         status: "success"
       });
 
@@ -141,20 +141,28 @@ get({ patchState }: StateContext<ChatStateModel>) {
 }
 
 
-private processChats (chats: Chat[]) {
+private async processChats(chats: Chat[]): Promise<Chat[]> {
   const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-  chats = chats.map(chat => {
+  const chatPromises = chats.map(async (chat) => {
     const friendId = chat.participantIds.find(id => id !== myUserId);
-    const friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
+    let friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
+    if (!friend && friendId) {
+      friend = await this.userService.fetchUserById(myUserId, friendId);
+      console.log("Friend from Endpoint", friend);
+      return { ...chat, friend };
+    } else if (!friend && !friendId) {
+      throw new Error('Friend Id not extracted');
+    }
     return { ...chat, friend };
   });
 
-  chats = _.sortBy(chats, chat => {
+  const resolvedChats = await Promise.all(chatPromises);
+
+  const sortedChats = _.sortBy(resolvedChats, chat => {
     return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
   });
 
-  return chats;
-
+  return sortedChats;
 }
 
   @Action(Chats.Delete)
