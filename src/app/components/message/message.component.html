@@ -6,7 +6,7 @@
     <div class="flex flex-col gap-2 max-w-72 md:max-w-xl lg:max-w-3xl" [class.place-items-end]="messageGroup.align != 'left'">
         @if (messageGroup.align === 'left') {
             <div class="flex items-center space-x-2 rtl:space-x-reverse">
-                <span class=" font-semibold text-onSurface">{{username}}</span>
+                <span class=" max-w-48 md:max-w-lg lg:max-w-xl truncate font-semibold text-onSurface">{{username}}</span>
                 <span class=" text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm a' }}</span>
             </div>
         }
