@@ -37,52 +37,53 @@ const initialState: UserStateModel = {
 export class UserState {
   constructor(private store: Store, private userService: UserService, public authService: AuthService) {}
 
-  @Action(UserActions.FetchMyUser)
-  fetchMyUser({ patchState }: StateContext<UserStateModel>) {
-    patchState({
-      statusMyUser: 'loading',
-      error: undefined,
-    });
+@Action(UserActions.FetchMyUser)
+fetchMyUser({ patchState, dispatch }: StateContext<UserStateModel>) {
+  patchState({
+    statusMyUser: 'loading',
+    error: undefined,
+  });
 
-    return this.authService.user$.pipe(
-      switchMap(user => {
-        if (!user || !user.sub) {
-          patchState({
-            statusMyUser: 'error',
-            error: 'User or user.sub is undefined',
-          });
-          return of(null);
-        }
+  return this.authService.user$.pipe(
+    switchMap(user => {
+      if (!user || !user.sub) {
+        patchState({
+          statusMyUser: 'error',
+          error: 'User or user.sub is undefined',
+        });
+        return of(null);
+      }
 
-        const userId = user.sub;
+      const userId = user.sub;
 
-        return this.userService.fetchMyUser(userId).pipe(
-          tap(
-            (fetchedUser: User) => {
-              patchState({
-                myUser: fetchedUser,
-                statusMyUser: 'success',
-                error: undefined,
-              });
-            },
-            (error: any) => {
-              patchState({
-                statusMyUser: 'error',
-                error: error.message || 'Failed to fetch user',
-              });
-            }
-          ),
-          catchError(error => {
+      return this.userService.fetchMyUser(userId).pipe(
+        tap(
+          (fetchedUser: User) => {
+            patchState({
+              myUser: fetchedUser,
+              statusMyUser: 'success',
+              error: undefined,
+            });
+            dispatch(new UserActions.FetchMyFriends()); // Dispatch FetchMyFriends action
+          },
+          (error: any) => {
             patchState({
               statusMyUser: 'error',
               error: error.message || 'Failed to fetch user',
             });
-            return of(null); // Return observable to continue flow
-          })
-        );
-      })
-    );
-  }
+          }
+        ),
+        catchError(error => {
+          patchState({
+            statusMyUser: 'error',
+            error: error.message || 'Failed to fetch user',
+          });
+          return of(null); // Return observable to continue flow
+        })
+      );
+    })
+  );
+}
 
   
   @Action(UserActions.FetchMyFriends)
@@ -104,7 +105,6 @@ fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
       return this.userService.fetchMyFriends(user.sub).pipe(
         tap(
           (myFriends: any[]) => {
-            console.log('Fetched Friends:', myFriends); // Log fetched friends data
 
             // Transformieren der Daten
             const transformedFriends = myFriends.map(friend => ({
@@ -201,8 +201,6 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
           patchState({
             searchResults: transformedResults,
           });
-
-          console.log('Fetched Search Results:', transformedResults); // Log fetched results
         }),
         catchError(error => {
           patchState({

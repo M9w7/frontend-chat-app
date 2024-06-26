@@ -4,7 +4,7 @@ import { SearchActions } from 'src/app/states/user/user.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { Observable , catchError, tap } from 'rxjs';
 import { Friend } from 'src/app/models/user.model';
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { ToastErrorComponent } from 'src/app/components/toast-error/toast-error.component';
 import { StartConversationBadgeComponent } from 'src/app/components/start-conversation-badge/start-conversation-badge.component';
 import { StartConversationCardComponent } from 'src/app/components/start-conversation-card/start-conversation-card.component';
@@ -24,7 +24,7 @@ import { ToastListComponent } from 'src/app/components/toast-list/toast-list.com
     StartConversationBadgeComponent,
     UniversalBackbuttonComponent,
     ToastErrorComponent,
-    ToastListComponent
+    ToastListComponent,
   ],
   templateUrl: './start-conversation.component.html',
   styleUrls: ['./start-conversation.component.css']
