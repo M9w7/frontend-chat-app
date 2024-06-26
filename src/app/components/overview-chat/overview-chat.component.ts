@@ -60,13 +60,13 @@ export class OverviewChatComponent {
     const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
 
     if (diffInDays === 0) {
-      return formatDate(date, 'HH:mm', 'en');
+      return formatDate(date, 'hh:mm a', 'en-US');
     } else if (diffInDays === 1) {
       return 'Yesterday';
     } else if (diffInDays > 1 && diffInDays < 7) {
-      return formatDate(date, 'EEEE', 'en');
+      return formatDate(date, 'EEEE', 'en-US');
     } else {
-      return formatDate(date, 'dd.MM.yy', 'en');
+      return formatDate(date, 'MM/dd/yy', 'en-US');
     } 
   }
 

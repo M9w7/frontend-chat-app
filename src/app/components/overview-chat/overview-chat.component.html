@@ -5,10 +5,10 @@
             <app-avatar [AvatarUrl]="chat.friend?.avatar" [UserName]="chat.friend?.username" [Size]="'small'"></app-avatar>            
         </div>
         <div class="flex-1 min-w-0 ms-4">
-            <p class="text-sm font-semibold text-onSurface truncate">
+            <p class="text-sm font-semibold text-onSurface truncate pr-4">
                 {{ chat.friend?.username }}
             </p>
-            <p class="font-normal text-color-3 truncate">
+            <p class="font-normal text-color-3 truncate pr-4">
                 {{ chat.lastMessage?.content }}
             </p>
         </div>
