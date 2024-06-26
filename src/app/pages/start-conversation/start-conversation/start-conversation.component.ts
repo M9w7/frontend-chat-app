@@ -56,6 +56,8 @@ export class StartConversationComponent implements OnInit {
     this.store.dispatch(new SearchActions.FetchSearchResults(query.value))
   }
 
+  
+
   showEToast(): void {
     setTimeout(() => {
       this.showErrorToast = false; // Hide toast after 3 seconds
