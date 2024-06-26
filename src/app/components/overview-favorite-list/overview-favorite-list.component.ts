@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { Chats } from 'src/app/states/chat/chat.actions';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { Chat } from 'src/app/models/chat.model';
+import { ShowToast } from 'src/app/states/component/component.action';
 
 @Component({
   selector: 'app-overview-favorite-list',
@@ -86,9 +87,9 @@ export class OverviewFavoriteListComponent {
     }
 
     if (!chatId){
+      this.store.dispatch(new ShowToast('Failed to create new chat. Chat id not found', 'error'));
       console.error("ChatId not found. Failed to create new chat.")
     }
-
     this.store.dispatch(new Chats.Select(chatId));
     this.router.navigate(['/chat']);  
   }
