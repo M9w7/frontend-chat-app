@@ -49,7 +49,8 @@ export class MessageState {
     const myId: string = this.store.selectSnapshot(UserState.getMyUser).userId;
     this.messageService.getChatMessages(payload)
       .then((messages: Message[]) => {
-        messages.forEach((message) => {
+        const sortedMessages = _.sortBy(messages, message => new Date(message.timestamp).getTime());
+        sortedMessages.forEach((message) => {
           this.handleMessage(ctx, myId, message);
         });
       })
@@ -58,7 +59,6 @@ export class MessageState {
       })
       .catch((error) => console.error(error));
   }
-
 
   @Action(MessageActions.Add)
   addMessage(ctx: StateContext<MessageStateModel>, { payload }: MessageActions.Add) {
