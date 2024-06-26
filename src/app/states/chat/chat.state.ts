@@ -132,7 +132,7 @@ get({ patchState }: StateContext<ChatStateModel>) {
       patchState({
         chatsToday: await this.processChats(chatsToday),
         chats: await this.processChats(olderChats),
-        status: "success"
+        // status: "success"
       });
 
       this.store.dispatch(new Chats.Success());
