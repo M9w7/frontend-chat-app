@@ -1,9 +1,13 @@
-<div class="mb-4 bg-background w-full mx-auto border border-white rounded-full shadow dark:bg-gray-800 dark:border-gray-700 flex justify-between items-center p-2 sm:p-3 lg:p-4">
-  <div class="flex-shrink-0 mr-4">
-    <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'small'"></app-avatar>
+<div class="mb-4 w-full mx-auto bg-color-4/80 rounded-full shadow flex justify-between items-center p-4 sm:p-3 lg:p-4">
+  <div class="flex-shrink-0 mr-4 md:hidden">
+    <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'base'"></app-avatar>
+  </div>
+  <div class="flex-shrink-0 mr-4 hidden md:block">
+    <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'medium'"></app-avatar>
   </div>
   <div class="flex flex-col flex-grow items-center">
-    <h5 class="text-ellipsis text-nowrap overflow-hidden max-w-40 mb-1 text-m sm:text-lg lg:text-xl font-medium text-primary-2 dark:text-white">{{ friend.username }}</h5>    <span class="text-sm sm:text-base lg:text-lg text-primary-1 dark:text-gray-400">{{ friend.status }}</span>
+    <h5 class="flex-grow text-ellipsis text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 mb-1 text-m sm:text-lg lg:text-xl font-medium text-primary-2 dark:text-white">{{ friend.username }}</h5>    
+    <span class="text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 text-sm sm:text-base lg:text-lg text-primary-1 dark:text-gray-400">{{ friend.status }}</span>
   </div>
   <div class="ml-4">
     <button type="button" (click)="startConversation()"
