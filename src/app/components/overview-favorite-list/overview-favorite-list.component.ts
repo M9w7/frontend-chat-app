@@ -42,6 +42,9 @@ export class OverviewFavoriteListComponent {
     this.favoritSortable = new Sortable(this.sortableList, {
       animation: 150,
       ghostClass: 'blue-background-class',
+      // forceAutoScrollFallback: true,
+      forceFallback: true,
+      fallbackTolerance: 5,
       onEnd: (evt) => {this.endDragging(evt)},
     });
   }
