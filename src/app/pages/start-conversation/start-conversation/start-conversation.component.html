@@ -1,10 +1,11 @@
+<app-toast-list></app-toast-list>
 <app-universal-backbutton class=""></app-universal-backbutton>
 
 <div class="min-h-screen bg-background px-4 flex flex-col items-center">
   <div class="w-full flex justify-start">
     <app-start-conversation-badge class="justify-self-start"></app-start-conversation-badge>
   </div>
-  <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" style="position: fixed; top: 5px; right: 5px;"></app-toast-error>
+  <!-- <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" style="position: fixed; top: 5px; right: 5px;"></app-toast-error> -->
   <div class="my-12 w-full">
     <form class="max-w-md mx-auto w-full" (submit)="search($event)">
       <label for="default-search" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search</label>
@@ -23,7 +24,7 @@
   <div class="app-search-results grid gap-4 w-full px-4">
     <!-- Anzeige der Freunde, falls keine Suchergebnisse -->
     <div *ngIf="searchResults == null || searchResults.length === 0">
-      <app-start-conversation-card *ngFor="let friend of friends.slice(0, 2)" [friend]="friend" class="my-4"></app-start-conversation-card>
+      <app-start-conversation-card *ngFor="let friend of friends" [friend]="friend" class="my-4"></app-start-conversation-card>
     </div>
     <!-- Anzeige der Suchergebnisse, falls vorhanden -->
     <div *ngIf="searchResults && searchResults.length > 0">

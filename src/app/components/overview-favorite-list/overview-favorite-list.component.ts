@@ -9,6 +9,10 @@ import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
 import { User } from '@auth0/auth0-angular';
 import { Subject } from 'rxjs';
 import { Router } from '@angular/router';
+import { Chats } from 'src/app/states/chat/chat.actions';
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Chat } from 'src/app/models/chat.model';
+import { ShowToast } from 'src/app/states/component/component.action';
 
 @Component({
   selector: 'app-overview-favorite-list',
@@ -56,19 +60,37 @@ export class OverviewFavoriteListComponent {
       const movedItem = favorites.splice(evt.oldIndex, 1)[0];
       favorites.splice(evt.newIndex, 0, movedItem);
     }
-
+  
     const favoriteIds: string[] = favorites.map((favorite: Friend) => favorite.userId)
     this.store.dispatch(new FavoriteActions.UpdateOrder(favoriteIds));
+  
+    let updatedUser = { ...this.store.selectSnapshot(UserState.getMyUser) };
+    updatedUser.favorites = favoriteIds;
+    this.store.dispatch(new UserActions.UpdateMyUser(updatedUser));
   }
 
   deleteFavorite(index: number){
     const favorites = this.store.selectSnapshot(UserState.getMyFavorites)
     const userId = favorites[index].userId
     this.store.dispatch(new FavoriteActions.Remove(userId));
+    this.store.dispatch(new UserActions.UpdateMyUser(this.store.selectSnapshot(UserState.getMyUser)));
   }
 
   showChat(favorite: Friend) {
-    this.store.dispatch(new UserActions.SelectFriend(favorite.userId));
+    this.store.dispatch(new UserActions.SelectFriend({ userId: favorite.userId, friend: null }));
+    const selectedChat: Chat | undefined = this.store.selectSnapshot(ChatState.getChatByParticipantIds)([favorite.userId, this.store.selectSnapshot(UserState.getMyUser).userId]);
+    let chatId: string | null = null;
+    if (selectedChat) {
+      chatId = selectedChat.chatId;
+    } else {
+      chatId = `chat_${this.store.selectSnapshot(UserState.getMyUser).userId}_${favorite.userId}`
+    }
+
+    if (!chatId){
+      this.store.dispatch(new ShowToast('Failed to create new chat. Chat id not found', 'error'));
+      console.error("ChatId not found. Failed to create new chat.")
+    }
+    this.store.dispatch(new Chats.Select(chatId));
     this.router.navigate(['/chat']);  
   }
 }

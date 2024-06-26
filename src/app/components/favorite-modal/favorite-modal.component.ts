@@ -10,11 +10,13 @@ import { ChangeDetectorRef } from '@angular/core';
 import { ComponentState } from 'src/app/states/component/component.state';
 import { CloseFavoritModal, ShowFavoritModal } from 'src/app/states/component/component.action';
 import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
+import { OverviewNoChatComponent } from '../overview-no-chat/overview-no-chat.component';
+import { OverviewNoFriendsComponent } from '../overview-no-friends/overview-no-friends.component';
 
 @Component({
   selector: 'app-favorite-modal',
   standalone: true,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, OverviewNoFriendsComponent],
   templateUrl: './favorite-modal.component.html',
   styleUrl: './favorite-modal.component.css'
 })
@@ -50,12 +52,14 @@ export class FavoriteModalComponent {
     };
     
   this.store.select(UserState.getMyUser).subscribe((user) => {
-    console.log("Updating FavoritList")
     this.favoritList = user.favorites
   });
 
-  this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
-  this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
+
+  // this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
+  this.store.select(UserState.getMyFriends).subscribe((friends: { [userId: string]: Friend; }) => {
+    this.friends = Object.values(friends);
+  });
 
   const $modalElement: HTMLElement = document.getElementById('favorite-modal') as HTMLElement;
   const instanceOptions: InstanceOptions = {
@@ -70,6 +74,7 @@ export class FavoriteModalComponent {
 
   this.store.select(ComponentState.getFavoriteModal).subscribe((favoritModal: boolean) => {
     if (favoritModal) {
+      this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
       this.modal?.show();
     } else {
       this.modal?.hide();
@@ -92,7 +97,7 @@ export class FavoriteModalComponent {
 
   isAlreadyFavorite(userId: string) {
     const favorites = this.store.selectSnapshot(UserState.getMyUser).favorites;
-    return favorites.includes(userId);
+    return favorites?.includes(userId);
   }
 
   getUserIdByIndex(index: number): string { 
@@ -106,27 +111,17 @@ export class FavoriteModalComponent {
     if (this.modal) {
       this.modal.hide();
       this.favoritsBeforeModification = this.store.selectSnapshot(UserState.getMyUser).favorites;
-      // this.saveFavorites();
     }
   }
 
   restoreFavorites() {
+    this.store.dispatch(new FavoriteActions.Restore(this.favoritsBeforeModification));
     this.store.dispatch(new UserActions.UpdateMyUser({favorites: this.favoritsBeforeModification}));
     this.closeModal();
   }
 
   saveFavorites() {
-    // const friends = this.store.selectSnapshot(UserState.getMyFriends);
-    // const newFavorites: string[] = [];
-    // this.friends.forEach((friend: Friend) => {
-    //   // const isSelected = this.isSelected(this.friends.indexOf(friend));
-    //   if (isSelected) {
-    //     newFavorites.push(friend.userId);
-    //   }
-    // });
-
-    //TODO: Save to Database
-    this.store.dispatch(new UserActions.ToDataBase);
+    this.store.dispatch(new UserActions.UpdateMyUser(this.store.selectSnapshot(UserState.getMyUser)));
     this.closeModal();
   }
 }

@@ -47,8 +47,6 @@ export class ProfileComponent implements OnInit {
   changedUserName: string = '';
   changedEmail: string = '';
 
-// Im Code, wo du Änderungen an editableUser.username oder editableUser.email vornimmst:
-
   constructor(private store: Store) {}
 
   ngOnInit(): void {
@@ -107,7 +105,6 @@ export class ProfileComponent implements OnInit {
       this.changedEmail = newValue; // Update changedEmail with the trimmed value
     }
   }
-  
   showSToast(): void {
     console.log('Success toast shown');
     this.showSuccessToast = true;

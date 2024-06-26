@@ -1,4 +1,4 @@
-import { User } from "src/app/models/user.model";
+import { Friend, User } from "src/app/models/user.model";
 
 export namespace UserActions {
 
@@ -6,18 +6,27 @@ export namespace UserActions {
     static readonly type = '[User] Fetch my user';
   }
 
-
   export class FetchMyFriends {
     static readonly type = '[User] Fetch my friends';
   }
+
+  export class AddFriend {
+    static readonly type = '[User] Add friend';
+    constructor(public friendId: string) {}
+  }
+
   export class SelectFriend {
     static readonly type = '[User] Select friend';
-    constructor(public userId: string) {}
+    constructor(public payload: {userId: string | null, friend: Friend | null}) {}
   }
+
+  export class ClearSelectedFriend {
+    static readonly type = '[User] Clear selected friend';
+  }
+
   export class ToDataBase {
     static readonly type = '[User] Updating User in database';
   }
-
 
   export class UpdateMyUser {
     static readonly type = '[User] Update my user';
@@ -46,6 +55,11 @@ export namespace FavoriteActions {
 
   export class UpdateOrder {
     static readonly type = '[Favorites] Update order';
+    constructor(public favorites: string[]) {}
+  }
+
+  export class Restore {
+    static readonly type = '[Favorites] Restore favorites before modification';
     constructor(public favorites: string[]) {}
   }
 }

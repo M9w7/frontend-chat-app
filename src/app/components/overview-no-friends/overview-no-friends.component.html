@@ -1,0 +1,23 @@
+<div class="relative p-4 w-full max-w-md">
+    <div class="relative bg-surface rounded-xl shadow ">
+        <div class="p-6 md:p-5 text-center flex flex-col h-full justify-items-center items-center">
+            <!-- <h3 class="mb-5 text-lg font-normal text-onSurface">No Friends found</h3> -->
+            <svg class="w-12 h-12 text-color-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentcolor" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M12 6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm-1.5 8a4 4 0 0 0-4 4 2 2 0 0 0 2 2h7a2 2 0 0 0 2-2 4 4 0 0 0-4-4h-3Zm6.82-3.096a5.51 5.51 0 0 0-2.797-6.293 3.5 3.5 0 1 1 2.796 6.292ZM19.5 18h.5a2 2 0 0 0 2-2 4 4 0 0 0-4-4h-1.1a5.503 5.503 0 0 1-.471.762A5.998 5.998 0 0 1 19.5 18ZM4 7.5a3.5 3.5 0 0 1 5.477-2.889 5.5 5.5 0 0 0-2.796 6.293A3.501 3.501 0 0 1 4 7.5ZM7.1 12H6a4 4 0 0 0-4 4 2 2 0 0 0 2 2h.5a5.998 5.998 0 0 1 3.071-5.238A5.505 5.505 0 0 1 7.1 12Z" clip-rule="evenodd"/>
+            </svg>
+            <p class="mb-2 text-base font-normal text-color-3 dark:text-gray-400">
+                Add new friends by starting a new conversation. 
+            </p>
+            <p class="mb-5 text-base font-normal text-color-3 dark:text-gray-400">
+                Follow this link and search for friends by their username or email address.
+            </p>
+            <button type="button" (click)="navigateToFriends()" class="min-w-24 text-white bg-primary-3 hover:bg-primary-3/80 font-medium rounded-xl text-sm inline-flex items-center px-5 py-2.5 text-center justify-center">
+                Search for a friend
+                <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
+                </svg>
+            </button>
+            
+        </div>
+    </div>
+</div>

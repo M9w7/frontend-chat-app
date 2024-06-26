@@ -30,8 +30,12 @@ export namespace Chats {
     constructor(public chatId: string) {}
   }
 
+  export class Clear {
+    static readonly type = '[Chats] Clear';
+  }
+
   export class Success {
-    static readonly type = '[Chats] Success';
+    static readonly type = '[Chats] Update Success';
   }
 
   export class Error {

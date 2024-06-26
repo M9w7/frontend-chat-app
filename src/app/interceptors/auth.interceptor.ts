@@ -24,7 +24,7 @@ export class AuthInterceptor implements HttpInterceptor {
             Authorization: `Bearer ${token?.__raw}`
           }
         });
-        console.log(`Bearer ${token?.__raw}`);
+        // console.log(`Bearer ${token?.__raw}`);
         return next.handle(authReq);
       })
     );

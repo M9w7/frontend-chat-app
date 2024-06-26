@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Chat, Chats } from '../models/chat.model';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { chatData } from '../data/demo/chats';
 import { User } from '../models/user.model';
 import { environment } from '@environments/environment';
 import { Message } from '../models/message.model';
@@ -45,6 +44,52 @@ export class ChatService {
       throw new Error('Failed to fetch user chats');
     }
     return await response.json();
+  }
+
+async getChatsToday(userId: string): Promise<Chat[]> {
+  const myHeaders = new Headers();
+  myHeaders.append("accept", "application/json");
+
+  const requestOptions: RequestInit = {
+    method: "GET",
+    headers: myHeaders,
+  };
+
+  try {
+    const response = await fetch(`${this.apiUrl}/today/${userId}`, requestOptions);
+    if (response.status === 204) {
+      return [];
+    } else if (!response.ok) {
+      throw new Error('Failed to fetch today chats');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('An unexpected error occurred:', error);
+    throw new Error('Failed to fetch chats today');
+  }
+}
+
+  async getOlderChats(userId: string): Promise<Chat[]> {
+    const myHeaders = new Headers();
+    myHeaders.append("accept", "application/json");
+
+    const requestOptions: RequestInit = {
+      method: "GET",
+      headers: myHeaders,
+    };
+
+    try {
+      const response = await fetch(`${this.apiUrl}/not-today/${userId}`, requestOptions);
+      if (response.status === 204) {
+        return [];
+      } else if (!response.ok) {
+        throw new Error('Failed to fetch older chats');
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('An unexpected error occurred:', error);
+      throw new Error('Failed to fetch chats today');
+    }
   }
 
   async updateLastMessage(chatId: string, lastMessage: Message): Promise<Chat> {

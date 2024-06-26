@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-avatar',
@@ -8,12 +8,12 @@ import { Component, Input } from '@angular/core';
   templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.css'
 })
-export class AvatarComponent {
-  @Input() UserName: string | null | undefined;
+export class AvatarComponent implements OnChanges {
+  @Input() UserName: string | null | undefined = "Test";
   @Input() AvatarUrl: string | null | undefined;
   @Input() Size: "small" | "base" | "medium" | "large" = "small";
 
-  public avatarUrl: string | undefined;
+  public avatarUrl: string | null | undefined;
   public userInitials: string = "";
   public initialBackgroundColor: string = "bg-gray-600";
   public initialsColor: string = "text-gray-500";
@@ -22,30 +22,39 @@ export class AvatarComponent {
   public svgPadding: string = "pt-2";
   public initialSize: string = "text-sm";
 
-  constructor() { 
+  public username: string | null = "";
 
-  }
-  
-  ngOnInit(): void {
-    this.mapSize(this.Size);
+  constructor() {}
 
-    if (this.UserName) {
-      try {
-        this.UserName = this.UserName.toUpperCase();
-        this.userInitials = this.UserName.split(" ").slice(0, 2).map((name: string) => name[0]).join("");
-      }
-      catch {
-        this.UserName = this.UserName.toUpperCase();
-        this.userInitials = this.UserName[0];
-      }
-      this.mapInitialToColor(this.userInitials);
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes["Size"] || changes["UserName"]) {
+      this.mapSize(this.Size);
     }
-    
-    if (this.AvatarUrl) {
+
+    if (changes["UserName"]) {
+      this.username = this.UserName || null;
+      this.mapInitialsAndAvatar(this.username || "");
+    }
+
+    if (changes["AvatarUrl"]) {
       this.avatarUrl = this.AvatarUrl;
     }
   }
 
+  mapInitialsAndAvatar(username: string): void {
+    if (username) {
+      try {
+        username = username.toUpperCase();
+        this.userInitials = username.split(" ").slice(0, 2).map((name: string) => name[0]).join("");
+      }
+      catch {
+        username = username.toUpperCase();
+        this.userInitials = username[0];
+      }
+      this.username = username;
+      this.mapInitialToColor(this.userInitials);
+    }
+  }
 
   mapInitialToColor(initial: string): void {
     const colorMap: { [key: string]: string } = {
@@ -102,8 +111,5 @@ export class AvatarComponent {
     this.svgSize = svgSizes[size] || 'w-10 h-10';
     this.svgPadding = svgPaddings[size] || 'pt-2';
     this.initialSize = initialSizes[size] || 'text-sm';
-  };
+  }
 }
-
-
-

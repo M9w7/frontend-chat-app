@@ -20,6 +20,9 @@ import { MessageGroup } from 'src/app/models/message.model';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-modal.component';
 import { set } from 'lodash';
+import { OverviewNoChatComponent } from 'src/app/components/overview-no-chat/overview-no-chat.component';
+import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-older-chat/overview-no-older-chat.component';
+import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -28,7 +31,7 @@ import { set } from 'lodash';
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent],
+  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent, ToastListComponent],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
@@ -39,6 +42,7 @@ export class OverviewComponent {
   @Select(UserState.getMyFriends)friends$!: Observable<Friend[]>;
   @Select(UserState.getMyUser) myUser$!: Observable<User>;
   // @Select(UserState.getFavoriteList) favoriteList$!: Observable<Friend[]>;
+  @Select(ChatState.getChatsToday) chatsToday$!: Observable<Chat[]>;
   @Select(ChatState.getChats) chats$!: Observable<Chat[]>;
 
 
@@ -50,6 +54,8 @@ export class OverviewComponent {
   public hideFavoriteModal: boolean = true;
   public hideDeleteModal: boolean = true;
   public placeholderFavorit = {userId: "", username: "placeholder", avatar: "", status: ""}
+  public noChatsToday: boolean = false;
+  public noOlderChats: boolean = false;
 
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private myUser: User = {} as User;
@@ -62,6 +68,8 @@ export class OverviewComponent {
   constructor(private store: Store, private router: Router) { }
 
   ngOnInit() {
+    this.store.dispatch(new ChatActions.Get());
+    this.store.dispatch(new UserActions.FetchMyUser());
     this.store.select(UserState.getMyUser)
     .pipe(
       distinctUntilChanged(),
@@ -85,9 +93,32 @@ export class OverviewComponent {
     });
 
     this.chats$.subscribe(chats => {
-      console.log('chats', chats);
+      const status = this.store.selectSnapshot(ChatState.getStatus);
+      if (status === 'success' && chats) {
+        this.noOlderChats = chats.length > 0 ? false : true;
+      }
+
+      console.log("----------------------------------");
+      console.log("Older")
+      console.log(chats);
+      console.log("status", status);
+      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
+    });
+
+    this.chatsToday$.subscribe(chats => {
+      const status = this.store.selectSnapshot(ChatState.getStatus);
+      if (status === 'success' && chats) {
+        this.noChatsToday = chats.length > 0 ? false : true;
+      }
+      console.log("----------------------------------");
+      console.log("Today")
+      console.log(chats);
+      console.log("status", status);
+      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
     });
   }
+
+
 
   ngOnDestroy() {
     this.destroy$.next(true);
@@ -99,24 +130,22 @@ export class OverviewComponent {
     this.pressTimer = new Date().getTime();
     
     setTimeout(() => {
-      this.onTouchEnd(chat);
+        this.onTouchEnd(chat);
     }, 800);
   }
 
   
   public onTouchEnd(chat: Chat) {
     const pressDuration = new Date().getTime() - this.pressTimer;  // Dauer des Drückens in Millisekunden berechnen
-    console.log('press duration: ' + pressDuration);  
   
-    if (pressDuration >= 800) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
+    if (pressDuration >= 800 && this.pressTimer > 0) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
       console.log('show modal');
-
       this.store.dispatch(new ChatActions.Select(chat.chatId));
 
       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
       const friendId = chat.participantIds.find(id => id !== myUserId);
       if (friendId) {
-        this.store.dispatch(new UserActions.SelectFriend(friendId));
+        this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
         this.store.dispatch(new ShowDeleteModal)
       }
 
@@ -127,13 +156,20 @@ export class OverviewComponent {
 
   public selectChat(chat: Chat) {
     this.store.dispatch(new ChatActions.Select(chat.chatId));
-
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     const friendId = chat.participantIds.find(id => id !== myUserId);
     if (friendId) {
-      this.store.dispatch(new UserActions.SelectFriend(friendId));
+      this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
+
+      this.store.select(UserState.getSelectedFriend)
+      .pipe(
+        filter(friend => !!friend),
+        takeUntil(this.destroy$)
+      ).subscribe(friend => {
+        this.router.navigate(['/chat']);
+      }
+      )
     }
-    this.router.navigate(['/chat']);
   }
 
   public toggleFavoritModal() { 

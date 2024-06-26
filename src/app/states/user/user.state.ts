@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
-import { State, Action, StateContext, Selector } from '@ngxs/store';
+import { State, Action, StateContext, Selector, Store } from '@ngxs/store';
 import { FavoriteActions, UserActions, SearchActions } from './user.actions'; // Hier importieren
 import { Friend, User } from 'src/app/models/user.model';
 import { UserService } from 'src/app/services/user.service';
 import _ from 'lodash';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { catchError, of, skip, switchMap, tap } from 'rxjs';
 import { AuthService } from '@auth0/auth0-angular';
+import { HttpResponse } from '@angular/common/http';
+import { ShowToast } from '../component/component.action';
 
 export type UserStateModel = {
   myUser: User;
@@ -33,7 +35,7 @@ const initialState: UserStateModel = {
 })
 @Injectable()
 export class UserState {
-  constructor(private userService: UserService, public authService: AuthService) {}
+  constructor(private store: Store, private userService: UserService, public authService: AuthService) {}
 
   @Action(UserActions.FetchMyUser)
   fetchMyUser({ patchState }: StateContext<UserStateModel>) {
@@ -57,7 +59,6 @@ export class UserState {
         return this.userService.fetchMyUser(userId).pipe(
           tap(
             (fetchedUser: User) => {
-              console.log('Fetched User:', fetchedUser); // Log fetched user data
               patchState({
                 myUser: fetchedUser,
                 statusMyUser: 'success',
@@ -135,6 +136,18 @@ fetchMyFriends({ patchState }: StateContext<UserStateModel>) {
   );
 }
 
+@Action(UserActions.AddFriend) 
+addFriend(ctx: StateContext<UserStateModel>, { friendId } : UserActions.AddFriend) {
+  const state = ctx.getState();
+  const myUser: User = { ...state.myUser }; 
+  myUser.friends = [friendId, ...myUser.friends];
+
+  ctx.patchState({
+    myUser: myUser,
+  });
+}
+
+
 @Action(UserActions.UpdateMyUser)
 updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }: UserActions.UpdateMyUser) {
   const state = getState();
@@ -151,7 +164,7 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
     }),
     catchError(error => {
       console.error('Failed to update user', error);
-      // Handle the error appropriately in your state
+      this.store.dispatch(new ShowToast('Failed to update user', 'error'));
       return of(null); // Return observable to continue flow
     })
   );
@@ -170,40 +183,36 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
       }
 
       return this.userService.fetchSearchResults(user.sub, query).pipe(
-        tap(
-          (results: any[]) => {
-            if (!Array.isArray(results)) {
-              throw new Error('Unexpected response format: Results are not an array.');
-            }
-
-            const transformedResults = results.map(result => ({
-              ...result,
-              username: result.username, // Ensure 'username' is used here
-            }));
-
-            patchState({
-              searchResults: transformedResults,
-            });
-
-            console.log('Fetched Search Results:', transformedResults); // Log fetched results
-          },
-          (error: any) => {
-            patchState({
-              searchResults: [],
-              error: error.message || 'Failed to fetch search results',
-            });
-
-            console.error('Error fetching search results:', error); // Log error
+        tap((response: HttpResponse<Friend[]>) => {
+          if (response.status === 204) {
+            this.store.dispatch(new ShowToast('No results found for this search.', 'error'));
           }
-        ),
+
+          else if (!Array.isArray(response.body)) {
+            throw new Error('Unexpected response format: Results are not an array.');
+          }
+
+          const transformedResults = response.body?.map(result => ({
+            ...result,
+            username: result.username, // Ensure 'username' is used here
+          }));
+
+          console.log("Transformed Results:", transformedResults)
+          patchState({
+            searchResults: transformedResults,
+          });
+
+          console.log('Fetched Search Results:', transformedResults); // Log fetched results
+        }),
         catchError(error => {
           patchState({
             searchResults: [],
             error: error.message || 'Failed to fetch search results',
           });
 
+          this.store.dispatch(new ShowToast('Server Error', 'error'));
           console.error('Error fetching search results:', error); // Log error
-          return error;
+          return of(null); // Return observable to continue flow
         })
       );
     })
@@ -216,11 +225,33 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
   }
 
   @Action(UserActions.SelectFriend)
-  selectFriend(ctx: StateContext<UserStateModel>, { userId }: UserActions.SelectFriend) {
+  async selectFriend(ctx: StateContext<UserStateModel>, { payload }: UserActions.SelectFriend) {
     const state = ctx.getState();
-    const selectedFriend = state.myFriends[userId];
+    let selectedFriend: Friend = {} as Friend
+    if (payload.userId) {
+      selectedFriend = 
+      selectedFriend = state.myFriends[payload.userId!];
+      if (!selectedFriend) {
+        selectedFriend = await this.userService.fetchUserById(this.store.selectSnapshot(UserState.getMyUser).userId, payload.userId);
+      }
+    } else if (payload.friend) {
+      selectedFriend = payload.friend
+    }
+
+    if (!selectedFriend) {
+      this.store.dispatch(new ShowToast('Friend not found', 'error'));
+      console.error('Friend not found');
+      return;
+    }
     ctx.patchState({
       selectedFriend: selectedFriend,
+    });
+  }
+
+  @Action(UserActions.ClearSelectedFriend)
+  clearSelectedFriend(ctx: StateContext<UserStateModel>) {
+    ctx.patchState({
+      selectedFriend: null,
     });
   }
 
@@ -255,6 +286,17 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
     });
   }
 
+  @Action(FavoriteActions.Restore)
+  restoreFavorite(ctx: StateContext<UserStateModel>, { favorites }: FavoriteActions.Restore) {
+    const state = ctx.getState();
+    ctx.patchState({
+      myUser: {
+        ...state.myUser,
+        favorites: favorites,
+      },
+    });
+  }
+
 
   @Selector([UserState])
   static getMyUser(state: UserStateModel): User {
@@ -263,7 +305,9 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
 
   @Selector([UserState])
   static getMyFavorites(state: UserStateModel): Friend[] {
-    return state.myUser.favorites.map(favoriteId => state.myFriends[favoriteId]);
+    return state.myUser.favorites
+      .map(favoriteId => state.myFriends[favoriteId])
+      .filter(friend => friend !== undefined && friend !== null);
   }
 
   @Selector([UserState])
