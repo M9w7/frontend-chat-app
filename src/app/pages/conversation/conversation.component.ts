@@ -28,11 +28,12 @@ import { Chat } from 'src/app/models/chat.model';
 import { Chats } from 'src/app/states/chat/chat.actions';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { set } from 'lodash';
+import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent, ToastListComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })

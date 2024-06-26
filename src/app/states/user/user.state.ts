@@ -59,7 +59,6 @@ export class UserState {
         return this.userService.fetchMyUser(userId).pipe(
           tap(
             (fetchedUser: User) => {
-              console.log('Fetched User:', fetchedUser); // Log fetched user data
               patchState({
                 myUser: fetchedUser,
                 statusMyUser: 'success',
@@ -165,7 +164,7 @@ updateMyUser({ getState, patchState }: StateContext<UserStateModel>, { updates }
     }),
     catchError(error => {
       console.error('Failed to update user', error);
-      // Handle the error appropriately in your state
+      this.store.dispatch(new ShowToast('Failed to update user', 'error'));
       return of(null); // Return observable to continue flow
     })
   );
@@ -240,6 +239,7 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
     }
 
     if (!selectedFriend) {
+      this.store.dispatch(new ShowToast('Friend not found', 'error'));
       console.error('Friend not found');
       return;
     }

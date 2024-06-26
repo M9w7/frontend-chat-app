@@ -22,6 +22,7 @@ import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-mod
 import { set } from 'lodash';
 import { OverviewNoChatComponent } from 'src/app/components/overview-no-chat/overview-no-chat.component';
 import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-older-chat/overview-no-older-chat.component';
+import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -30,7 +31,7 @@ import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-old
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent],
+  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent, ToastListComponent],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
@@ -142,18 +143,21 @@ export class OverviewComponent {
   }
 
   public selectChat(chat: Chat) {
-    console.log('select chat', chat);
-
     this.store.dispatch(new ChatActions.Select(chat.chatId));
-
-    console.log('chat from state', this.store.selectSnapshot(ChatState.getSelectedChat) )
-
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     const friendId = chat.participantIds.find(id => id !== myUserId);
     if (friendId) {
       this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
+
+      this.store.select(UserState.getSelectedFriend)
+      .pipe(
+        filter(friend => !!friend),
+        takeUntil(this.destroy$)
+      ).subscribe(friend => {
+        this.router.navigate(['/chat']);
+      }
+      )
     }
-    this.router.navigate(['/chat']);
   }
 
   public toggleFavoritModal() { 
