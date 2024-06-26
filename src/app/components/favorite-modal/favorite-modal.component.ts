@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Store } from '@ngxs/store';
+import { Select, Store } from '@ngxs/store';
 import { Modal } from 'flowbite';
 import type { ModalOptions, ModalInterface } from 'flowbite';
 import type { InstanceOptions } from 'flowbite';
@@ -12,15 +12,19 @@ import { CloseFavoritModal, ShowFavoritModal } from 'src/app/states/component/co
 import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
 import { OverviewNoChatComponent } from '../overview-no-chat/overview-no-chat.component';
 import { OverviewNoFriendsComponent } from '../overview-no-friends/overview-no-friends.component';
+import { Observable } from 'rxjs';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-favorite-modal',
   standalone: true,
-  imports: [AvatarComponent, OverviewNoFriendsComponent],
+  imports: [AvatarComponent, OverviewNoFriendsComponent, AsyncPipe],
   templateUrl: './favorite-modal.component.html',
   styleUrl: './favorite-modal.component.css'
 })
 export class FavoriteModalComponent {
+  @Select(UserState.getMyFriendsArray) friends$!: Observable<Friend[]>;
+
   public friends: Friend[] = [];
   public newFavorites: Friend[] = [];
   public favoritList: string[] = [];
@@ -57,7 +61,7 @@ export class FavoriteModalComponent {
 
 
   // this.friends = Object.values(this.store.selectSnapshot(UserState.getMyFriends))
-  this.store.select(UserState.getMyFriends).subscribe((friends: { [userId: string]: Friend; }) => {
+  this.friends$.subscribe((friends: Friend[]) => {
     this.friends = Object.values(friends);
   });
 

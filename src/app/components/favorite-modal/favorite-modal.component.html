@@ -24,7 +24,7 @@
                     <div id="favorite-modal-list" class="flex flex-col my-4 overflow-auto flex-grow max-h-96">
                         <div class="flow-root divide-y divide-color-1 ">
                             <ul role="list">
-                                @for(friend of friends; track friend; let i = $index) {
+                                @for(friend of friends$ | async; track friend; let i = $index) {
                                 <li id="friend-{{i}}" [attr.index]="i" [attr.username]="friend.username" (click)="toggleFavorite(i)" class="py-3 sm:py-3">
                                     <div class="flex items-center justify-between">
                                         <div class="flex flex-row">

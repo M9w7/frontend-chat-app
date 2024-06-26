@@ -39,7 +39,7 @@ export class OverviewComponent {
 
   @Select(MessageState.getAllMessages) messageGroups$: Observable<{[groupId: string]: MessageGroup}> | undefined;
   @Select(UserState.getMyFavorites) favoriteList$: Observable<Friend[]> | undefined;
-  @Select(UserState.getMyFriends)friends$!: Observable<Friend[]>;
+  // @Select(UserState.getMyFriends)friends$!: Observable<Friend[]>;
   @Select(UserState.getMyUser) myUser$!: Observable<User>;
   // @Select(UserState.getFavoriteList) favoriteList$!: Observable<Friend[]>;
   @Select(ChatState.getChatsToday) chatsToday$!: Observable<Chat[]>;
@@ -72,7 +72,7 @@ export class OverviewComponent {
     this.store.dispatch(new UserActions.FetchMyUser());
     this.store.select(UserState.getMyUser)
     .pipe(
-      distinctUntilChanged(),
+      // distinctUntilChanged(),
       takeUntil(this.destroy$)
     )
     .subscribe((myUser: User) => {
@@ -97,12 +97,6 @@ export class OverviewComponent {
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
       }
-
-      console.log("----------------------------------");
-      console.log("Older")
-      console.log(chats);
-      console.log("status", status);
-      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
     });
 
     this.chatsToday$.subscribe(chats => {
@@ -110,11 +104,6 @@ export class OverviewComponent {
       if (status === 'success' && chats) {
         this.noChatsToday = chats.length > 0 ? false : true;
       }
-      console.log("----------------------------------");
-      console.log("Today")
-      console.log(chats);
-      console.log("status", status);
-      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
     });
   }
 
