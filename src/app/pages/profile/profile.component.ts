@@ -15,6 +15,7 @@ import { User } from 'src/app/models/user.model';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
+import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 
 
 @Component({
@@ -31,7 +32,8 @@ import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
     BasicButtonComponent,
     ToastSuccessComponent,
     ToastErrorComponent,
-    AvatarComponent
+    AvatarComponent,
+    BackButtonComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']

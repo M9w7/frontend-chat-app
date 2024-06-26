@@ -2,8 +2,12 @@
   <div class="min-h-screen mx-auto bg-background gap-4 px-4 h-sm:gap-2 h-sm:px-2">
     <app-toast-success [hidden]="!showSuccessToast" class="fixed top-5 right-5"></app-toast-success>
     <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" class="fixed top-5 right-5"></app-toast-error>
-    <app-universal-backbutton></app-universal-backbutton>
-    <app-profile-badge class="justify-self-center justify-center"></app-profile-badge>
+    <div class="top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface z-30 backdrop-blur-md relative">
+      <app-back-button class="z-40"></app-back-button>
+      <div class="absolute inset-0 flex justify-center items-center">
+        <app-profile-badge class="justify-self-center"></app-profile-badge>
+      </div>
+    </div>
     <div class="flex flex-col gap-4 p-4 h-sm:gap-2 h-sm:p-2">
       <div class="flex flex-col justify-center items-center self-auto">
         <app-avatar [AvatarUrl]="editableUser.avatar" [UserName]="editableUser.username"[Size]="'large'" class="py-8 h-sm:py-2"></app-avatar>
@@ -49,7 +53,7 @@
       </div>
       <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between h-sm:p-2">
         <app-basic-button class="w-min-1/4 px-5 sm:px-4 md:px-5 lg:px-6 xl:px-7 2xl:px-8 3xl:px-10 h-sm:px-2" buttonText="Cancel"></app-basic-button>
-        <app-profile-button class="w-min-1/4 px-5 sm:px-4 md:px-5 lg:px-6 xl:px-7 2xl:px-8 3xl:px-10 h-sm:px-2" buttonText="Save changes" (click)="onSaveChanges($event)"></app-profile-button>
+        <app-profile-button class="w-min-1/4 text-nowrap px-5 sm:px-4 md:px-5 lg:px-6 xl:px-7 2xl:px-8 3xl:px-10 h-sm:px-2" buttonText="Save changes" (click)="onSaveChanges($event)"></app-profile-button>
       </div>
     </div>
   </div>

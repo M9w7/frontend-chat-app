@@ -12,6 +12,7 @@ import { StartConversationSearchComponent } from 'src/app/components/start-conve
 import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http'; // Import HttpErrorResponse
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
+import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 // import { tap } from 'lodash';
 
 @Component({
@@ -25,6 +26,7 @@ import { ToastListComponent } from 'src/app/components/toast-list/toast-list.com
     UniversalBackbuttonComponent,
     ToastErrorComponent,
     ToastListComponent,
+    BackButtonComponent
   ],
   templateUrl: './start-conversation.component.html',
   styleUrls: ['./start-conversation.component.css']
