@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { set } from 'lodash';
 
 @Component({
   selector: 'app-overview-no-chat',
@@ -10,9 +11,17 @@ import { Router } from '@angular/router';
 })
 export class OverviewNoChatComponent {
 
+  public hideForm: boolean = true;
+
   constructor(private router: Router) {}
 
   public navigateToFriends() {
     this.router.navigate(['/friends']);
+  }
+
+  ngOnInit() {
+    setTimeout(() => {
+      this.hideForm = false;
+    }, 50)
   }
 }
