@@ -1,9 +1,10 @@
 <app-toast-list></app-toast-list>
-<app-universal-backbutton></app-universal-backbutton>
-
 <div class="min-h-screen bg-background px-4 flex flex-col items-center">
-  <div class="w-full flex justify-start">
-    <app-start-conversation-badge class="justify-self-start"></app-start-conversation-badge>
+  <div class="top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface z-30 backdrop-blur-md relative">
+    <app-back-button class="z-40"></app-back-button>
+    <div class="absolute inset-0 flex justify-center items-center">
+      <app-start-conversation-badge class="justify-self-center"></app-start-conversation-badge>
+    </div>
   </div>
   <div class="my-12 w-full">
     <form class="max-w-md mx-auto w-full" (submit)="search($event)">
