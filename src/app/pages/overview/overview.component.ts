@@ -97,6 +97,12 @@ export class OverviewComponent {
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
       }
+
+      console.log("----------------------------------");
+      console.log("Older")
+      console.log(chats);
+      console.log("status", status);
+      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
     });
 
     this.chatsToday$.subscribe(chats => {
@@ -104,8 +110,14 @@ export class OverviewComponent {
       if (status === 'success' && chats) {
         this.noChatsToday = chats.length > 0 ? false : true;
       }
+      console.log("----------------------------------");
+      console.log("Today")
+      console.log(chats);
+      console.log("status", status);
+      console.log("noChatsToday", this.noChatsToday, "noOlderChats", this.noOlderChats);   
     });
   }
+
 
 
   ngOnDestroy() {
