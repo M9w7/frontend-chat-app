@@ -7,7 +7,7 @@
         @if (messageGroup.align === 'left') {
             <div class="flex items-center space-x-2 rtl:space-x-reverse">
                 <span class=" font-semibold text-onSurface">{{username}}</span>
-                <span class=" text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm' }}</span>
+                <span class=" text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm a' }}</span>
             </div>
         }
 
@@ -41,7 +41,7 @@
                            <path d="M18 6 7 17l-5-5"></path>
                            <path d="m22 10-7.5 7.5L13 16"></path>
                          </svg>
-                         <span class="text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm' }}</span>
+                         <span class="text-xs lg:text-sm font-normal text-color-3">{{ messageGroup.startTimestamp | date:'hh:mm a' }}</span>
                      </div>    
 
                 }

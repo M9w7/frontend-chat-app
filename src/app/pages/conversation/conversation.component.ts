@@ -182,11 +182,11 @@ export class ConversationComponent {
     yesterday.setDate(today.getDate() - 1);
   
     if (date.toDateString() === today.toDateString()) {
-      return 'Heute';
+      return 'Today';
     } else if (date.toDateString() === yesterday.toDateString()) {
-      return 'Gestern';
+      return 'Yesterday';
     } else {
-      return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+      return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });    
     }
   }
 
