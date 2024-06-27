@@ -15,7 +15,7 @@ export class AvatarComponent implements OnChanges {
 
   public avatarUrl: string | null | undefined;
   public userInitials: string = "";
-  public initialBackgroundColor: string = "bg-gray-600";
+  public initialBackgroundColor: string = "bg-gray-700";
   public initialsColor: string = "text-gray-500";
   public sizeClass: string = "w-8 h-8"
   public svgSize: string = "w-10 h-10";
@@ -70,11 +70,11 @@ export class AvatarComponent implements OnChanges {
   
     const group = Object.keys(colorMap).find(key => initial.toUpperCase() >= key.split('-')[0] && initial.toUpperCase() <= key.split('-')[1]);
     if (group) {
-      this.initialBackgroundColor = `bg-${colorMap[group]}-600`;
-      this.initialsColor = `text-${colorMap[group]}-200`;
+      this.initialBackgroundColor = `bg-${colorMap[group]}-700`;
+      this.initialsColor = `text-${colorMap[group]}-50`;
     } else {
-      this.initialBackgroundColor = 'bg-sky-600';
-      this.initialsColor = 'text-sky-200';
+      this.initialBackgroundColor = 'bg-sky-700';
+      this.initialsColor = 'text-sky-50';
     }
   }
 
