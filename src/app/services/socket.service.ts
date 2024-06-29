@@ -8,6 +8,7 @@ import { Chat } from 'src/app/models/chat.model';
 import { Store } from '@ngxs/store';
 import { MessageEventActions, SocketActions } from '../states/socket/socket.actions';
 import { MessageEvent } from '../states/socket/socket.state';
+import { format } from 'date-fns';
 
 @Injectable({
   providedIn: 'root'
@@ -173,21 +174,21 @@ export class SocketService {
 
 
 
-  getCurrentDate(): string {
-    const currentDate = new Date();
-    return `${currentDate.getFullYear()}-${this.padZero(currentDate.getMonth() + 1)}-${this.padZero(currentDate.getDate())}`;
+  getCurrentDate(currentDate: Date): string {
+    return format(new Date(), 'yyyy-MM-dd');
   }
 
-  getCurrentTime(): string {
-    const currentTime = new Date();
-    return `${this.padZero(currentTime.getHours())}:${this.padZero(currentTime.getMinutes())}:${this.padZero(currentTime.getSeconds())}.${this.padZero(currentTime.getMilliseconds(), 3)}`;
+  getCurrentTime(currentDate: Date): string {
+    return format(new Date(), 'HH:mm:ss.SSS');
   }
 
   getTimestamp(): Date {
-    const currentDate: string = this.getCurrentDate();
-    const time: string = this.getCurrentTime();
-    const dateAndTime: string = `${currentDate}T${time}Z`;
+    const currentDate: Date = new Date()
+    const date: string = this.getCurrentDate(currentDate);
+    const time: string = this.getCurrentTime(currentDate);
+    const dateAndTime: string = `${date}T${time}Z`;
     const timestamp: Date = new Date(dateAndTime);
+    console.log("timestamp", timestamp)
     return timestamp;
   }
 
@@ -200,7 +201,9 @@ export class SocketService {
   }
 
   getMessageId(senderId: string, receiverId: string): string {
-    return `${senderId}-${receiverId}-${this.getCurrentDate()}-${this.getCurrentTime()}`;
+    const currentDate: Date = new Date()
+    console.log("messageId", `${senderId}-${receiverId}-${this.getCurrentDate(currentDate)}-${this.getCurrentTime(currentDate)}`)
+    return `${senderId}-${receiverId}-${this.getCurrentDate(currentDate)}-${this.getCurrentTime(currentDate)}`;
   }
 
   getSenderId(): string {
