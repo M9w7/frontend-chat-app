@@ -3,22 +3,22 @@
     <div class="relative p-4 w-full max-w-md">
         <div class="relative bg-surface rounded-xl shadow ">
             <div class="p-6 md:p-5 text-center flex flex-col h-full">
-                <h3 class="mb-5 text-lg font-normal text-onSurface">Delete Chat</h3>
+                <h3 class="mb-5 text-lg lg:text-xl font-normal text-onSurface">Delete Chat</h3>
                 <svg class="mx-auto mb-4 text-error-3 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                 </svg>
-                <h4 class="mb-5 text-base font-normal text-color-3 dark:text-gray-400">
+                <h4 class="mb-5 text-base lg:text-lg font-normal text-color-3 dark:text-gray-400">
                     Are you sure you want to delete your chat with 
                     <span class="text-color-2 font-semibold">{{nameOfChatToDelete}}</span>
                 </h4>
                 <div class="sticky space-x-4 mt-4">
                     <button data-modal-hide="popup-modal" type="button" (click)="closeModal()" 
-                        class="min-w-24 py-2.5 px-5 ms-3 text-sm font-medium text-color-3 border-2 border-color-3 rounded-xl hover:bg-primary-3 hover:border-primary-3 hover:text-color-1 focus:z-10 justify-center items-center">
+                        class="min-w-24 py-2.5 px-5 ms-3 text-base lg:text-lg font-normal text-color-3 border-2 border-color-3 rounded-xl hover:bg-primary-3 hover:border-primary-3 hover:text-color-1 focus:z-10 justify-center items-center">
                         Cancel
                     </button>
 
                     <button data-modal-hide="popup-modal" type="button" (click)="deleteChat()"
-                        class="min-w-24 text-white bg-error-3 border-2 border-error-3 hover:bg-error-3/80 font-medium rounded-xl text-sm inline-flex items-center px-5 py-2.5 text-center justify-center">
+                        class="min-w-24 text-white bg-error-3 border-2 border-error-3 hover:bg-error-3/80 text-base lg:text-lg font-normal rounded-xl inline-flex items-center px-5 py-2.5 text-center justify-center">
                         Yes, I'm sure
                     </button> 
                   </div>

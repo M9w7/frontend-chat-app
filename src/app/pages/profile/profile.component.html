@@ -1,11 +1,6 @@
 <div *ngIf="editableUser">
   <div class="min-h-screen mx-auto bg-background gap-4 px-4 h-sm:gap-2 h-sm:px-2">
-    <div class="top-0 left-0 right-0 w-full bg-background/85 flex items-center justify-between px-4 py-3 border-b-2 border-surface backdrop-blur-md relative">
-      <app-back-button class="z-40"></app-back-button>
-      <div class="absolute inset-0 flex justify-center items-center">
-        <app-profile-badge class="justify-self-center"></app-profile-badge>
-      </div>
-    </div>
+    <app-app-header [Page]="'friends'" [Title]="'New Chat'"></app-app-header>
     <app-toast-success [hidden]="!showSuccessToast" class="fixed top-5 right-5"></app-toast-success>
     <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" class="fixed top-5 right-5"></app-toast-error>
     <div class="flex flex-col gap-4 p-4 h-sm:gap-2 h-sm:p-2">
@@ -13,10 +8,10 @@
         <app-avatar [AvatarUrl]="editableUser.avatar" [UserName]="editableUser.username"[Size]="'large'" class="py-8 h-sm:py-2"></app-avatar>
                 <div class="flex flex-col gap-2 bg-background items-center py-5 2xl:py-6 3xl:py-8 h-sm:py-2">
           <div class="flex flex-col items-center">
-            <div class="text-sm text-gray-400">Username</div>
+            <div class="text-base lg:text-lg font-medium text-gray-400">Username</div>
             <label #usernameLabel
-              class="name max-w-72 md:max-w-md lg:max-w-4xl truncate text-white block mb-2 text-xl font-medium dark:text-white flex items-center gap-2
-                     sm:text-lg md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl 3xl:text-5xl h-sm:text-base"
+              class="name max-w-72 md:max-w-md lg:max-w-4xl truncate text-white block mb-2 dark:text-white flex items-center gap-2
+              text-xl lg:text-2xl font-normal h-sm:text-base"
               contenteditable="true"
               style="outline: none !important; border: 1px solid transparent !important; box-shadow: none !important;"
               (input)="onEditableUserChange('username')">
@@ -29,10 +24,10 @@
             </label>
           </div>
           <div class="flex flex-col items-center">
-            <div class="text-sm text-gray-400">Email</div>
+            <div class="text-base lg:text-lg font-medium text-gray-400">Email</div>
             <label #emailLabel
-              class="name text-white max-w-72 md:max-w-md lg:max-w-4xl truncate block mb-2 text-xl font-medium dark:text-white flex items-center gap-2
-                     sm:text-lg md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl 3xl:text-5xl h-sm:text-base"
+              class="name text-white max-w-72 md:max-w-md lg:max-w-4xl truncate block mb-2 font-medium dark:text-white flex items-center gap-2
+              text-xl lg:text-2xl h-sm:text-base"
               contenteditable="true"
               style="outline: none !important; border: 1px solid transparent !important; box-shadow: none !important;"
               (input)="onEditableUserChange('email')">
