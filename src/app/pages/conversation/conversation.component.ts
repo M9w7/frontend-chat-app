@@ -29,6 +29,8 @@ import { Chats } from 'src/app/states/chat/chat.actions';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { set } from 'lodash';
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
+import { add, differenceInDays, format, isToday, isYesterday } from 'date-fns';
+import { enUS } from 'date-fns/locale/en-US';
 
 @Component({
   selector: 'app-conversation',
@@ -176,17 +178,17 @@ export class ConversationComponent {
   }
 
   getBadgeText(timestamp: Date): string {
-    const date = new Date(timestamp);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
-  
-    if (date.toDateString() === today.toDateString()) {
+    const date = timestamp;
+
+    if (isToday(date)) {
       return 'Today';
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return 'Yesterday';
     } else {
-      return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });    
+      const diffInDays = differenceInDays(new Date(), date);
+      if (diffInDays > 1 && diffInDays < 7) {
+        return format(date, 'EEEE', { locale: enUS });
+      } else {
+        return format(date, 'MMM dd, yyyy', { locale: enUS });
+      }
     }
   }
 

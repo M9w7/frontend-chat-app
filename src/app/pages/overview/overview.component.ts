@@ -23,6 +23,7 @@ import { set } from 'lodash';
 import { OverviewNoChatComponent } from 'src/app/components/overview-no-chat/overview-no-chat.component';
 import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-older-chat/overview-no-older-chat.component';
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
+import { differenceInMilliseconds } from 'date-fns';
 
 // import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
 // import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -125,8 +126,7 @@ export class OverviewComponent {
 
   
   public onTouchEnd(chat: Chat) {
-    const pressDuration = new Date().getTime() - this.pressTimer;  // Dauer des Drückens in Millisekunden berechnen
-  
+    const pressDuration = differenceInMilliseconds(new Date(), new Date(this.pressTimer));  // Dauer des Drückens in Millisekunden berechnen
     if (pressDuration >= 800 && this.pressTimer > 0) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
       console.log('show modal');
       this.store.dispatch(new ChatActions.Select(chat.chatId));

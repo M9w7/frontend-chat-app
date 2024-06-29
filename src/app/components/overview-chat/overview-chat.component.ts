@@ -2,13 +2,15 @@ import { ChangeDetectorRef, Component, Input, Pipe, PipeTransform } from '@angul
 import { Chat } from 'src/app/models/chat.model';
 import { Friend } from 'src/app/models/user.model';
 import { AvatarComponent } from '../avatar/avatar.component';
-import { DatePipe, formatDate } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
 import { UserState } from 'src/app/states/user/user.state';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { UserActions } from 'src/app/states/user/user.actions';
 import { UserService } from 'src/app/services/user.service';
+import { add, differenceInDays, format, isToday, isYesterday, parseISO } from 'date-fns';
+import { enUS } from 'date-fns/locale/en-US';
 
 @Component({
   selector: 'app-overview-chat',
@@ -55,20 +57,20 @@ export class OverviewChatComponent {
   }
 
   displayDate(value: string | Date): string | undefined {
-    const now = new Date();
-    const date = new Date(value);
-    const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    const date = typeof value === 'string' ? parseISO(value) : value;
 
-    if (diffInDays === 0) {
-      return formatDate(date, 'hh:mm a', 'en-US');
-    } else if (diffInDays === 1) {
-      return 'Yesterday';
-    } else if (diffInDays > 1 && diffInDays < 7) {
-      return formatDate(date, 'EEEE', 'en-US');
+    if (isToday(date)) {
+      return format(date, 'hh:mm a', { locale: enUS });
     } else {
-      return formatDate(date, 'MM/dd/yy', 'en-US');
-    } 
+      const diffInDays = differenceInDays(new Date(), date);
+      if (diffInDays > 1 && diffInDays < 7) {
+        return format(date, 'EEE', { locale: enUS });
+      } else {
+        return format(date, 'MMM dd, yy', { locale: enUS });
+      }
+    }
   }
+
 
   showDeleteModal(event: Event, chat: Chat) {
     event.stopPropagation();
