@@ -6,8 +6,8 @@
     <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'medium'"></app-avatar>
   </div>
   <div class="flex flex-col flex-grow items-center">
-    <h5 class="flex-grow text-ellipsis text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 mb-1 text-m sm:text-lg lg:text-xl font-medium text-primary-2 dark:text-white">{{ friend.username }}</h5>    
-    <span class="text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 text-sm sm:text-base lg:text-lg text-primary-1 dark:text-gray-400">{{ friend.status }}</span>
+    <h5 class="flex-grow text-ellipsis text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 mb-1 text-base lg:text-lg font-medium text-primary-2 dark:text-white">{{ friend.username }}</h5>    
+    <span class="text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 text-sm lg:text-base font-medium text-primary-1 dark:text-gray-400">{{ friend.status }}</span>
   </div>
   <div class="ml-4">
     <button type="button" (click)="startConversation()"

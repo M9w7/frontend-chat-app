@@ -31,11 +31,12 @@ import { set } from 'lodash';
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
 import { add, differenceInDays, format, isToday, isYesterday } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
+import { AppHeaderComponent } from 'src/app/components/app-header/app-header.component';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent, ToastListComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent, ToastListComponent, AppHeaderComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })

@@ -20,7 +20,7 @@ export class AvatarComponent implements OnChanges {
   public sizeClass: string = "w-8 h-8"
   public svgSize: string = "w-10 h-10";
   public svgPadding: string = "pt-2";
-  public initialSize: string = "text-sm";
+  public initialSize: string = "text-base";
 
   public username: string | null = "";
 
@@ -80,29 +80,29 @@ export class AvatarComponent implements OnChanges {
 
   mapSize(size: string): void {
     const sizes: { [key: string]: string } = {
-      'small': 'w-8 h-8',
+      'small': 'w-10 h-10',
       'base': 'w-12 h-12',
       'medium': 'w-16 h-16',
       'large': 'w-32 h-32'
     };
 
     const svgSizes: { [key: string]: string } = {
-      'small': 'w-10 h-10',
+      'small': 'w-12 h-12',
       'base': 'w-14 h-14',
       'medium': 'w-18 h-18',
       'large': 'w-36 h-36'
     };
 
     const svgPaddings: { [key: string]: string } = {
-      'small': 'pt-2',
-      'base': 'pt-2',
+      'small': 'pt-4',
+      'base': 'pt-4',
       'medium': 'pt-4',
       'large': 'pt-6'
     };
 
     const initialSizes: { [key: string]: string } = {
-      'small': 'text-xs',
-      'base': 'text-base',
+      'small': 'text-base',
+      'base': 'text-lg',
       'medium': 'text-2xl',
       'large': 'text-6xl'
     };
@@ -110,6 +110,6 @@ export class AvatarComponent implements OnChanges {
     this.sizeClass = sizes[size] || 'w-8 h-8';
     this.svgSize = svgSizes[size] || 'w-10 h-10';
     this.svgPadding = svgPaddings[size] || 'pt-2';
-    this.initialSize = initialSizes[size] || 'text-sm';
+    this.initialSize = initialSizes[size] || 'text-base';
   }
 }
