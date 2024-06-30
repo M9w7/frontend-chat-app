@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProfileButtonComponent } from 'src/app/components/profile-button/profile-button.component';
@@ -17,7 +17,6 @@ import { UserState } from 'src/app/states/user/user.state';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { AppHeaderComponent } from 'src/app/components/app-header/app-header.component';
-
 
 @Component({
   selector: 'app-profile',
@@ -41,15 +40,10 @@ import { AppHeaderComponent } from 'src/app/components/app-header/app-header.com
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  @ViewChild('usernameLabel') usernameLabel!: ElementRef<HTMLLabelElement>;
-  @ViewChild('emailLabel') emailLabel!: ElementRef<HTMLLabelElement>;
-
   showSuccessToast: boolean = false;
   showErrorToast: boolean = false;
   errorMessage: string = '';
   editableUser: User | null = null;
-  changedUserName: string = '';
-  changedEmail: string = '';
 
   constructor(private store: Store) {}
 
@@ -59,8 +53,6 @@ export class ProfileComponent implements OnInit {
     this.store.select(UserState.getMyUser).subscribe((user) => {
       console.log('User fetched:', user);
       this.editableUser = { ...user }; 
-      this.changedUserName = user.username; 
-      this.changedEmail = user.email; 
     });
   
     this.store.dispatch(new UserActions.FetchMyUser());
@@ -72,7 +64,7 @@ export class ProfileComponent implements OnInit {
     console.log('Save changes clicked');
   
     if (this.editableUser) {
-      const updatedUser = { ...this.editableUser, username: this.changedUserName.trim(), email: this.changedEmail.trim() };
+      const updatedUser = { ...this.editableUser };
   
       // Update local state immediately
       this.store.dispatch(new UserActions.UpdateMyUser(updatedUser)).subscribe(
@@ -92,23 +84,7 @@ export class ProfileComponent implements OnInit {
     }
   }
   
-  onEditableUserChange(labelType: 'username' | 'email'): void {
-    if (labelType === 'username') {
-      const newValue = this.usernameLabel.nativeElement.innerText.trim();
-      console.log('Username changed:', newValue);
-      if (newValue === "") {
-        this.usernameLabel.nativeElement.innerText = "Enter your username"; // Placeholder text
-      }
-      this.changedUserName = newValue; // Update changedUserName with the trimmed value
-    } else if (labelType === 'email') {
-      const newValue = this.emailLabel.nativeElement.innerText.trim();
-      console.log('Email changed:', newValue);
-      if (newValue === "") {
-        this.emailLabel.nativeElement.innerText = "Enter your email"; // Placeholder text
-      }
-      this.changedEmail = newValue; // Update changedEmail with the trimmed value
-    }
-  }
+
   showSToast(): void {
     console.log('Success toast shown');
     this.showSuccessToast = true;
@@ -124,4 +100,4 @@ export class ProfileComponent implements OnInit {
       this.showErrorToast = false;
     }, 3000); // Hide toast after 3 seconds
   }
-}  
+}
