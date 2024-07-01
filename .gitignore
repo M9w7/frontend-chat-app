@@ -78,3 +78,6 @@ logs/
 
 # Virtual machine crash logs, Linux
 hs_err_pid*
+
+# Code formatting
+.prettierrc.json

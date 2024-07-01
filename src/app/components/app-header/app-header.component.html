@@ -1,31 +1,66 @@
+<!-- If the header for the overview page should be shown -->
+@if (Page === "overview") {
+<!-- Show a light gradient at the top of the header, to mark the entry page of the application -->
+<div
+    class="flex w-full flex-row items-center justify-between bg-gradient-to-b from-primary-3/20 to-background px-4 pt-11 sm:pt-4">
 
-@if(page==="overview") {
-    <div class="w-full conversation-header bg-gradient-to-b from-primary-3/20 to-background flex flex-row items-center justify-between px-4 pt-11 sm:pt-4 ">
-        <button type="button" (click)="goToProfile()">
-            <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
-        </button>
-        <h1 class="text-3xl lg:text-4xl font-small bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent font-bold">{{ title }}</h1>
-        <button type="button" (click)="goToFriends()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3 rounded-full items-center justify-center">
-            <svg class="w-8 h-8  text-secondary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
-            </svg>
-        </button>
+    <!-- Show the user's avatar. When clicking on it, the user gets directed to his profile -->
+    <button type="button" (click)="goToProfile()">
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
+    </button>
+
+    <!-- Display the title of the page with a gradient look -->
+    <h1
+        class="font-small bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-3xl font-bold text-transparent lg:text-4xl">
+        {{ Title }}
+    </h1>
+
+    <!-- Show a button with a plus. This will direct the user to the search page, to add new friends -->
+    <button type="button" (click)="goToFriends()"
+        class="flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-color-2/20 hover:bg-secondary-3 hover:ring-secondary-3">
+        <svg class="h-8 w-8 text-secondary-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
+            height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M5 12h14m-7 7V5" />
+        </svg>
+    </button>
+</div>
+
+<!-- Else  -->
+} @else {
+<!-- Unlike the overview page don't display a light gradient at the top of the page
+         Instead show a border to separate the header from the content
+    -->
+<div
+    class="z-30 flex w-full flex-row items-center justify-between border-b-2 border-surface bg-background px-4 pb-3 pt-9 backdrop-blur-md sm:pt-4">
+
+    <!-- Show a button to return to the overview page -->
+    <app-back-button class="z-40"></app-back-button>
+
+    <!-- Depending on the page either show a heading with gradient effect or not
+         The difference is done for the readibiility within the conversation component
+    -->
+    @if (Page == "profile" || Page == "friends") {
+    <!-- Heading with gradient effect -->
+    <h1
+        class="font-small bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-3xl font-bold text-transparent lg:text-4xl">
+        {{ Title }}
+    </h1>
+
+    <!-- For the pages profile and friends add a placeholder, so that the heading is positioned in the middle -->
+    <div class="z-30" style="width: 48px">
     </div>
-}
-@else if (page=="profile" || page=="friends") {
-    <div class="flex flex-row w-full items-center justify-between px-4 pt-9 sm:pt-4 pb-3 border-b-2 bg-background/85 border-surface z-30 backdrop-blur-md">
-        <app-back-button class="z-40"></app-back-button>
-        <h1 class="text-3xl lg:text-4xl font-small bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent font-bold">{{ title }}</h1>
-        <div class="z-40" style="width: 48px;">
-        </div>
+
+    } @else if (Page == "chat") {
+    <!-- Show a solid white heading for a better readabillity. Display the name of the selected friend -->
+    <h1 class="font-small mx-2 truncate text-3xl font-bold text-onSurface lg:text-4xl">
+        {{ (selectedFriend$ | async)?.username }}
+    </h1>
+
+    <!-- Show the friends Avatar -->
+    <div class="px-2.5">
+        <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
     </div>
-}
-@else if (page=="chat"){
-    <div class="flex flex-row w-full items-center justify-between px-4 pt-9 sm:pt-4 pb-3 border-b-2 bg-background/85 border-surface z-30 backdrop-blur-md">
-        <app-back-button></app-back-button>
-        <h1 class="text-3xl lg:text-4xl font-small text-onSurface font-bold mx-2 truncate">{{ (selectedFriend$ | async)?.username }}</h1>
-        <div class="px-2.5">
-            <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
-        </div>
-    </div>
+    }
+</div>
 }
