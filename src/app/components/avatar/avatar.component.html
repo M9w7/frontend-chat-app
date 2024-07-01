@@ -1,43 +1,48 @@
 <!-- Tailwind CSS Klassen für JIT Kompilierung -->
+<!-- If this declarations are missing, it can happen, that the colors are not applied -->
 <div class="hidden">
-    <div class="bg-emerald-700"></div>
-    <div class="bg-teal-700"></div>
-    <div class="bg-cyan-700"></div>
-    <div class="bg-indigo-700"></div>
-    <div class="bg-violet-700"></div>
-    <div class="bg-purple-700"></div>
-    <div class="bg-fuchsia-700"></div>
-    <div class="bg-pink-700"></div>
-    <div class="bg-sky-700"></div>
-    <div class="bg-orange-700"></div>
-    <div class="bg-rose-700"></div>
-    <div class="text-emerald-50"></div>
-    <div class="text-teal-50"></div>
-    <div class="text-cyan-50"></div>
-    <div class="text-indigo-50"></div>
-    <div class="text-violet-50"></div>
-    <div class="text-purple-50"></div>
-    <div class="text-fuchsia-50"></div>
-    <div class="text-pink-50"></div>
-    <div class="text-sky-50"></div>
-    <div class="text-orange-50"></div>
-    <div class="text-rose-50"></div>
+	<div class="bg-emerald-700"></div>
+	<div class="bg-teal-700"></div>
+	<div class="bg-cyan-700"></div>
+	<div class="bg-indigo-700"></div>
+	<div class="bg-violet-700"></div>
+	<div class="bg-purple-700"></div>
+	<div class="bg-fuchsia-700"></div>
+	<div class="bg-pink-700"></div>
+	<div class="bg-sky-700"></div>
+	<div class="bg-orange-700"></div>
+	<div class="bg-rose-700"></div>
+	<div class="text-emerald-50"></div>
+	<div class="text-teal-50"></div>
+	<div class="text-cyan-50"></div>
+	<div class="text-indigo-50"></div>
+	<div class="text-violet-50"></div>
+	<div class="text-purple-50"></div>
+	<div class="text-fuchsia-50"></div>
+	<div class="text-pink-50"></div>
+	<div class="text-sky-50"></div>
+	<div class="text-orange-50"></div>
+	<div class="text-rose-50"></div>
 </div>
 
+<!-- When a url for an image is provided, then it would display the image instead of initials -->
+<!-- Else if we have the user name and his initials, then show a colorful round form with the letters -->
+<!-- If no url and no username is provided, then show a fallback of a user svg with gray background -->
 
+<!-- The sizes and colors are fixed by the definition in the corresponding .ts file -->
+<!-- The size can be chosen via input parameter -->
 @if (avatarUrl) {
-    <img class="rounded-full" [ngClass]="sizeClass" [src]="avatarUrl" alt="Rounded avatar">
-}
+	<img class="rounded-full" [ngClass]="sizeClass" [src]="avatarUrl" alt="Rounded avatar" />
 
-@else if (userInitials) {
-    <div class="relative inline-flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass]">
-        <span class="font-medium" [ngClass]="[initialsColor, initialSize]">{{ userInitials }}</span>
-    </div>
-}
+} @else if (userInitials) {
+	<div class="relative inline-flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass]">
+		<span class="font-medium" [ngClass]="[initialsColor, initialSize]">{{ userInitials }}</span>
+	</div>
 
-@else {
-    <div class="relative overflow-hidden rounded-full flex items-center justify-center" [ngClass]="[initialBackgroundColor, sizeClass, svgPadding]">
-        <svg class="absolute" [ngClass]="[initialBackgroundColor, svgSize]" fill="white" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
-    </div>
+} @else {
+	<div class="relative flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass, svgPadding]">
+		<svg class="absolute" [ngClass]="[initialBackgroundColor, svgSize]" fill="white" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+			<path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+		</svg>
+	</div>
 }
-
