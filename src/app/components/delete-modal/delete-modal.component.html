@@ -1,6 +1,6 @@
 <div id="delete-modal" data-modal-placement="center-center" tabindex="-1"
     class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
-    <div class="relative p-4 w-full max-w-md">
+    <div class="relative p-4 w-full max-w-md lg:max-w-lg">
         <div class="relative bg-surface rounded-xl shadow ">
             <div class="p-6 md:p-5 text-center flex flex-col h-full">
                 <h3 class="mb-5 text-lg lg:text-xl font-normal text-onSurface">Delete Chat</h3>
@@ -12,16 +12,9 @@
                     <span class="text-color-2 font-semibold">{{nameOfChatToDelete}}</span>
                 </h4>
                 <div class="sticky space-x-4 mt-4">
-                    <button data-modal-hide="popup-modal" type="button" (click)="closeModal()" 
-                        class="min-w-24 py-2.5 px-5 ms-3 text-base lg:text-lg font-normal text-color-3 border-2 border-color-3 rounded-xl hover:bg-primary-3 hover:border-primary-3 hover:text-color-1 focus:z-10 justify-center items-center">
-                        Cancel
-                    </button>
-
-                    <button data-modal-hide="popup-modal" type="button" (click)="deleteChat()"
-                        class="min-w-24 text-white bg-error-3 border-2 border-error-3 hover:bg-error-3/80 text-base lg:text-lg font-normal rounded-xl inline-flex items-center px-5 py-2.5 text-center justify-center">
-                        Yes, I'm sure
-                    </button> 
-                  </div>
+                    <app-action-button ata-modal-hide="popup-modal" (click)="closeModal()" [ButtonText]="'Cancel'" [Variant]="'cancel'"></app-action-button>
+                    <app-action-button data-modal-hide="popup-modal" (click)="deleteChat()" [ButtonText]="'Yes, I am sure'" [Variant]="'danger'"></app-action-button>
+                </div>
             </div>
         </div>
     </div>  

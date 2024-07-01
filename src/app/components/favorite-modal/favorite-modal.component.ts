@@ -14,11 +14,12 @@ import { OverviewNoChatComponent } from '../overview-no-chat/overview-no-chat.co
 import { OverviewNoFriendsComponent } from '../overview-no-friends/overview-no-friends.component';
 import { Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { ActionButtonComponent } from '../action-button/action-button.component';
 
 @Component({
   selector: 'app-favorite-modal',
   standalone: true,
-  imports: [AvatarComponent, OverviewNoFriendsComponent, AsyncPipe],
+  imports: [AvatarComponent, OverviewNoFriendsComponent, AsyncPipe, ActionButtonComponent],
   templateUrl: './favorite-modal.component.html',
   styleUrl: './favorite-modal.component.css'
 })

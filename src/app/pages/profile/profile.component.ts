@@ -17,6 +17,7 @@ import { UserState } from 'src/app/states/user/user.state';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { BackButtonComponent } from 'src/app/components/back-button/back-button.component';
 import { AppHeaderComponent } from 'src/app/components/app-header/app-header.component';
+import { ActionButtonComponent } from 'src/app/components/action-button/action-button.component';
 
 @Component({
   selector: 'app-profile',
@@ -34,7 +35,8 @@ import { AppHeaderComponent } from 'src/app/components/app-header/app-header.com
     ToastErrorComponent,
     AvatarComponent,
     BackButtonComponent,
-    AppHeaderComponent
+    AppHeaderComponent,
+    ActionButtonComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']

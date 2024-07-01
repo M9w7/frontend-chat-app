@@ -42,9 +42,9 @@
           (statusChange)="editableUser.status = $event">
         </app-profile-status>      
       </div>
-      <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between h-sm:p-2">
-        <app-basic-button class="w-min-1/4 px-5 sm:px-4 md:px-5 lg:px-6 xl:px-7 2xl:px-8 3xl:px-10 h-sm:px-2" buttonText="Cancel"></app-basic-button>
-        <app-profile-button class="w-min-1/4 text-nowrap px-5 sm:px-4 md:px-5 lg:px-6 xl:px-7 2xl:px-8 3xl:px-10 h-sm:px-2" buttonText="Save changes" (click)="onSaveChanges($event)"></app-profile-button>
+      <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between mx-4 h-sm:p-2">
+        <app-action-button [ButtonText]="'Cancel'" [Variant]="'cancel'" [Size]="'large'"></app-action-button>
+        <app-action-button (click)="onSaveChanges($event)" [ButtonText]="'Save Changes'" [Variant]="'confirm'" [Size]="'large'"></app-action-button>
       </div>
     </div>
   </div>

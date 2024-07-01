@@ -8,11 +8,12 @@ import { CloseDeleteModal } from 'src/app/states/component/component.action';
 import { ComponentState } from 'src/app/states/component/component.state';
 import { ChatEventActions } from 'src/app/states/socket/socket.actions';
 import { UserState } from 'src/app/states/user/user.state';
+import { ActionButtonComponent } from '../action-button/action-button.component';
 
 @Component({
   selector: 'app-delete-modal',
   standalone: true,
-  imports: [],
+  imports: [ActionButtonComponent],
   templateUrl: './delete-modal.component.html',
   styleUrl: './delete-modal.component.css'
 })
