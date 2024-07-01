@@ -1,106 +1,109 @@
+// Angular-specific imports
 import { Component } from '@angular/core';
-import { Select, Store } from '@ngxs/store';
-import { Observable, Subject, distinctUntilChanged, filter, pipe, takeUntil } from 'rxjs';
-import Sortable from 'sortablejs';
-import { OverviewChatComponent } from 'src/app/components/overview-chat/overview-chat.component';
-import { OverviewHeaderComponent } from 'src/app/components/overview-header/overview-header.component';
+import { AsyncPipe } from '@angular/common';
+import { Router } from '@angular/router';
+
+// External library imports
+import { Observable, Subject, filter, takeUntil } from 'rxjs';
+import { differenceInMilliseconds } from 'date-fns';
+
+// Models
 import { Chat } from 'src/app/models/chat.model';
 import { Friend, User } from 'src/app/models/user.model';
-import { ChatState } from 'src/app/states/chat/chat.state';
-import { MessageState } from 'src/app/states/message/message.state';
-import { FavoriteActions, UserActions } from 'src/app/states/user/user.actions';
-import { UserState } from 'src/app/states/user/user.state';
-import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
-import { Router } from '@angular/router';
-import { OverviewFavoriteComponent } from 'src/app/components/overview-favorit/overview-favorite.component';
-import { FavoriteModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
-import { OverviewFavoriteListComponent } from 'src/app/components/overview-favorite-list/overview-favorite-list.component';
-import { AsyncPipe } from '@angular/common';
-import { MessageGroup } from 'src/app/models/message.model';
-import { ShowDeleteModal } from 'src/app/states/component/component.action';
+
+// Components
 import { DeleteModalComponent } from 'src/app/components/delete-modal/delete-modal.component';
-import { set } from 'lodash';
+import { FavoriteModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
+import { OverviewChatComponent } from 'src/app/components/overview-chat/overview-chat.component';
+import { OverviewFavoriteComponent } from 'src/app/components/overview-favorit/overview-favorite.component';
+import { OverviewFavoriteListComponent } from 'src/app/components/overview-favorite-list/overview-favorite-list.component';
 import { OverviewNoChatComponent } from 'src/app/components/overview-no-chat/overview-no-chat.component';
 import { OverviewNoOlderChatComponent } from 'src/app/components/overview-no-older-chat/overview-no-older-chat.component';
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
-import { differenceInMilliseconds } from 'date-fns';
 
-// import { FavoritModalComponent } from 'src/app/components/favorite-modal/favorite-modal.component';
-// import { DragDropModule } from '@angular/cdk/drag-drop';
+// States and Actions
+import { Select, Store } from '@ngxs/store';
+import { ChatState } from 'src/app/states/chat/chat.state';
+import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
+import { ShowDeleteModal } from 'src/app/states/component/component.action';
+import { UserState } from 'src/app/states/user/user.state';
+import { UserActions } from 'src/app/states/user/user.actions';
+import { AppHeaderComponent } from 'src/app/components/app-header/app-header.component';
 
 
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [OverviewHeaderComponent, OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent, ToastListComponent],
+  imports: [OverviewFavoriteComponent, OverviewChatComponent, FavoriteModalComponent, OverviewFavoriteListComponent, AsyncPipe, DeleteModalComponent, OverviewNoChatComponent, OverviewNoOlderChatComponent, ToastListComponent, AppHeaderComponent],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
 export class OverviewComponent {
 
-  @Select(MessageState.getAllMessages) messageGroups$: Observable<{[groupId: string]: MessageGroup}> | undefined;
-  @Select(UserState.getMyFavorites) favoriteList$: Observable<Friend[]> | undefined;
-  // @Select(UserState.getMyFriends)friends$!: Observable<Friend[]>;
-  @Select(UserState.getMyUser) myUser$!: Observable<User>;
-  // @Select(UserState.getFavoriteList) favoriteList$!: Observable<Friend[]>;
+  /**
+   * This section is for selecting values from the different state User and Chat.
+   * Down below, this values gets subscribed and depending on their values, othre variables get defined.
+   * Also they are innjected directly into the html with a async pipe
+   */
+  // Feching chats from yesterday or older
   @Select(ChatState.getChatsToday) chatsToday$!: Observable<Chat[]>;
+  // Fetching chats from today
   @Select(ChatState.getChats) chats$!: Observable<Chat[]>;
+  // Getting the current selected friend
+  @Select(UserState.getSelectedFriend) selectedFriend$!: Observable<Friend | null>
 
 
-  public username: string = "";
-  public avatarUrl: string = "";
-  public favoritList: Friend[] = [];
-  public chats: Chat[] = [];
-  public hideDeleteZone: boolean = true;
+  // Both values are reacting to state changes, and trigger either showing or hiding the delete and favorite modal.
   public hideFavoriteModal: boolean = true;
   public hideDeleteModal: boolean = true;
-  public placeholderFavorit = {userId: "", username: "placeholder", avatar: "", status: ""}
+
+
+  //These values determine, if the Today Section, NoChats Component or NoOlderChat Component is shown
+  // They are connected to the state and react to deleting and receiving messages
   public noChatsToday: boolean = false;
   public noOlderChats: boolean = false;
 
+  // Keeps track if the component is no longer needed. Then subscriptions will be removed
   private destroy$: Subject<boolean> = new Subject<boolean>();
-  private myUser: User = {} as User;
-  private favoritSortable: Sortable | null = null;
-  private deleteZoneSortable: Sortable | null = null;
+
+  // A Timer to determine, how long a user pressed. This is for the mobile interaction to automatically show the delete modal, when a user presses a certrain amount of time
   private pressTimer: number = 0; 
-  private pressInterval: any
-  private noContextMenu: HTMLCollection | null = null
+
   
   constructor(private store: Store, private router: Router) { }
 
+  /**
+   * Logic that is executed, when the component is initialized
+   */
   ngOnInit() {
-    this.store.dispatch(new ChatActions.Get());
+    // First we make sure, that we have the informations about the logged in user, by fetching it from auth0
     this.store.dispatch(new UserActions.FetchMyUser());
-    this.store.select(UserState.getMyUser)
+
+    // After that, we fetch the Chats for the logged in user. Logic to ensure that we successfully fetched the user from auth0 is in the ChatState
+    this.store.dispatch(new ChatActions.Get());
+
+    // Subscribe to the older chats observable until the component is destroyed
+    // When the chats are fetched successfully, check if the user has older chats or not
+    // Based on this, either NoChats Component or NoOlderChats Component is shown or not
+    this.chats$
     .pipe(
-      // distinctUntilChanged(),
       takeUntil(this.destroy$)
     )
-    .subscribe((myUser: User) => {
-      this.username = myUser.username;
-      this.avatarUrl = myUser.avatar;
-      this.myUser = myUser;
-
-      // if (myUser) {
-      //   this.store.select(ChatState.getChats)
-      //   .pipe(
-      //     distinctUntilChanged(),
-      //     takeUntil(this.destroy$),
-      //   ).subscribe((chats: Chat[]) => {
-      //     this.chats = chats;
-      //     console.log('chats', chats);
-      //   });
-      // }
-    });
-
-    this.chats$.subscribe(chats => {
+    .subscribe(chats => {
       const status = this.store.selectSnapshot(ChatState.getStatus);
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
       }
     });
 
-    this.chatsToday$.subscribe(chats => {
+    // Subscribe to the today chats observable until the component is destroyed
+    // When the chats are fetched successfully, check if the user has chats from today
+    // Based on this, either the today section is shown or not
+    this.chatsToday$
+    .pipe(
+      takeUntil(this.destroy$)
+    )
+    .subscribe(chats => {
       const status = this.store.selectSnapshot(ChatState.getStatus);
       if (status === 'success' && chats) {
         this.noChatsToday = chats.length > 0 ? false : true;
@@ -109,13 +112,20 @@ export class OverviewComponent {
   }
 
 
-
+  /**
+   * When the component is no longer shown, remove the subscripton for the states
+   */
   ngOnDestroy() {
     this.destroy$.next(true);
     this.destroy$.complete();
   }
 
-  public onTouchStart(e: TouchEvent, chat: Chat) {
+  /**
+   * This function keeps track, on when the user started to touch a chat.
+   * If the user presses the chat for 800ms it automatically calls the onTouchend function to display the deleteModal
+   * @param chat Pass in the touched chat as a chat object
+   */
+  public onTouchStart(chat: Chat) {
     console.log('touch start');
     this.pressTimer = new Date().getTime();
     
@@ -124,25 +134,33 @@ export class OverviewComponent {
     }, 800);
   }
 
-  
+  /**
+   * When the user stops to touch the chat, or the function get's called from onTouchStart, it decides on the duration of the press, to either show the delete modal or not.
+   * If the user pressed for more than 800ms, the delete modal will be shown 
+  * @param chat Pass in the touched chat as chat Object
+   */
   public onTouchEnd(chat: Chat) {
-    const pressDuration = differenceInMilliseconds(new Date(), new Date(this.pressTimer));  // Dauer des Drückens in Millisekunden berechnen
-    if (pressDuration >= 800 && this.pressTimer > 0) {  // Wenn die Dauer des Drückens größer oder gleich 0,8 Sekunden ist
-      console.log('show modal');
-      this.store.dispatch(new ChatActions.Select(chat.chatId));
+    const pressDuration = differenceInMilliseconds(new Date(), new Date(this.pressTimer));  // Calculate how long the user pressed the chat
+    if (pressDuration >= 800 && this.pressTimer > 0) {                                      // Show modal, if the user pressed for 800ms or more
+      this.store.dispatch(new ChatActions.Select(chat.chatId));                             // Dispatch the pressed chat as selected
 
       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
       const friendId = chat.participantIds.find(id => id !== myUserId);
       if (friendId) {
-        this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
-        this.store.dispatch(new ShowDeleteModal)
+        this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));  // Select the friend of the touched chat for displaying him in the deleteModal
+        this.store.dispatch(new ShowDeleteModal)                                                // Show the delete modal
       }
 
     }
   
-    this.pressTimer = 0;  // Timer zurücksetzen
+    this.pressTimer = 0;  // Reset the timer for a new touch interaction
   }
 
+  /**
+   * This function is bound to the html via (click) event.
+   * It is responsible for dispatching the selected chat to the state and navigat the user to /chat
+   * @param chat Pass in the selected chat as a chat object
+   */
   public selectChat(chat: Chat) {
     this.store.dispatch(new ChatActions.Select(chat.chatId));
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
@@ -150,26 +168,20 @@ export class OverviewComponent {
     if (friendId) {
       this.store.dispatch(new UserActions.SelectFriend({ userId: friendId, friend: null }));
 
-      this.store.select(UserState.getSelectedFriend)
+      // Additional logic to prevent errors
+      // We subscribe to the selected friend from our state and double check if the selected friend is found.
+      // Only when we found a user, we will navigate to the corresponding chat. 
+      // Else there will be no redirect
+      this.selectedFriend$
       .pipe(
         filter(friend => !!friend),
         takeUntil(this.destroy$)
-      ).subscribe(friend => {
+      ).subscribe(() => {
         this.router.navigate(['/chat']);
       }
       )
     }
   }
-
-  public toggleFavoritModal() { 
-    this.hideFavoriteModal = this.hideFavoriteModal;
-  }
-
-  public toggleDeleteModal() {
-    this.hideDeleteModal = this.hideDeleteModal;
-  }
-
-
 }
 
 
