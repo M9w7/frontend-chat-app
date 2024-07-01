@@ -1,6 +1,6 @@
 @if(last) {
     
-    <div id="{{index}}" class="blockCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5">  
+    <div id="{{index}}" class="blockCard shake-on-load w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5">  
         <div class="flex flex-col items-center justify-center">
             <button (click)="toogleModal()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-primary-3 hover:ring-primary-3 rounded-full items-center justify-center" type="button">
                 <svg class="w-8 h-8  text-primary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -16,7 +16,7 @@
 
 @else{
     @if(favorite) {
-        <div id="{{index}}" class="dragCard w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
+        <div id="{{index}}" class="dragCard shake-on-load w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
             <div class="flex flex-col items-center justify-center">
                 <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.username" [Size]="'base'"></app-avatar>
                 <div class="flex items-center text-pretty text-center justify-items-center mt-2">

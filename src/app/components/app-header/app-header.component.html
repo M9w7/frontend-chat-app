@@ -23,7 +23,7 @@
 @else if (page=="chat"){
     <div class="flex flex-row w-full items-center justify-between px-4 pt-9 sm:pt-4 pb-3 border-b-2 bg-background/85 border-surface z-30 backdrop-blur-md">
         <app-back-button></app-back-button>
-        <h1 class="text-3xl lg:text-4xl font-small text-onSurface font-bold mx-2 truncate">{{ title }}</h1>
+        <h1 class="text-3xl lg:text-4xl font-small text-onSurface font-bold mx-2 truncate">{{ (selectedFriend$ | async)?.username }}</h1>
         <div class="px-2.5">
             <app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
         </div>
