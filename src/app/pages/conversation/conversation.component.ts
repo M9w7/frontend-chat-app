@@ -7,7 +7,6 @@ import { MessageState } from 'src/app/states/message/message.state';
 import { Message, MessageGroup } from 'src/app/models/message.model';
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { UniversalBackbuttonComponent } from 'src/app/components/universal-backbutton/universal-backbutton.component';
 import { AvatarComponent } from 'src/app/components/avatar/avatar.component';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -16,27 +15,22 @@ import { BackButtonComponent } from 'src/app/components/back-button/back-button.
 import { UserState } from 'src/app/states/user/user.state';
 import { Friend, User } from 'src/app/models/user.model';
 import { ChatState } from 'src/app/states/chat/chat.state';
-import { Socket } from 'socket.io-client';
-import { ChatEventActions, MessageEventActions, SocketActions } from 'src/app/states/socket/socket.actions';
-import { MessageEvent } from 'src/app/states/socket/socket.state';
+import { MessageEventActions } from 'src/app/states/socket/socket.actions';
 import { SocketService } from 'src/app/services/socket.service';
 import { Router } from '@angular/router';
 import { MessageActions } from 'src/app/states/message/message.actions';
 import { MessageStartConversationComponent } from 'src/app/components/message-start-conversation/message-start-conversation.component';
-// import { User } from '@auth0/auth0-angular';
-import { Chat } from 'src/app/models/chat.model';
 import { Chats } from 'src/app/states/chat/chat.actions';
 import { UserActions } from 'src/app/states/user/user.actions';
-import { set } from 'lodash';
 import { ToastListComponent } from 'src/app/components/toast-list/toast-list.component';
-import { add, differenceInDays, format, isToday, isYesterday } from 'date-fns';
+import { differenceInDays, format, isToday } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
 import { AppHeaderComponent } from 'src/app/components/app-header/app-header.component';
 
 @Component({
   selector: 'app-conversation',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, UniversalBackbuttonComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent, ToastListComponent, AppHeaderComponent],
+  imports: [AsyncPipe, DatePipe, MessageImageComponent, MessageComponent, AvatarComponent, ReactiveFormsModule, PickerComponent, CommonModule, BackButtonComponent, MessageStartConversationComponent, ToastListComponent, AppHeaderComponent],
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css'
 })
