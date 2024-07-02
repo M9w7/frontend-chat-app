@@ -4,6 +4,8 @@ import { Friend, User } from '../models/user.model';
 import { AuthService } from '@auth0/auth0-angular';
 import { catchError, map, take } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
+import { NGXLogger } from 'ngx-logger';
+
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +13,7 @@ import { Observable, of } from 'rxjs';
 export class UserService {
   private apiUrl = 'http://localhost:3000/api';
 
-  constructor(private authService: AuthService, private httpClient: HttpClient) { }
+  constructor(private authService: AuthService, private httpClient: HttpClient,  private logger: NGXLogger) { }
 
 fetchMyUser(userId: string): Observable<User> {
   return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
@@ -37,10 +39,6 @@ async fetchUserById(userId: string, friendId: string): Promise<Friend> {
   return await response.json();
 }
 
-// fetchUserById(userId: string, friendId: string) {
-
-  // return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friend/${friendId}`, { observe: 'response' });
-// }
 
 fetchSearchResults(userId: string, searchString?: string) {
   let params = new HttpParams();
@@ -53,16 +51,12 @@ fetchSearchResults(userId: string, searchString?: string) {
 
 
 
- /*  updateUser(userId: string, updates: Partial<User>): Observable<any> {
-    const url = `${this.apiUrl}/${userId}`;
-    console.log("tried to update" + updates)
-    return this.httpClient.put<any>(url, updates);
-  } */
+
 
    updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
      console.log("did call")
     const url = `${this.apiUrl}/users`;
-    const body = { userId, ...updates };  // Including userId in the request body
+    const body = { userId, ...updates };  
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
@@ -73,42 +67,4 @@ fetchSearchResults(userId: string, searchString?: string) {
 }
 
 
- 
-
-/* 
-
-@Injectable({
-  providedIn: 'root'
-})
-export class UserService {
-  private apiUrl = 'http://localhost:3000/api';
-
-  constructor(private httpClient: HttpClient) { }
-
-  fetchMyUser(): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/me`);
-  }
-
-  fetchMyFriends(): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
-  }
-}
-  getMyFriends(): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
-  }
-
-  updateMyUser(updates: Partial<User>): Observable<User> {
-    return this.httpClient.patch<User>(`${this.apiUrl}/users/me`, updates);
-  }
-
-  getUserById(userId: string): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
-  }
-
-  getFriendsByUserId(userId: string): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
-  }
-  searchFriends(query: string): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/search?query=${query}`);
-  }*/
  

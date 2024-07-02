@@ -9,47 +9,51 @@ import { Router } from '@angular/router';
 import { ChatState } from 'src/app/states/chat/chat.state';
 import { Chat } from 'src/app/models/chat.model';
 
-
 @Component({
-  selector: 'app-start-conversation-card',
-  standalone: true,
-  imports: [AvatarComponent],
-  templateUrl: './start-conversation-card.component.html',
-  styleUrl: './start-conversation-card.component.css'
+  selector: 'app-start-conversation-card', // Custom HTML tag for this component
+  standalone: true, // Indicates that this component can be used independently without being declared in a module
+  imports: [AvatarComponent], // Importing the AvatarComponent to use in this component
+  templateUrl: './start-conversation-card.component.html', // Path to the component's HTML template
+  styleUrl: './start-conversation-card.component.css' // Path to the component's CSS styles
 })
 export class StartConversationCardComponent {
-  @Input() friend!: Friend;
+  @Input() friend!: Friend; // Input property to receive the friend data from the parent component
 
   constructor(private store: Store, private router: Router) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void {}
 
-  }
-
+  // Method to start a new conversation
   public startConversation() {
+    // Get the current user's ID from the store
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+    // Dispatch an action to select the friend
     this.store.dispatch(new UserActions.SelectFriend({ userId: null, friend: this.friend }));
     console.log("Selected Friend:", this.friend)
-    const friendId = this.friend.userId
+    
+    const friendId = this.friend.userId;
 
-    const chatIdOne = `chat_${friendId}_${myUserId}`
-    const chatIdTwo = `chat_${myUserId}_${friendId}`
+    // Generate chat IDs based on user IDs
+    const chatIdOne = `chat_${friendId}_${myUserId}`;
+    const chatIdTwo = `chat_${myUserId}_${friendId}`;
 
-    const IdOneExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdOne)
-    const IdTwoExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdTwo)
+    // Check if either chat ID exists in the store
+    const IdOneExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdOne);
+    const IdTwoExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdTwo);
 
-    let selectedChat: string | null = null
+    let selectedChat: string | null = null;
     if (IdOneExists) {
-      selectedChat = chatIdOne
+      selectedChat = chatIdOne;
     } else if (IdTwoExists) {
-      selectedChat = chatIdTwo
+      selectedChat = chatIdTwo;
     } else {
-      selectedChat = chatIdTwo
+      selectedChat = chatIdTwo; // Use chatIdTwo if neither exists
     }
 
-
+    // Dispatch an action to select the chat
     this.store.dispatch(new Chats.Select(selectedChat));
 
+    // Navigate to the chat page
     this.router.navigate(['/chat']);
   }
 }

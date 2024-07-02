@@ -1,49 +1,75 @@
 <div *ngIf="editableUser">
+  <!-- Main container for profile editing section -->
   <div class="min-h-screen mx-auto bg-background gap-4 px-4 h-sm:gap-2 h-sm:px-2">
+    
+    <!-- App header component with 'friends' page and 'Profile' title -->
     <app-app-header [Page]="'friends'" [Title]="'Profile'"></app-app-header>
+    <!-- Success toast notification component, hidden when showSuccessToast is false -->
     <app-toast-success [hidden]="!showSuccessToast" class="fixed top-5 right-5"></app-toast-success>
+    <!-- Error toast notification component, hidden when showErrorToast is false, displaying errorMessage -->
     <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" class="fixed top-5 right-5"></app-toast-error>
+    <!-- Main content container with flex column layout, gap and padding adjustments for smaller screens -->
     <div class="flex flex-col gap-4 p-4 h-sm:gap-2 h-sm:p-2">
+      <!-- Container for avatar and user information -->
       <div class="flex flex-col justify-center items-center self-auto">
+        <!-- Avatar component displaying editableUser's avatar and username -->
         <app-avatar [AvatarUrl]="editableUser.avatar" [UserName]="editableUser.username" [Size]="'large'" class="py-8 h-sm:py-2"></app-avatar>
+        <!-- Container for username and email inputs -->
         <div class="flex flex-col gap-2 bg-background items-center py-5 2xl:py-6 3xl:py-8 h-sm:py-2">
+          <!-- Container for username input -->
           <div class="flex flex-col items-center">
-            <div class="text-base lg:text-lg font-medium text-gray-400">Username</div>
-            <input
-              #usernameInput
-              class="name max-w-72 md:max-w-md lg:max-w-4xl truncate text-white block mb-2 dark:text-white text-xl lg:text-2xl font-normal h-sm:text-base appearance-none bg-transparent border-none focus:outline-none text-center"
-              [(ngModel)]="editableUser.username"
-              placeholder="Enter your username"
-            />
-            <svg class="w-6 h-6 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10 3xl:w-12 3xl:h-12 h-sm:w-4 h-sm:h-4 text-gray-200 dark:text-white cursor-pointer" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"
-                d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
-            </svg>
+            <!-- Label for username input -->
+            <div class="text-base lg:text-lg font-medium text-gray-400 mb-1">Username</div>
+            <!-- Input field for editing username -->
+            <div class="relative w-full max-w-72 md:max-w-md lg:max-w-4xl">
+              <input
+                #usernameInput
+                class="name truncate text-white block mb-2 dark:text-white text-xl lg:text-2xl font-normal h-sm:text-base appearance-none bg-transparent border-none focus:outline-none text-center pl-4 pr-10"
+                [(ngModel)]="editableUser.username"
+                placeholder="Enter your username"
+              />
+              <!-- Icon -->
+              <svg class="absolute right-2 top-1/2 transform -translate-y-1/2 w-6 h-6 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10 3xl:w-12 3xl:h-12 h-sm:w-4 h-sm:h-4 text-gray-200 dark:text-white cursor-pointer pointer-events-none"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"
+                  d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
+              </svg>
+            </div>
           </div>
+          
+          <!-- Container for email input -->
           <div class="flex flex-col items-center">
-            <div class="text-base lg:text-lg font-medium text-gray-400">Email</div>
-            <input
-              #emailInput
-              class="name max-w-72 md:max-w-md lg:max-w-4xl truncate text-white block mb-2 dark:text-white text-xl lg:text-2xl font-normal h-sm:text-base appearance-none bg-transparent border-none focus:outline-none text-center"
-              [(ngModel)]="editableUser.email"
-              placeholder="Enter your email"
-            />
-            <svg class="w-6 h-6 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10 3xl:w-12 3xl:h-12 h-sm:w-4 h-sm:h-4 text-gray-200 dark:text-white cursor-pointer" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"
-                d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
-            </svg>
+            <!-- Label for email input -->
+            <div class="text-base lg:text-lg font-medium text-gray-400 mb-1">Email</div>
+            <!-- Input field for editing email -->
+            <div class="relative w-full max-w-72 md:max-w-md lg:max-w-4xl">
+              <input
+                #emailInput
+                class="name truncate text-white block mb-2 dark:text-white text-xl lg:text-2xl font-normal h-sm:text-base appearance-none bg-transparent border-none focus:outline-none text-center pl-4 pr-10"
+                [(ngModel)]="editableUser.email"
+                placeholder="Enter your email"
+              />
+              <!-- Icon -->
+              <svg class="absolute right-2 top-1/2 transform -translate-y-1/2 w-6 h-6 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10 3xl:w-12 3xl:h-12 h-sm:w-4 h-sm:h-4 text-gray-200 dark:text-white cursor-pointer pointer-events-none"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="square" stroke-linejoin="round" stroke-width="2"
+                  d="M7 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h1m4-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.441 1.559a1.907 1.907 0 0 1 0 2.698l-6.069 6.069L10 19l.674-3.372 6.07-6.07a1.907 1.907 0 0 1 2.697 0Z"/>
+              </svg>
+            </div>
           </div>
         </div>
+        <!-- Component for editing profile status with statusChange event binding -->
         <app-profile-status 
           class="my-2 sm:my-1 md:my-2 lg:my-3 xl:my-4 2xl:my-5 3xl:my-6 h-sm:my-1" 
           [status]="editableUser.status" 
           (statusChange)="editableUser.status = $event">
         </app-profile-status>      
       </div>
+      <!-- Fixed action buttons at the bottom of the screen -->
       <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between mx-4 h-sm:p-2">
+        <!-- Cancel button component with 'Cancel' text, 'cancel' variant, and 'large' size -->
         <app-action-button [ButtonText]="'Cancel'" [Variant]="'cancel'" [Size]="'large'"></app-action-button>
+        <!-- Save changes button component triggering onSaveChanges method with 'Save Changes' text, 'confirm' variant, and 'large' size -->
         <app-action-button (click)="onSaveChanges($event)" [ButtonText]="'Save Changes'" [Variant]="'confirm'" [Size]="'large'"></app-action-button>
       </div>
     </div>

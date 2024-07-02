@@ -256,7 +256,7 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
   @Action(FavoriteActions.Add)
   addFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Add) {
     const state = getState();
-    const myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
+    const myUser: User = { ...state.myUser }; 
     myUser.favorites = [userId, ...myUser.favorites];
     patchState({
       myUser: myUser,
