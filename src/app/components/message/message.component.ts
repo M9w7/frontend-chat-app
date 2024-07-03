@@ -1,63 +1,47 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { Message, MessageGroup } from 'src/app/models/message.model';
-import { Select, Store } from '@ngxs/store';
-import { Observable, Subject, distinctUntilChanged, filter, map, takeUntil } from 'rxjs';
-import { MessageState } from 'src/app/states/message/message.state';
-import { MessageImageComponent } from '../message-image/message-image.component';
-import { DatePipe } from '@angular/common';
-import { AvatarComponent } from '../avatar/avatar.component';
+// Angular imports
+import { AsyncPipe, DatePipe } from "@angular/common";
+import { Component, Input, OnInit } from "@angular/core";
 
+// State Management
+import { Store } from "@ngxs/store";
+import { Observable, Subject } from "rxjs";
+import { MessageState } from "src/app/states/message/message.state";
 
+// Custom Components
+import { MessageImageComponent } from "../message-image/message-image.component";
+import { AvatarComponent } from "../avatar/avatar.component";
+
+// Models
+import { MessageGroup } from "src/app/models/message.model";
 
 @Component({
-  selector: 'app-message',
-  standalone: true,
-  imports: [DatePipe, MessageImageComponent, AvatarComponent],
-  templateUrl: './message.component.html',
-  styleUrl: './message.component.css',
+	selector: "app-message",
+	standalone: true,
+	imports: [DatePipe, MessageImageComponent, AvatarComponent, AsyncPipe],
+	templateUrl: "./message.component.html",
+	styleUrl: "./message.component.css",
 })
 export class MessageComponent implements OnInit {
-  @Select(MessageState.getAllMessages) messageGroups$: Observable<{[groupId: string]: MessageGroup}> | undefined;
-  private destroy$: Subject<boolean> = new Subject<boolean>();
-  
-  @Input() GroupId: string = "";
-  @Input() UserName: string | undefined;
-  @Input() AvatarUrl: string | undefined;
+	private destroy$: Subject<boolean> = new Subject<boolean>();
 
-  public groupId: string = "";
-  public msgId: string = "";
-  public messageGroup: MessageGroup = {} as MessageGroup;
-  public messages: Message[] = [];
-  public username: string | undefined;
-  public avatarUrl: string | undefined;
-  
-  constructor(private store: Store) {}
+	// Define inputs from parent component
+	@Input() GroupId: string = "";
+	@Input() UserName: string | undefined = "";
+	@Input() AvatarUrl: string | undefined = "";
 
-  ngOnInit(): void {
-    this.groupId = this.GroupId
-    this.username = this.UserName;
-    this.avatarUrl = this.AvatarUrl;
-    
-    
-    this.messageGroups$!
-    .pipe(
-      map(messageGroups => messageGroups[this.groupId]),
-      distinctUntilChanged(),
-      filter(messageGroup => !!messageGroup),
-      takeUntil(this.destroy$)
-    )
-    .subscribe((messageGroup: MessageGroup) => {
-      this.messageGroup = messageGroup;
-      this.messages = [];
-      for (let message of this.messageGroup.messages) {
-        this.messages.push(message)      
-      }    
-    });
-  }
+	// Define Variable for the message group if a single instance from this comnponent
+	messageGroup$: Observable<MessageGroup | undefined> = {} as Observable<MessageGroup>;
 
-  ngOnDestory(): void {
-    this.destroy$.next(true);
-    this.destroy$.unsubscribe();
-  }
+	constructor(private store: Store) {}
 
+	ngOnInit(): void {
+		// When initialized subscribe to the state and call a selector function that returns a single messagegroup for this very instance by the group id, passed in from the parent component
+		this.messageGroup$ = this.store.select(MessageState.getMessageGroupById(this.GroupId));
+	}
+
+	ngOnDestory(): void {
+		// When the component is no longer used, desubscribe from the state
+		this.destroy$.next(true);
+		this.destroy$.unsubscribe();
+	}
 }

@@ -1,15 +1,23 @@
-<div class="grid gap-4 mt-2.5" [class]="imageUrls.length > 1 ? 'grid-cols-2': 'grid-cols-1'">
-    @for (imageUrl of imageUrls; track imageUrl; let i = $index) {
-        <div class="group relative">
-            @if (imageUrls.length > 4 && i === 3) {
-                <button class="absolute w-full h-full bg-gray-900/90 hover:bg-gray-900/50 transition-all duration-300 rounded-xl flex items-center justify-center">
-                    <span class="text-xl font-medium text-white">+{{imageUrls.length - 4}}</span>
-                  </button>
-            }
-            @if (i < 4) {
-                <div class="absolute w-full h-full bg-gray-900/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl flex items-center justify-center">
-                </div>
-                <img src="{{ imageUrl }}" class="rounded-xl max-h-72" />
-            }
-        </div>
-    }
+<!-- This component is currently not in use -->
+<!-- We decided that we will not support images -->
+<!-- But in the first weeks of development i already prepared the component to also show images in a chat, so it is still included -->
+
+<!-- Based on the number of passed in images as input from the parent component message.component, decide if we have a grid with only one column or if we have at least two image, a grid with 2 columns -->
+<div class="mt-2.5 grid gap-4" [class]="imageUrls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'">
+	<!-- Show every image in the grid -->
+	@for (imageUrl of imageUrls; track imageUrl; let i = $index) {
+		<div class="group relative">
+			<!-- If we have more than 4 images and we are already displaying 4, add a button to the last image. This would have shown a separate view of alle images sent. Like it's the case in whats'app -->
+			@if (imageUrls.length > 4 && i === 3) {
+				<button class="absolute flex h-full w-full items-center justify-center rounded-xl bg-gray-900/90 transition-all duration-300 hover:bg-gray-900/50">
+					<span class="text-xl font-medium text-white">+{{ imageUrls.length - 4 }}</span>
+				</button>
+			}
+			<!--Just show the image -->
+			@if (i < 4) {
+				<div class="absolute flex h-full w-full items-center justify-center rounded-xl bg-gray-900/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+				<img src="{{ imageUrl }}" class="max-h-72 rounded-xl" />
+			}
+		</div>
+	}
+</div>
