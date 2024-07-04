@@ -23,12 +23,14 @@ showFooter: boolean;
 avatarUrl: string;
 startTimestamp: Date;
 endTimestamp: Date;
+displayBadge?: Boolean;
 } 
 
 export function createMessageGroup(
 myUserId: string,
 groupId: string,
-message: Message
+message: Message,
+displayBadge: Boolean
 ): MessageGroup {
 return {
   groupId: `${groupId}`,
@@ -39,6 +41,7 @@ return {
   // footerType: message.senderId === myUserId ? "sending" : null,
   avatarUrl: message.senderId !== myUserId ? `./../../../assets/avatars/${message.senderId}` : "",
   startTimestamp: message.timestamp,
-  endTimestamp: message.timestamp
+  endTimestamp: message.timestamp,
+  displayBadge: displayBadge
 };
 }
