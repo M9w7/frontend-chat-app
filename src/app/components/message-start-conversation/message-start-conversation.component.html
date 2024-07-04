@@ -1,11 +1,17 @@
+<!-- Display a center message box with dark background at the top of the chat -->
 <div class="flex items-center justify-center">
-     <div class="flex flex-col w-full max-w-[380px] p-4 border-color-3 bg-color-5 rounded-xl">
-         <p class="text-base font-normal py-2.5 text-color-3 ">Hey
-          <span class="text-color-2 font-semibold">{{ me }} 👋</span>
-         </p>
-         <p class="text-base font-normal py-2.5 text-color-3 ">To start a new conversation with 
-          <span class="text-color-2 font-semibold">{{ friend }}</span>
-          <span class="text-base font-normal py-2.5 text-color-3">, just write a message and sent it</span>
-         </p>
-     </div>
- </div>
+	<!-- Use a maximum of 380px and a dark background-->
+	<div class="flex w-full max-w-[380px] flex-col rounded-xl border-color-3 bg-color-5 p-4">
+		<p class="py-2.5 text-base font-normal text-color-3">
+			Hey
+			<!-- Pass in the logged in username from the .ts file -->
+			<span class="font-semibold text-color-2">{{ me }} 👋</span>
+		</p>
+		<p class="py-2.5 text-base font-normal text-color-3">
+			To start a new conversation
+			<!-- Pass in the selected users name -->
+			<span class="font-semibold text-color-2">{{ friend }}</span>
+			<span class="py-2.5 text-base font-normal text-color-3">, just write a message and send it</span>
+		</p>
+	</div>
+</div>

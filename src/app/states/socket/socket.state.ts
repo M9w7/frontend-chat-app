@@ -211,7 +211,7 @@ export class SocketState {
 
     @Action(MessageEventActions.Sent)
     sent(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
-        const message = this.store.selectSnapshot(MessageState.getMessageById)(payload.messageId!)
+        const message = this.store.selectSnapshot(MessageState.getMessageById(payload.messageId!))
         if (message) {
             setTimeout(() => {
             let updatedMessage: Message = { ...message, sendingState: "sent" };

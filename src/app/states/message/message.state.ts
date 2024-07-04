@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Action, Selector, State, StateContext, Store } from '@ngxs/store';
+import { Action, Selector, State, StateContext, Store, createSelector } from '@ngxs/store';
 import { MessageService } from 'src/app/services/message.service';
 import { Message, MessageGroup, Messages, createMessageGroup } from 'src/app/models/message.model';
 import _, { Dictionary, get } from 'lodash';
@@ -130,23 +130,34 @@ export class MessageState {
     return state.lastMessageId;
   }
 
-  @Selector([MessageState])
-  static getMessageGroupById(
-    state: MessageStateModel
-  ): (groupId: string) => MessageGroup | undefined {
-    return (groupId: string) => state.messageGroups?.[groupId];
+  // @Selector([MessageState])
+  // static getMessageGroupById(
+  //   state: MessageStateModel
+  // ): (groupId: string) => MessageGroup | undefined {
+  //   return (groupId: string) => state.messageGroups?.[groupId];
+  // }
+  static getMessageGroupById(groupId: string) {
+    return createSelector([MessageState], (state: MessageStateModel): MessageGroup | undefined => {
+      return state.messageGroups?.[groupId]
+    })
   }
 
-  @Selector([MessageState])
-  static getMessageById(
-    state: MessageStateModel
-  ): (messageId: string) => Message | undefined {
-    return (messageId: string) => {
+  // @Selector([MessageState])
+  // static getMessageById(
+  //   state: MessageStateModel
+  // ): (messageId: string) => Message | undefined {
+  //   return (messageId: string) => {
+  //     const groupId = state.messageIndex[messageId];
+  //     return state.messageGroups?.[groupId]?.messages.find(
+  //       (msg: Message) => msg.messageId === messageId
+  //     );
+  //   };
+  // }
+  static getMessageById(messageId: string) {
+    return createSelector([MessageState], (state: MessageStateModel): Message | undefined => {
       const groupId = state.messageIndex[messageId];
-      return state.messageGroups?.[groupId]?.messages.find(
-        (msg: Message) => msg.messageId === messageId
-      );
-    };
+      return state.messageGroups?.[groupId]?.messages.find(msg => msg.messageId === messageId);
+    });
   }
 
   private handleMessage(ctx: StateContext<MessageStateModel>, myId: string, message: Message) {
