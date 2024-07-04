@@ -5,6 +5,7 @@ import { Message, MessageGroup, Messages, createMessageGroup } from 'src/app/mod
 import _, { Dictionary, get } from 'lodash';
 import { UserState } from '../user/user.state';
 import { MessageActions } from './message.actions';
+import { isSameDay } from 'date-fns';
 
 export type MessageStateModel = {
   messageGroups: { [groupId: string]: MessageGroup };
@@ -111,6 +112,11 @@ export class MessageState {
   }
 
   @Selector([MessageState])
+  static getAllMessageGroupsAsArray(state: MessageStateModel): MessageGroup[] {
+    return Object.values(state.messageGroups)
+  }
+
+  @Selector([MessageState])
   static getLastMessageGroup(state: MessageStateModel): MessageGroup | null {
     if (!state.messageGroups) {
       return null;
@@ -130,29 +136,12 @@ export class MessageState {
     return state.lastMessageId;
   }
 
-  // @Selector([MessageState])
-  // static getMessageGroupById(
-  //   state: MessageStateModel
-  // ): (groupId: string) => MessageGroup | undefined {
-  //   return (groupId: string) => state.messageGroups?.[groupId];
-  // }
   static getMessageGroupById(groupId: string) {
     return createSelector([MessageState], (state: MessageStateModel): MessageGroup | undefined => {
       return state.messageGroups?.[groupId]
     })
   }
 
-  // @Selector([MessageState])
-  // static getMessageById(
-  //   state: MessageStateModel
-  // ): (messageId: string) => Message | undefined {
-  //   return (messageId: string) => {
-  //     const groupId = state.messageIndex[messageId];
-  //     return state.messageGroups?.[groupId]?.messages.find(
-  //       (msg: Message) => msg.messageId === messageId
-  //     );
-  //   };
-  // }
   static getMessageById(messageId: string) {
     return createSelector([MessageState], (state: MessageStateModel): Message | undefined => {
       const groupId = state.messageIndex[messageId];
@@ -171,7 +160,8 @@ export class MessageState {
 
     if (!state.messageGroups || !lastGroup) {
       // Erstellt die erste Message-Gruppe
-      this.createNewGroup(ctx, state, myId, '0', message);
+      const displayBadge: Boolean = true
+      this.createNewGroup(ctx, state, myId, '0', message, displayBadge);
     } else {
       const timestamp: Date = new Date(message.timestamp);
       const previousTimestamp: Date = new Date(lastGroup.endTimestamp);
@@ -179,13 +169,15 @@ export class MessageState {
         (timestamp.getTime() - previousTimestamp.getTime()) / (1000 * 60)
       );
 
+      const displayBadge: Boolean = !this.areDatesOnTheSameDay(timestamp, previousTimestamp)
+
       if (timeDiff < 2 && message.senderId === lastGroup.messages[0].senderId) {
         // Fügt die Nachricht zur letzten Gruppe hinzu
-        this.updateLastGroup(ctx, state, lastGroupId, lastGroup, message);
+        this.updateLastGroup(ctx, state, lastGroupId, lastGroup, message, displayBadge);
       } else {
         // Erstellt eine neue Gruppe
         const newGroupId = (parseInt(lastGroupId) + 1).toString();
-        this.createNewGroup(ctx, state, myId, newGroupId, message);
+        this.createNewGroup(ctx, state, myId, newGroupId, message, displayBadge);
       }
     }
   }
@@ -195,9 +187,10 @@ export class MessageState {
     state: MessageStateModel,
     myId: string,
     groupId: string,
-    payload: Message
+    payload: Message,
+    displayBadge: Boolean
   ) {
-    const newGroup = createMessageGroup(myId, groupId, payload);
+    const newGroup = createMessageGroup(myId, groupId, payload, displayBadge);
     ctx.patchState({
       messageGroups: { ...state.messageGroups, [groupId]: newGroup },
       messageIndex: { ...state.messageIndex, [payload.messageId]: groupId },
@@ -210,12 +203,14 @@ export class MessageState {
     state: MessageStateModel,
     lastGroupId: string,
     lastGroup: MessageGroup,
-    payload: Message
+    payload: Message,
+    displayBadge: Boolean
   ) {
     let updatedLastGroup = {
       ...lastGroup,
       messages: [...lastGroup.messages, payload],
       endTimestamp: payload.timestamp,
+      displayBadge: displayBadge
     };
     ctx.patchState({
       messageGroups: {
@@ -225,5 +220,16 @@ export class MessageState {
       messageIndex: { ...state.messageIndex, [payload.messageId]: lastGroupId },
       lastMessageId: payload.messageId,
     });
+  }
+
+  /**
+ * Checks if two provided dates are from the same day or not
+ * 
+ * @param date1 First Date
+ * @param date2 Second Date
+ * @returns `true`, if both dates are from the same day, else `false`.
+ */
+  private areDatesOnTheSameDay(date1: Date, date2: Date): boolean {
+    return isSameDay(date1, date2);
   }
 }
