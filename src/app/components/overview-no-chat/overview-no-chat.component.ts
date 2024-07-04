@@ -14,11 +14,16 @@ export class OverviewNoChatComponent {
 
 	constructor(private router: Router) {}
 
+	// Function that navigates the user to the search site
+	// It is linked to the button in the form
 	public navigateToFriends() {
 		this.router.navigate(["/friends"]);
 	}
 
 	ngOnInit() {
+		// hideForm is used just as a timeout funciton to hide the form
+		// Because due to the async processes, the parent page component overview has no chats in the first second, until data is fetched from the database
+		// This threshold prevents the form to always show up during the loading process
 		setTimeout(() => {
 			this.hideForm = false;
 		}, 50);

@@ -16,6 +16,7 @@ export class OverviewNoFriendsComponent {
 		private store: Store,
 	) {}
 
+	// Navigate to the friends search page and close the modal
 	public navigateToFriends() {
 		this.store.dispatch(new CloseFavoritModal());
 		this.router.navigate(["/friends"]);
