@@ -216,11 +216,11 @@ fetchSearchResults({ patchState }: StateContext<UserStateModel>, { query }: Sear
     })
   );
 }
-  @Action(UserActions.ToDataBase)
-  toDataBase({ getState }: StateContext<UserStateModel>) {
-    const state = getState();
-    console.log("Sending to database", state.myUser);
-  }
+  // @Action(UserActions.ToDataBase)
+  // toDataBase({ getState }: StateContext<UserStateModel>) {
+  //   const state = getState();
+  //   console.log("Sending to database", state.myUser);
+  // }
 
   @Action(UserActions.SelectFriend)
   async selectFriend(ctx: StateContext<UserStateModel>, { payload }: UserActions.SelectFriend) {

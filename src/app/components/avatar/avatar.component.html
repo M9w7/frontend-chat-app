@@ -33,12 +33,10 @@
 <!-- The size can be chosen via input parameter -->
 @if (avatarUrl) {
 	<img class="rounded-full" [ngClass]="sizeClass" [src]="avatarUrl" alt="Rounded avatar" />
-
 } @else if (userInitials) {
 	<div class="relative inline-flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass]">
 		<span class="font-medium" [ngClass]="[initialsColor, initialSize]">{{ userInitials }}</span>
 	</div>
-
 } @else {
 	<div class="relative flex items-center justify-center overflow-hidden rounded-full" [ngClass]="[initialBackgroundColor, sizeClass, svgPadding]">
 		<svg class="absolute" [ngClass]="[initialBackgroundColor, svgSize]" fill="white" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
