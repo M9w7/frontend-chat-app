@@ -1,10 +1,20 @@
+/* Define the animation itself */
 @keyframes shake {
-    0% { transform: rotate(0deg); }
-    50% { transform: rotate(-1deg); }
-    100% { transform: rotate(1deg); }
+	0% {
+		transform: rotate(0deg);
+	}
+	50% {
+		transform: rotate(-1deg);
+	}
+	100% {
+		transform: rotate(1deg);
+	}
 }
 
+/* Referencing the class of the avatar components
+    This will trigger a shaking animation that goes for 0.6 seconds
+*/
 .shake-on-load {
-animation: shake 0.3s;
-animation-iteration-count: 2;
+	animation: shake 0.3s;
+	animation-iteration-count: 2;
 }

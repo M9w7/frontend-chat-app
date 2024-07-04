@@ -1,23 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { ProfileButtonComponent as ProfileButtonComponent } from './profile-avatar.component';
+import { ProfileButtonComponent as ProfileButtonComponent } from "./profile-avatar.component";
 
-describe('ProfileAvatarComponent', () => {
-  let component: ProfileAvatarComponent;
-  let fixture: ComponentFixture<ProfileAvatarComponent>;
+describe("ProfileAvatarComponent", () => {
+	let component: ProfileAvatarComponent;
+	let fixture: ComponentFixture<ProfileAvatarComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ProfileAvatarComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(ProfileAvatarComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [ProfileAvatarComponent],
+		}).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+		fixture = TestBed.createComponent(ProfileAvatarComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
+
+	it("should create", () => {
+		expect(component).toBeTruthy();
+	});
 });

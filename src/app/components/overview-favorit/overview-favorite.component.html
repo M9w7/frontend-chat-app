@@ -1,34 +1,32 @@
-@if(last) {
-    
-    <div id="{{index}}" class="blockCard shake-on-load w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5">  
-        <div class="flex flex-col items-center justify-center">
-            <button (click)="toogleModal()" class="flex w-12 h-12 ring-2 ring-color-2/20 hover:bg-primary-3 hover:ring-primary-3 rounded-full items-center justify-center" type="button">
-                <svg class="w-8 h-8  text-primary-1 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
-                </svg>
-            </button>
-            <div class="flex items-center text-pretty text-center justify-items-center mt-2">
-                <span class="text-sm lg:text-base font-medium text-onSurface text-nowrap overflow-hidden max-w-16">Add</span>
-            </div>
-        </div>
-    </div>
+@if (!Last) {
+	<!-- First check if this will be a regular Favorite Card, that shows a friend -->
+	<!-- Double check, that we have data -->
+	@if (Favorit) {
+		<!-- Show the card with a little shaking animation, to demonstrate the user, that it is interactive -->
+		<div id="{{ Index }}" class="dragCard shake-on-load h-fit w-24 rounded-2xl border-2 border-color-5 bg-color-5 p-4 hover:border-2 hover:border-primary-3/60">
+			<div class="flex flex-col items-center justify-center">
+				<!-- Show the avatar component in the center -->
+				<app-avatar [AvatarUrl]="Favorit.avatar" [UserName]="Favorit.username" [Size]="'base'"></app-avatar>
+				<!-- Below it show the shortened username of the favorite -->
+				<div class="mt-2 flex items-center justify-items-center text-pretty text-center">
+					<span class="max-w-16 overflow-hidden text-ellipsis text-sm font-medium text-onSurface lg:text-base">{{ getShortName(Favorit.username) }}</span>
+				</div>
+			</div>
+		</div>
+	}
+
+} @else {
+	<!-- When this will be the last favorite Card, -->
+	<div id="{{ Index }}" class="blockCard shake-on-load h-fit w-24 rounded-2xl border-2 border-color-5 bg-color-5 p-4">
+		<div class="flex flex-col items-center justify-center">
+			<button (click)="toogleModal()" class="flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-color-2/20 hover:bg-primary-3 hover:ring-primary-3" type="button">
+				<svg class="h-8 w-8 text-primary-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+					<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5" />
+				</svg>
+			</button>
+			<div class="mt-2 flex items-center justify-items-center text-pretty text-center">
+				<span class="max-w-16 overflow-hidden text-nowrap text-sm font-medium text-onSurface lg:text-base">Add</span>
+			</div>
+		</div>
+	</div>
 }
-
-@else{
-    @if(favorite) {
-        <div id="{{index}}" class="dragCard shake-on-load w-24 h-fit rounded-2xl bg-color-5 p-4 border-2 border-color-5 hover:border-primary-3/60 hover:border-2 ">  
-            <div class="flex flex-col items-center justify-center">
-                <app-avatar [AvatarUrl]="favorite.avatar" [UserName]="favorite.username" [Size]="'base'"></app-avatar>
-                <div class="flex items-center text-pretty text-center justify-items-center mt-2">
-                    <span class="text-sm lg:text-base font-medium text-onSurface text-ellipsis overflow-hidden max-w-16">{{ getShortName(favorite.username) }}</span>
-                </div>
-            </div>
-        </div>
-    }
-}
-
-
-
-
-
-  

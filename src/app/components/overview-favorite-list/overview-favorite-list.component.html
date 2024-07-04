@@ -1,30 +1,26 @@
-
-<div class="scroll-container flex items-center relative">
-    <div id="favorite-row" class="overview-favorite-list flex flex-row overflow-x-auto pr-4 mt-2 items-end">
-        <div id="sortable-list" class="flex flex-row"> 
-            @for (favorite of favorites$ | async ; track favorite; let i = $index) {
-                <!-- <div class="ml-4 my-4" draggable="true" (dragstart)="dragStart($event, favorite)" (dragover)="dragOver($event)" (drop)="drop($event, favorite)" (dragenter)="dragEnter($event, favorite)"> -->
-                <div class="ml-4 my-4 group">
-                    <div class="flex flex-row-reverse translate-y-4 translate-x-2" (click)="deleteFavorite(i)">
-                        <svg class="hidden-svg w-5 h-5 rounded-full bg-color-5 hover:text-error-3 text-color-3 group-hover:visible" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                            <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm5.757-1a1 1 0 1 0 0 2h8.486a1 1 0 1 0 0-2H7.757Z" clip-rule="evenodd"/>
-                        </svg>  
-                    </div>
-                    <button (click)="showChat(favorite)">
-                        <app-overview-favorite [Favorit]="favorite"></app-overview-favorite>
-                    </button>
-                </div>
-            }
-        </div>
-        
-        <div class="ml-4 my-4">
-            <app-overview-favorite [Last]="true"></app-overview-favorite>
-        </div>
-    </div>
-    <!-- <button type="button" class="absolute right-0 bottom-0 mb-10 mr-4 w-16 h-16 bg-secondary-3/90 text-secondary-1 hover:bg-secondary-3 hover:ring-secondary-3 font-medium rounded-full text-base p-2.5 text-center inline-flex items-center z-10">
-        <svg class="size-8" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
-        </svg>
-        <span class="sr-only">Go back</span>
-    </button> -->
+<div class="scroll-container relative flex items-center">
+	<div id="favorite-row" class="overview-favorite-list mt-2 flex flex-row items-end overflow-x-auto pr-4">
+		<!-- Define here the container, which will be initialized as a Sortable object in the .ts file  -->
+		<div id="sortable-list" class="flex flex-row">
+			<!-- Async inject the favortes from the state -->
+			@for (favorite of favorites$ | async; track favorite; let i = $index) {
+				<div class="group my-4 ml-4">
+					<!-- Delete Favorite Button, that shows when card is hovered -->
+					<div class="flex translate-x-2 translate-y-4 flex-row-reverse" (click)="deleteFavorite(i)">
+						<svg class="hidden-svg h-5 w-5 rounded-full bg-color-5 text-color-3 hover:text-error-3 group-hover:visible" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+							<path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm5.757-1a1 1 0 1 0 0 2h8.486a1 1 0 1 0 0-2H7.757Z" clip-rule="evenodd" />
+						</svg>
+					</div>
+					<!-- Every card is a button, that navigates the user to the corresponding conversation  -->
+					<button (click)="showChat(favorite)">
+						<app-overview-favorite [Favorit]="favorite"></app-overview-favorite>
+					</button>
+				</div>
+			}
+		</div>
+		<!-- After all Favorites have been loaded, show the Add Favorite Card by setting Last = true -->
+		<div class="my-4 ml-4">
+			<app-overview-favorite [Last]="true"></app-overview-favorite>
+		</div>
+	</div>
 </div>
