@@ -1,3 +1,5 @@
+<!-- HideForm here defines if the form is hidden or not -->
+<!-- For a more detailed explanation look into .ts -->
 <div class="relative w-full max-w-md p-4" [class]="{ hidden: hideForm }">
 	<div class="relative rounded-xl bg-surface">
 		<div class="flex h-full flex-col p-6 text-center md:p-5">
@@ -8,6 +10,8 @@
 
 			<p class="mb-2 text-base font-normal text-color-3 dark:text-gray-400">You don't have any chats yet.</p>
 			<p class="mb-5 text-base font-normal text-color-3 dark:text-gray-400">Follow this link and search for friends by their username or email address.</p>
+
+			<!-- This button is linked to the search, so the user is encouraged to directly go to the search page -->
 			<button type="button" (click)="navigateToFriends()" class="inline-flex min-w-24 items-center justify-center rounded-xl bg-primary-3 px-5 py-2.5 text-center text-base font-medium text-white hover:bg-primary-3/80">
 				Search for a new chat
 				<svg class="ms-2 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">

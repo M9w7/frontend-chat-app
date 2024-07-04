@@ -3,7 +3,7 @@ import { AsyncPipe } from "@angular/common";
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 
-// Models 
+// Models
 import { Friend } from "src/app/models/user.model";
 import { Chat } from "src/app/models/chat.model";
 
@@ -39,7 +39,6 @@ export class OverviewFavoriteListComponent {
 
 	private destroy$ = new Subject<void>();
 
-
 	constructor(
 		private store: Store,
 		private router: Router,
@@ -49,9 +48,9 @@ export class OverviewFavoriteListComponent {
 		// Initialize the Sortable Object and define some settings
 		this.sortableList = document.getElementById("sortable-list") as HTMLElement;
 		this.favoritSortable = new Sortable(this.sortableList, {
-			// Define how long the chaning animation should take. Here we have a quick animation with 150 ms 
+			// Define how long the chaning animation should take. Here we have a quick animation with 150 ms
 			animation: 150,
-			
+
 			// Here we can increase the tolerance, when the cards react to dragging
 			// We currently have the problem, that on mobile direct scrolling to left and right proves to be a challenge
 			// We used these parameters to increase the treshold
