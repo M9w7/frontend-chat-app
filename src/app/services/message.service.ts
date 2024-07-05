@@ -1,32 +1,30 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Message } from '../models/message.model';
-import { messagesDemo } from '../data/demo/messages';
-import { environment } from '@environments/environment';
+import { HttpClient } from "@angular/common/http";
+import { Injectable } from "@angular/core";
+import { Message } from "../models/message.model";
+import { messagesDemo } from "../data/demo/messages";
+import { environment } from "@environments/environment";
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: "root",
 })
 export class MessageService {
+	private apiUrl = `${environment.backendUrl}/api/messages`;
 
-  private apiUrl = `${environment.backendUrl}/api/messages`;
+	constructor(private httpClient: HttpClient) {}
 
-  constructor(private httpClient: HttpClient) { }
+	async getChatMessages(chatId: string): Promise<Message[]> {
+		const myHeaders = new Headers();
+		myHeaders.append("accept", "application/json");
 
-  async getChatMessages(chatId: string): Promise<Message[]> {
-    const myHeaders = new Headers();
-    myHeaders.append("accept", "application/json");
+		const requestOptions: RequestInit = {
+			method: "GET",
+			headers: myHeaders,
+		};
 
-    const requestOptions: RequestInit = {
-      method: "GET",
-      headers: myHeaders,
-    };
-
-    const response = await fetch(`${this.apiUrl}/${chatId}`, requestOptions);
-    if (!response.ok) {
-      throw new Error('Failed to fetch user chats');
-    }
-    return await response.json();
-  }
-
+		const response = await fetch(`${this.apiUrl}/${chatId}`, requestOptions);
+		if (!response.ok) {
+			throw new Error("Failed to fetch user chats");
+		}
+		return await response.json();
+	}
 }

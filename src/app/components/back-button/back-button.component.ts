@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 import { Store } from "@ngxs/store";
-import { Chats } from "src/app/states/chat/chat.actions";
+import { ChatActions } from "src/app/states/chat/chat.actions";
 
 @Component({
 	selector: "app-back-button",
@@ -18,6 +18,6 @@ export class BackButtonComponent {
 
 	goBack() {
 		this.router.navigate(["/overview"]);
-		this.store.dispatch(new Chats.Select(""));
+		this.store.dispatch(new ChatActions.Select(""));
 	}
 }

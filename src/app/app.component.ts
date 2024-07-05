@@ -3,14 +3,10 @@ import { RouterOutlet } from '@angular/router';
 import { initFlowbite } from 'flowbite';
 import { AuthService } from '@auth0/auth0-angular';
 import { CommonModule } from '@angular/common';
-import { ChatService } from './services/chat.service';
-
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { UserActions } from './states/user/user.actions';
-import { Chats as ChatActions } from './states/chat/chat.actions';
-import { User } from './models/user.model';
 import { SocketActions } from './states/socket/socket.actions';
 
 
@@ -34,18 +30,7 @@ export class AppComponent {
     this.store.dispatch(new UserActions.FetchMyUser());
     this.store.dispatch(new UserActions.FetchMyFriends());
 
-    // this.store.select(state => state.user.myUser).subscribe((user: User) => {
-    //   if (user.userId) {
-    //     // this.store.dispatch(new UserActions.FetchMyFriends)
-    //     this.store.dispatch(new ChatActions.Get());
-    //   }
-    // });
 }
-  
-  ngAfterViewInit() {
-    // initFlowbite();
-  }
-
 
   getObjectKeys(obj: any): string[] {
     return Object.keys(obj);

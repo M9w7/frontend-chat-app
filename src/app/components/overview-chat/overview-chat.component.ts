@@ -12,7 +12,7 @@ import { ShowDeleteModal } from "src/app/states/component/component.action";
 
 // State Management
 import { Store } from "@ngxs/store";
-import { Chats as ChatActions } from "src/app/states/chat/chat.actions";
+import { ChatActions } from "src/app/states/chat/chat.actions";
 import { UserState } from "src/app/states/user/user.state";
 import { UserActions } from "src/app/states/user/user.actions";
 import { UserService } from "src/app/services/user.service";

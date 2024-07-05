@@ -14,7 +14,7 @@ import { UserState } from "src/app/states/user/user.state";
 import { ChatState } from "src/app/states/chat/chat.state";
 import { MessageEventActions } from "src/app/states/socket/socket.actions";
 import { MessageActions } from "src/app/states/message/message.actions";
-import { Chats } from "src/app/states/chat/chat.actions";
+import { ChatActions } from "src/app/states/chat/chat.actions";
 import { UserActions } from "src/app/states/user/user.actions";
 
 // Service
@@ -127,7 +127,7 @@ export class ConversationComponent {
 		this.destroy$.next(true);
 		this.destroy$.unsubscribe();
 		this.store.dispatch(new MessageActions.Clear());
-		this.store.dispatch(new Chats.Clear());
+		this.store.dispatch(new ChatActions.Clear());
 		this.store.dispatch(new UserActions.ClearSelectedFriend());
 	}
 
