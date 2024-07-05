@@ -13,7 +13,7 @@ import { Store } from "@ngxs/store";
 import { UserState } from "src/app/states/user/user.state";
 import { FavoriteActions, UserActions } from "src/app/states/user/user.actions";
 import { ShowToast } from "src/app/states/component/component.action";
-import { Chats } from "src/app/states/chat/chat.actions";
+import { ChatActions } from "src/app/states/chat/chat.actions";
 import { ChatState } from "src/app/states/chat/chat.state";
 
 // Custom Components
@@ -119,7 +119,7 @@ export class OverviewFavoriteListComponent {
 		// Dispatch the selected friend to the state, so components from the conversation page know which favorte was selected
 		this.store.dispatch(new UserActions.SelectFriend({ userId: favorite.userId, friend: null }));
 		// Get the Chat from the selected favorite
-		const selectedChat: Chat | undefined = this.store.selectSnapshot(ChatState.getChatByParticipantIds)([favorite.userId, this.store.selectSnapshot(UserState.getMyUser).userId]);
+		const selectedChat: Chat | undefined = this.store.selectSnapshot(ChatState.getChatByParticipantIds([favorite.userId, this.store.selectSnapshot(UserState.getMyUser).userId]));
 		let chatId: string | null = null;
 
 		// If we have an existing conversation, get the id of the chat
@@ -137,7 +137,7 @@ export class OverviewFavoriteListComponent {
 		}
 
 		// Finally select the chat and navigate the user to the conversation page
-		this.store.dispatch(new Chats.Select(chatId));
+		this.store.dispatch(new ChatActions.Select(chatId));
 		this.router.navigate(["/chat"]);
 	}
 }

@@ -1,244 +1,268 @@
-import { Injectable } from '@angular/core';
-import { State, Action, StateContext, Store, Select, Selector } from '@ngxs/store';
-import { Chat} from '../../models/chat.model';
-import { ChatService } from 'src/app/services/chat.service';
-import { UserState, UserStateModel } from '../user/user.state';
-import _ from 'lodash';
+import { Injectable } from "@angular/core";
+import { State, Action, StateContext, Store, Selector, createSelector } from "@ngxs/store";
+import { Chat } from "../../models/chat.model";
+import { ChatService } from "src/app/services/chat.service";
+import { UserState } from "../user/user.state";
+import _ from "lodash";
 
-import { Chats } from './chat.actions';
-import { append, patch, removeItem, updateItem } from '@ngxs/store/operators';
-import { switchMap, forkJoin, of, catchError, skip } from 'rxjs';
-import { UserService } from 'src/app/services/user.service';
+import { ChatActions } from "./chat.actions";
+import { patch, removeItem } from "@ngxs/store/operators";
+import { switchMap, forkJoin, of, catchError, skip, filter, timeout } from "rxjs";
+import { UserService } from "src/app/services/user.service";
 
+// Define the model for the Chat State
 export type ChatStateModel = {
-  chats: Chat[];
-  chatsToday: Chat[]
-  selectedChat: Chat | null;
-  status: "pending" | "loading" | "success" | "error";
-}
+	chats: Chat[];
+	chatsToday: Chat[];
+	selectedChat: Chat | null;
+	status: "pending" | "loading" | "success" | "error";
+};
 
+// Set default values, the state has when initialized
 const initialState: ChatStateModel = {
-  chats: [],
-  chatsToday: [],
-  selectedChat: null,
-  status: "pending"
-}
+	chats: [],
+	chatsToday: [],
+	selectedChat: null,
+	status: "pending",
+};
 
+// Init the state
 @State<ChatStateModel>({
-  name: 'chat',
-  defaults: initialState
+	name: "chat",
+	defaults: initialState,
 })
 @Injectable()
 export class ChatState {
-  constructor(private userService: UserService, private chatService: ChatService, private store: Store) {}
+	constructor(
+		private userService: UserService,
+		private chatService: ChatService,
+		private store: Store,
+	) {}
 
-  @Action(Chats.Add)
-  async add(ctx: StateContext<ChatStateModel>, { payload }: Chats.Add) {
-    const state = ctx.getState()
-    const newChats = await this.processChats([payload]);
-    const newChat = newChats[0];
-    const chatsToday = [newChat, ...state.chatsToday]
-    ctx.patchState({
-      chatsToday: chatsToday
-    })
-  }
+	/////////////////////////////////// Actions ///////////////////////////////////
+	/**
+	 * Adding a conversation to the today array of chats. It is called, when a older conversation get's a new update,
+	 * or the user starts a new conversation
+	 * @param payload From Actions, a Chat Object is expected
+	 */
+	@Action(ChatActions.Add)
+	async add({ patchState, getState }: StateContext<ChatStateModel>, { payload }: ChatActions.Add) {
+		const state = getState();
+		const newChats = await this.processChats([payload]);
+		const newChat = newChats[0];
+		const chatsToday = [newChat, ...state.chatsToday];
+		patchState({
+			chatsToday: chatsToday,
+		});
+	}
 
-@Action(Chats.Update)
-update(ctx: StateContext<ChatStateModel>, { payload }: Chats.Update) {
-  this.chatService.updateLastMessage(payload.chatId, payload.updatedChat.lastMessage!)
-    .then(async (response: Chat) => {
-      const updatedChat: Chat[] = await this.processChats([response]);
-      ctx.setState(
-        patch<ChatStateModel>({
-          chats: removeItem<Chat>(chat => chat.chatId === payload.chatId),
-          chatsToday: [
-            updatedChat[0],
-            ...ctx.getState().chatsToday.filter(chat => chat.chatId !== payload.chatId)
-          ],
-        })
-      );
-    })
-    .then(() => {
-      ctx.dispatch(new Chats.Success());
-    })
-    .catch((error) => {
-      ctx.dispatch(new Chats.Error(error));
-    });
-}
+	/**
+	 * This function updates a chat when a new message is sent or received
+	 * @param payload From Actions, {updatedChat: Chat, chatId: string} is expected
+	 */
+	@Action(ChatActions.Update)
+	update({ setState, getState, dispatch }: StateContext<ChatStateModel>, { payload }: ChatActions.Update) {
+		this.chatService
+			// Send update to the database
+			.updateLastMessage(payload.chatId, payload.updatedChat.lastMessage!)
+			.then(async (response: Chat) => {
+				// Process the chat to have the defined format
+				const updatedChat: Chat[] = await this.processChats([response]);
+				// Update the chat state with the updated chat
+				setState(
+					patch<ChatStateModel>({
+						chats: removeItem<Chat>((chat) => chat.chatId === payload.chatId),
+						chatsToday: [updatedChat[0], ...getState().chatsToday.filter((chat) => chat.chatId !== payload.chatId)],
+					}),
+				);
+			})
+			// If the update succeeded then dispatch a success message
+			.then(() => {
+				dispatch(new ChatActions.Success());
+			})
+			// Catch errors and dispatch the error
+			.catch((error) => {
+				dispatch(new ChatActions.Error(error));
+			});
+	}
 
-// @Action(Chats.Get)
-// get({ patchState }: StateContext<ChatStateModel>) {
+	/**
+	 * Here we fetch our chats from the database and push them to the state
+	 * The function is executed when the app first loads, and whenever the user goes back to the overview page
+	 */
+	@Action(ChatActions.Get)
+	get({ patchState, dispatch, getState }: StateContext<ChatStateModel>) {
+		patchState({ status: "loading" });
 
-//   patchState({
-//     status: "loading"
-//   });
-  
-//   this.store.select(UserState.getMyUserStatus).subscribe((status: string) => {
-//     if (status === 'success') {
-//       const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-//       this.chatService.getChatsToday(myUserId)
-//       .then(chatsToday => {
-//         return chatsToday = this.processChats(chatsToday);
-//       })
-//       .then(chatsToday => {
-//         patchState({
-//           chatsToday: chatsToday!,
-//         });
-//       })
-//       this.chatService.getOlderChats(myUserId)
-//         .then(chats => {
-//           return this.processChats(chats);
-//         })
-//         .then(processedChats => {
-//           patchState({
-//             chats: processedChats,
-//             status: "success",
-//           });
-//           console.log("Received Chats", processedChats);  
-//         })
-//       .catch((error) => {
-//         console.error(error);
-//         patchState({
-//           status: "error",
-//         });
-//       }); 
-//     }
-//   });
-// }
+		// Subscribe to the user status and wait for it to successfully fetch the user first
+		// Because we need the user id, to fetch the chats
+		this.store
+			.select(UserState.getMyUserStatus)
+			.pipe(
+				// Filter out all update that are not success
+				filter((status: string) => status === "success"),
+				// Fetch both endpoints and return retults
+				switchMap((status: string) => {
+					if (status === "success") {
+						// Once we have the user id, simultaniously fetch both chats for today and older
+						// When the action is successfull, return the values
+						const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+						return forkJoin({
+							chatsToday: this.chatService.getChatsToday(myUserId),
+							olderChats: this.chatService.getOlderChats(myUserId),
+						});
+					}
+					// If something unexpected happens, return empty Arrays
+					return of({ chatsToday: [], olderChats: [] });
+				}),
+				// When the response is not 2xx, then dispatch an error
+				catchError((error) => {
+					console.error(error);
+					patchState({ status: "error" });
+					dispatch(new ChatActions.Error(error));
+					return of({ chatsToday: [], olderChats: [] });
+				}),
+			)
+			// Subscribe to the changes from the fetch
+			.subscribe(async ({ chatsToday, olderChats }) => {
+				// If everything worked as expected then dispatch the results to the state
+				if (chatsToday && olderChats && getState().status !== "error") {
+					patchState({
+						chatsToday: await this.processChats(chatsToday),
+						chats: await this.processChats(olderChats),
+						status: "success",
+					});
+					dispatch(new ChatActions.Success());
+				}
+			});
+	}
 
-@Action(Chats.Get)
-get({ patchState }: StateContext<ChatStateModel>) {
-  patchState({ status: "loading" });
+	/**
+	 * Delete a chat from the state
+	 * @param chatId: Pass in the chat id as a string
+	 */
+	@Action(ChatActions.Delete)
+	delete({ setState }: StateContext<ChatStateModel>, { chatId }: ChatActions.Delete) {
+		setState(
+			// Check for both Today and older if they include the chat with the give id and remove it
+			patch<ChatStateModel>({
+				chatsToday: removeItem<Chat>((chat) => chat.chatId === chatId),
+				chats: removeItem<Chat>((chat) => chat.chatId === chatId),
+			}),
+		);
+	}
 
-  this.store.select(UserState.getMyUserStatus).pipe(
-    switchMap((status: string) => {
-      if (status === 'success') {
-        const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-        return forkJoin({
-          chatsToday: this.chatService.getChatsToday(myUserId),
-          olderChats: this.chatService.getOlderChats(myUserId)
-        });
-      }
-      return of({ chatsToday: [], olderChats: [] }); // Keine Aktion, wenn der Status nicht 'success' ist
-    }),
-    skip(1),
-    catchError(error => {
-      console.error(error);
-      patchState({ status: "error" });
-      return of({ chatsToday: [], olderChats: [] });
-    })
-  ).subscribe(async ({ chatsToday, olderChats }) => {
-    if (chatsToday && olderChats) {
-      patchState({
-        chatsToday: await this.processChats(chatsToday),
-        chats: await this.processChats(olderChats),
-        status: "success"
-      });
+	/**
+	 * Set the selected state globally, so components know which data to fetch and display
+	 * @param chatId: Pass in the chat id of the chat that should be marked as selected
+	 */
+	@Action(ChatActions.Select)
+	selectChat({ patchState, getState }: StateContext<ChatStateModel>, { chatId }: ChatActions.Select) {
+		const state = getState();
+		let chat = state.chatsToday.find((chat) => chat.chatId === chatId);
+		if (!chat) {
+			chat = state.chats.find((chat) => chat.chatId === chatId);
+		}
 
-      // this.store.dispatch(new Chats.Success());
-    }
-  });
-}
+		patchState({
+			selectedChat: chat ? chat : null,
+		});
+	}
 
+	@Action(ChatActions.Clear)
+	clearSelectedChat({ patchState }: StateContext<ChatStateModel>) {
+		patchState({
+			selectedChat: null,
+		});
+	}
 
-private async processChats(chats: Chat[]): Promise<Chat[]> {
-  const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
-  const chatPromises = chats.map(async (chat) => {
-    const friendId = chat.participantIds.find(id => id !== myUserId);
-    let friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
-    if (!friend && friendId) {
-      friend = await this.userService.fetchUserById(myUserId, friendId);
-      console.log("Friend from Endpoint", friend);
-      return { ...chat, friend };
-    } else if (!friend && !friendId) {
-      throw new Error('Friend Id not extracted');
-    }
-    return { ...chat, friend };
-  });
+	/////////////////////////////////// Selectors ///////////////////////////////////
+	@Selector([ChatState])
+	static getChatsToday(state: ChatStateModel): Chat[] {
+		return state.chatsToday;
+	}
 
-  const resolvedChats = await Promise.all(chatPromises);
+	@Selector([ChatState])
+	static getChats(state: ChatStateModel): Chat[] {
+		return state.chats;
+	}
 
-  const sortedChats = _.sortBy(resolvedChats, chat => {
-    return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
-  });
+	@Selector([ChatState])
+	static getSelectedChat(state: ChatStateModel): Chat | null {
+		return state.selectedChat;
+	}
 
-  return sortedChats;
-}
+	/**
+	 * Find and return the chat by a given id
+	 * @param chatId Pass in the id of the chat we want to return
+	 * @returns Chat object or undefined
+	 */
+	static getChatById(chatId: string) {
+		return createSelector([ChatState], (state: ChatStateModel): Chat | undefined => {
+			let chat = state.chatsToday.find((chat) => chat.chatId === chatId);
+			if (!chat) {
+				chat = state.chats.find((chat) => chat.chatId === chatId);
+			}
+			return chat;
+		});
+	}
 
-  @Action(Chats.Delete)
-  delete(ctx: StateContext<ChatStateModel>, { chatId }: Chats.Delete) {
+	/**
+	 * Find and return a chat, by passing in the participants
+	 * @param participantIds Pass in the participants in the chat as a string array
+	 * @returns Chat object or undefined
+	 */
+	static getChatByParticipantIds(participantIds: string[]) {
+		return createSelector([ChatState], (state: ChatStateModel): Chat | undefined => {
+			let chat = state.chatsToday.find((chat) => chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1]));
+			if (!chat) {
+				chat = state.chats.find((chat) => chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1]));
+			}
+			return chat;
+		});
+	}
 
-    ctx.setState(
-      patch<ChatStateModel>({
-        chatsToday: removeItem<Chat>(chat => chat.chatId === chatId),
-        chats: removeItem<Chat>(chat => chat.chatId === chatId)
-      })
-    );
-  }
+	@Selector([ChatState])
+	static getStatus(state: ChatStateModel): string {
+		return state.status;
+	}
 
-  //TODO: Implement Success and Error with the Toast Service
+	/////////////////////////////////// Helper ///////////////////////////////////
+	/**
+	 * This function takes in the array of chats and add the friend attribute to them
+	 * When a friend is not yet added to the user in the database, then fetch the friend manually to always ensure, that the friend object is filled
+	 * @param chats Pass in an Array of Chat objects, to alter for the state
+	 * @returns An array of chats
+	 */
+	private async processChats(chats: Chat[]): Promise<Chat[]> {
+		// Get the userid
+		const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
+		const chatPromises = chats.map(async (chat) => {
+			// Find out the friend id
+			const friendId = chat.participantIds.find((id) => id !== myUserId);
+			// Get the friend object by id from our state
+			let friend = friendId ? this.store.selectSnapshot(UserState.getFriendById)(friendId) : null;
+			// If the friend is not yet included, then fetch him manually
+			if (!friend && friendId) {
+				friend = await this.userService.fetchUserById(myUserId, friendId);
+				// Add the friend to the chat
+				return { ...chat, friend };
+			} else if (!friend && !friendId) {
+				throw new Error("Friend Id not extracted");
+			}
+			// Add the friend
+			return { ...chat, friend };
+		});
 
-  @Action(Chats.Select)
-  selectChat(ctx: StateContext<ChatStateModel>, { chatId }: Chats.Select) {
-    const state = ctx.getState()
-    let chat = state.chatsToday.find(chat => chat.chatId === chatId);
-    if (!chat) {
-      chat = state.chats.find(chat => chat.chatId === chatId);
-    }
+		// Wait for the async data to be processed
+		const resolvedChats = await Promise.all(chatPromises);
 
-    ctx.patchState({
-      selectedChat: chat ? chat : null
-    });
-  }
+		// Finally sort all chats
+		const sortedChats = _.sortBy(resolvedChats, (chat) => {
+			return chat.lastMessage?.timestamp ? -new Date(chat.lastMessage.timestamp).getTime() : 0;
+		});
 
-  @Action(Chats.Clear)
-  clearSelectedChat(ctx: StateContext<ChatStateModel>) {
-    ctx.patchState({
-      selectedChat: null
-    });
-  }
-
-  @Selector([ChatState])
-  static getChatsToday(state: ChatStateModel): Chat[] {
-    return state.chatsToday;
-  }
-
-  @Selector([ChatState])
-  static getChats(state: ChatStateModel): Chat[] {
-    return state.chats;
-  }
-
-  @Selector([ChatState])
-  static getSelectedChat(state: ChatStateModel): Chat | null {
-    return state.selectedChat;
-  }
-
-  @Selector([ChatState])
-  static getChatById(state: ChatStateModel): (chatId: string) => Chat | undefined {
-    return (chatId: string) => {
-      let chat = state.chatsToday.find(chat => chat.chatId === chatId);
-      if (!chat) {
-        chat = state.chats.find(chat => chat.chatId === chatId);
-      }
-      return chat;
-    }
-  }
-
-  @Selector([ChatState])
-  static getChatByParticipantIds(state: ChatStateModel): (participantIds: string[]) => Chat | undefined {
-    return (participantIds: string[]) => {
-      let chat = state.chatsToday.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
-      if (!chat) {
-        chat = state.chats.find(chat => (chat.participantIds.includes(participantIds[0]) && chat.participantIds.includes(participantIds[1])));
-      }
-      return chat;
-    };
-  }
-
-  @Selector([ChatState])
-  static getStatus(state: ChatStateModel): string {
-    return state.status;
-  }
-
-
+		// Return the processed chats
+		return sortedChats;
+	}
 }

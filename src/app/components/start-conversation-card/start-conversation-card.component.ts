@@ -2,12 +2,11 @@ import { Component, Input } from "@angular/core";
 import { Friend } from "src/app/models/user.model";
 import { AvatarComponent } from "../avatar/avatar.component";
 import { Store } from "@ngxs/store";
-import { Chats } from "src/app/states/chat/chat.actions";
+import { ChatActions } from "src/app/states/chat/chat.actions";
 import { UserActions } from "src/app/states/user/user.actions";
 import { UserState } from "src/app/states/user/user.state";
 import { Router } from "@angular/router";
 import { ChatState } from "src/app/states/chat/chat.state";
-import { Chat } from "src/app/models/chat.model";
 
 @Component({
 	selector: "app-start-conversation-card",
@@ -35,8 +34,8 @@ export class StartConversationCardComponent {
 		const chatIdOne = `chat_${friendId}_${myUserId}`;
 		const chatIdTwo = `chat_${myUserId}_${friendId}`;
 
-		const IdOneExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdOne);
-		const IdTwoExists = this.store.selectSnapshot(ChatState.getChatById)(chatIdTwo);
+		const IdOneExists = this.store.selectSnapshot(ChatState.getChatById(chatIdOne));
+		const IdTwoExists = this.store.selectSnapshot(ChatState.getChatById(chatIdTwo));
 
 		let selectedChat: string | null = null;
 		if (IdOneExists) {
@@ -47,7 +46,7 @@ export class StartConversationCardComponent {
 			selectedChat = chatIdTwo;
 		}
 
-		this.store.dispatch(new Chats.Select(selectedChat));
+		this.store.dispatch(new ChatActions.Select(selectedChat));
 
 		this.router.navigate(["/chat"]);
 	}

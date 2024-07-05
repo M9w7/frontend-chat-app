@@ -24,7 +24,7 @@ import { ToastListComponent } from 'src/app/components/toast-list/toast-list.com
 // States and Actions
 import { Select, Store } from '@ngxs/store';
 import { ChatState } from 'src/app/states/chat/chat.state';
-import { Chats as ChatActions } from 'src/app/states/chat/chat.actions';
+import { ChatActions } from 'src/app/states/chat/chat.actions';
 import { ShowDeleteModal } from 'src/app/states/component/component.action';
 import { UserState } from 'src/app/states/user/user.state';
 import { UserActions } from 'src/app/states/user/user.actions';
@@ -91,6 +91,7 @@ export class OverviewComponent {
     )
     .subscribe(chats => {
       const status = this.store.selectSnapshot(ChatState.getStatus);
+      console.log("Status", status, "Chats", chats)
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
       }
@@ -109,6 +110,20 @@ export class OverviewComponent {
         this.noChatsToday = chats.length > 0 ? false : true;
       }
     });
+
+
+    /**
+     * Look for errors when fetching chats
+     * If a error occurs, then set the variables to true, so we get a placeholer
+     */
+    this.store.select(ChatState.getStatus).pipe(
+      filter((status: string) => status === "error"),
+      takeUntil(this.destroy$)
+    )
+    .subscribe(() => {
+      this.noOlderChats = true
+      this.noChatsToday = true
+    })
   }
 
 

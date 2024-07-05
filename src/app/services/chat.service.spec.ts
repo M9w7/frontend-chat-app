@@ -1,45 +1,45 @@
-import { TestBed } from '@angular/core/testing';
-import { ChatService } from './chat.service';
-import { Chat } from '../models/chat.model';
+import { TestBed } from "@angular/core/testing";
+import { ChatService } from "./chat.service";
+import { Chat } from "../models/chat.model";
 
-describe('ChatService', () => {
-  let service: ChatService;
+describe("ChatService", () => {
+	let service: ChatService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ChatService);
-  });
+	beforeEach(() => {
+		TestBed.configureTestingModule({});
+		service = TestBed.inject(ChatService);
+	});
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+	it("should be created", () => {
+		expect(service).toBeTruthy();
+	});
 
-    it('should get chats', async () => {
-      const chats = await service.getChats();
-      expect(chats).toBeTruthy();
-      expect(chats.chats.length).toBeGreaterThan(0);
-    });
+	it("should get chats", async () => {
+		const chats = await service.getChats();
+		expect(chats).toBeTruthy();
+		expect(chats.chats.length).toBeGreaterThan(0);
+	});
 
-    it('should create a chat', async () => {
-      const newChat: Chat = {
-        chatId: 'new_chatId',
-        participantIds: ['participant_id1', 'participant_id2'], 
-        last_message: {
-          messageId: '',
-          chatId: '',
-          senderId: '',
-          recieverId: '',
-          timestamp: new Date(),
-          type: 'text',
-          content: ''
-        },
-      };
-      const chat = await service.createChat(newChat);
-      expect(chat).toEqual(newChat);
-    });
-  });
+	it("should create a chat", async () => {
+		const newChat: Chat = {
+			chatId: "new_chatId",
+			participantIds: ["participant_id1", "participant_id2"],
+			last_message: {
+				messageId: "",
+				chatId: "",
+				senderId: "",
+				recieverId: "",
+				timestamp: new Date(),
+				type: "text",
+				content: "",
+			},
+		};
+		const chat = await service.createChat(newChat);
+		expect(chat).toEqual(newChat);
+	});
+});
 
-    /*
+/*
     it('should update a chat', async () => {
       const updatedChat = {
         chatId: 'chatId',
