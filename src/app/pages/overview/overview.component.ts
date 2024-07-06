@@ -91,7 +91,6 @@ export class OverviewComponent {
     )
     .subscribe(chats => {
       const status = this.store.selectSnapshot(ChatState.getStatus);
-      console.log("Status", status, "Chats", chats)
       if (status === 'success' && chats) {
         this.noOlderChats = chats.length > 0 ? false : true;
       }
@@ -141,7 +140,6 @@ export class OverviewComponent {
    * @param chat Pass in the touched chat as a chat object
    */
   public onTouchStart(chat: Chat) {
-    console.log('touch start');
     this.pressTimer = new Date().getTime();
     
     setTimeout(() => {

@@ -14,7 +14,7 @@ import { AsyncPipe } from "@angular/common";
 	styleUrl: "./toast-list.component.css",
 })
 export class ToastListComponent {
-	public showToast: boolean = true;
+	public hideToast: boolean = true;
 
 	constructor(private store: Store) {}
 
@@ -22,6 +22,11 @@ export class ToastListComponent {
 
   ngOnInit() {
     this.toasts$.subscribe(toasts => {
+		if (toasts.length > 0) {
+			this.hideToast = false
+		} else {
+			this.hideToast = true
+		}
     });
   }
 
