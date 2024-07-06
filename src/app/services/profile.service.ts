@@ -14,7 +14,7 @@ export class FriendProfileService {
   constructor(private http: HttpClient, private logger: NGXLogger) {
     this.logger.updateConfig(environment.logger);
   }
-
+  //fetching friends profile
   getFriendProfile(userId: string): Observable<any> {
     const url = `${this.friendProfileUrl}/${userId}`;
     this.logger.debug('Fetching friend profile', { userId, url });
