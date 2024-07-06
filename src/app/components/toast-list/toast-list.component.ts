@@ -23,7 +23,6 @@ export class ToastListComponent {
 
   ngOnInit() {
     this.toasts$.subscribe(toasts => {
-      // console.log('Toasts:', toasts);
     });
   }
 

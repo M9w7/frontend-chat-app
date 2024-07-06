@@ -29,7 +29,6 @@ export class StartConversationCardComponent {
     const myUserId = this.store.selectSnapshot(UserState.getMyUser).userId;
     // Dispatch an action to select the friend
     this.store.dispatch(new UserActions.SelectFriend({ userId: null, friend: this.friend }));
-    console.log("Selected Friend:", this.friend)
     
     const friendId = this.friend.userId;
 

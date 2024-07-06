@@ -55,7 +55,6 @@ export class StartConversationComponent implements OnInit {
   search(event: Event) {
     event.preventDefault(); // Prevent default form submission
     const query = (event.target as HTMLFormElement).elements.namedItem('defaultSearch') as HTMLInputElement;
-    console.log('Query:', query.value); // Log the search query
 
     this.store.dispatch(new SearchActions.FetchSearchResults(query.value)); // Dispatch action to fetch search results
   }
@@ -65,6 +64,5 @@ export class StartConversationComponent implements OnInit {
     setTimeout(() => {
       this.showErrorToast = false; // Hide toast after 3 seconds
     }, 3000);
-    console.log(this.showErrorToast); // Log the current value of showErrorToast
   }
 }

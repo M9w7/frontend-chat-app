@@ -51,11 +51,9 @@ export class ProfileComponent implements OnInit {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    console.log('Component initialized');
     
     // Fetching current user from Ngxs store
     this.store.select(UserState.getMyUser).subscribe((user) => {
-      console.log('User fetched:', user);
       this.editableUser = { ...user }; // Copying fetched user data to editableUser
     });
     
@@ -66,7 +64,6 @@ export class ProfileComponent implements OnInit {
   
   onSaveChanges(event: Event): void {
     event.preventDefault(); // Prevent default form submission
-    console.log('Save changes clicked');
   
     if (this.editableUser) {
       const updatedUser = { ...this.editableUser }; // Creating a copy of editableUser
@@ -74,13 +71,11 @@ export class ProfileComponent implements OnInit {
       // Dispatching action to update user data in the store
       this.store.dispatch(new UserActions.UpdateMyUser(updatedUser)).subscribe(
         () => {
-          console.log('User updated successfully:', updatedUser);
           this.editableUser = updatedUser; // Updating local state with updated user data
           this.showSuccessToast = true; // Displaying success toast
           this.showSToast(); // Calling method to show success toast
         },
         (error) => {
-          console.error('Error updating user:', error);
           this.errorMessage = error.message; // Storing error message
           this.showErrorToast = true; // Displaying error toast
           this.showEToast(); // Calling method to show error toast
@@ -91,7 +86,6 @@ export class ProfileComponent implements OnInit {
 
   // Method to show success toast and auto-hide after 3 seconds
   showSToast(): void {
-    console.log('Success toast shown');
     this.showSuccessToast = true;
     setTimeout(() => {
       this.showSuccessToast = false;
@@ -100,7 +94,6 @@ export class ProfileComponent implements OnInit {
   
   // Method to show error toast and auto-hide after 3 seconds
   showEToast(): void {
-    console.error('Error toast shown');
     this.showErrorToast = true;
     setTimeout(() => {
       this.showErrorToast = false;
