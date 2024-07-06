@@ -1,7 +1,7 @@
 <app-toast-list></app-toast-list>
-<app-app-header [Page]="'friends'" [Title]="'New Chat'"></app-app-header>
 <div class="min-h-screen bg-background px-4 flex flex-col items-center">
-  <div class="my-12 w-full">
+  <app-app-header class="fixed top-0 left-0 right-0 bg-background z-20" [Page]="'friends'" [Title]="'New Chat'"></app-app-header>
+  <div class="sticky mt-32 sm:mt-28 bg-background z-10 my-12 w-full">
     <form class="max-w-2xl mx-auto w-full" (submit)="search($event)">
       <label for="default-search" class="mb-2 text-base font-medium text-gray-900 sr-only dark:text-white">Search</label>
       <div class="relative">
@@ -19,8 +19,10 @@
     <div *ngIf="searchResults == null || searchResults.length === 0">
       <app-start-conversation-card *ngFor="let friend of friends" [friend]="friend" class="my-4"></app-start-conversation-card>
     </div>
+
     <div *ngIf="searchResults && searchResults.length > 0">
       <app-start-conversation-card *ngFor="let result of searchResults" [friend]="result" class="my-4"></app-start-conversation-card>
     </div>
   </div>
 </div>
+

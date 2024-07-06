@@ -4,7 +4,7 @@
     <app-toast-success [hidden]="!showSuccessToast" class="fixed top-5 right-5"></app-toast-success>
     <app-toast-error [hidden]="!showErrorToast" [errorMessage]="errorMessage" class="fixed top-5 right-5"></app-toast-error>
     <div class="flex flex-col gap-4 p-4 h-sm:gap-2 h-sm:p-2">
-      <div class="flex flex-col justify-center items-center self-auto">
+      <div class="mt-28 sm:mt-24 flex flex-col justify-center items-center self-auto">
         <app-avatar [AvatarUrl]="editableUser.avatar" [UserName]="editableUser.username" [Size]="'large'" class="py-8 h-sm:py-2"></app-avatar>
         <div class="flex flex-col gap-2 bg-background items-center py-5 2xl:py-6 3xl:py-8 h-sm:py-2">
           <div class="flex flex-col items-center">
