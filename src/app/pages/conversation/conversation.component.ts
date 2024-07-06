@@ -34,6 +34,8 @@ import { Friend, User } from "src/app/models/user.model";
 import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 import { differenceInDays, format, isToday } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
+import { NGXLogger } from "ngx-logger";
+import { ShowToast } from "src/app/states/component/component.action";
 
 @Component({
 	selector: "app-conversation",
@@ -68,13 +70,13 @@ export class ConversationComponent {
 		private store: Store,
 		private fb: FormBuilder,
 		private socketService: SocketService,
+		private logger: NGXLogger
 	) {}
 
 	/**
 	 * This is the init function to add Eventlistener for scrolling and clicking to scroll down to the last message.
 	 */
 	ngOnInit(): void {
-		console.log("New Conversation Init ?", this.isNewConversation);
 		this.friend = this.store.selectSnapshot(UserState.getSelectedFriend) || ({} as Friend);
 		if (!this.friend.userId) {
 			this.router.navigate(["/overview"]);
@@ -239,9 +241,11 @@ export class ConversationComponent {
 			this.isNewConversation = false;
 		} catch {
 			if (this.isNewConversation) {
-				console.error("Failed to create the new chat");
+				this.logger.error("Failed to create the new chat");
+				this.store.dispatch(new ShowToast("Failed to create the new chat", "error"));
 			} else {
-				console.error("Failed to send the message");
+				this.logger.error("Failed to send the message");
+				this.store.dispatch(new ShowToast("Failed to send the message", "error"));
 			}
 		}
 		// Reset the Input form to it's default height and value

@@ -21,6 +21,7 @@ import { OverviewFavoriteComponent } from "../overview-favorit/overview-favorite
 
 // Third Party
 import Sortable from "sortablejs";
+import { NGXLogger } from "ngx-logger";
 
 @Component({
 	selector: "app-overview-favorite-list",
@@ -42,6 +43,7 @@ export class OverviewFavoriteListComponent {
 	constructor(
 		private store: Store,
 		private router: Router,
+		private looger: NGXLogger
 	) {}
 
 	ngOnInit() {
@@ -132,8 +134,8 @@ export class OverviewFavoriteListComponent {
 
 		// If something unexpected happens, show a Toast with an error
 		if (!chatId) {
+			this.looger.error("Failed to create new chat. Chat id not found", {favorite});
 			this.store.dispatch(new ShowToast("Failed to create new chat. Chat id not found", "error"));
-			console.error("ChatId not found. Failed to create new chat.");
 		}
 
 		// Finally select the chat and navigate the user to the conversation page

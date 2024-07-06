@@ -1,7 +1,6 @@
 import { Message } from "src/app/models/message.model";
 import { Chat } from "src/app/models/chat.model";
 
-
 export namespace SocketActions {
 	export class Connect {
 		static readonly type = "[Socket] Connect";
@@ -17,9 +16,11 @@ export namespace SocketActions {
 
 	export class Error {
 		static readonly type = "[Socket] Error";
-		constructor(public payload: string) {}
+		constructor(
+			public payload: string,
+			public context?: any,
+		) {}
 	}
-
 }
 
 export namespace MessageEventActions {
@@ -40,12 +41,14 @@ export namespace MessageEventActions {
 
 	export class Error {
 		static readonly type = "[Socket] Error";
-		constructor(public payload: string) {}
+		constructor(
+			public payload: string,
+			public context?: any,
+		) {}
 	}
 }
 
 export namespace ChatEventActions {
-
 	export class Delete {
 		static readonly type = "[Socket] Delete";
 		constructor(public payload: { chat: Chat; senderId: string; receiverId: string }) {}
@@ -53,6 +56,9 @@ export namespace ChatEventActions {
 
 	export class Error {
 		static readonly type = "[Socket] Error";
-		constructor(public payload: string) {}
+		constructor(
+			public payload: string,
+			public context?: any,
+		) {}
 	}
 }

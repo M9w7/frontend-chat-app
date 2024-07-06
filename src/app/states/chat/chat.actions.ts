@@ -35,6 +35,6 @@ export namespace ChatActions {
 
 	export class Error {
 		static readonly type = "[ChatActions] Error";
-		constructor(public error: any) {}
+		constructor(public payload: string, public context?: any) {}
 	}
 }

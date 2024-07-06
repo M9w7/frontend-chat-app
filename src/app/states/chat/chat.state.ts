@@ -9,6 +9,8 @@ import { ChatActions } from "./chat.actions";
 import { patch, removeItem } from "@ngxs/store/operators";
 import { switchMap, forkJoin, of, catchError, skip, filter, timeout } from "rxjs";
 import { UserService } from "src/app/services/user.service";
+import { NGXLogger } from "ngx-logger";
+import { ShowToast } from "../component/component.action";
 
 // Define the model for the Chat State
 export type ChatStateModel = {
@@ -37,6 +39,7 @@ export class ChatState {
 		private userService: UserService,
 		private chatService: ChatService,
 		private store: Store,
+		private logger: NGXLogger
 	) {}
 
 	/////////////////////////////////// Actions ///////////////////////////////////
@@ -47,13 +50,20 @@ export class ChatState {
 	 */
 	@Action(ChatActions.Add)
 	async add({ patchState, getState }: StateContext<ChatStateModel>, { payload }: ChatActions.Add) {
-		const state = getState();
-		const newChats = await this.processChats([payload]);
-		const newChat = newChats[0];
-		const chatsToday = [newChat, ...state.chatsToday];
-		patchState({
-			chatsToday: chatsToday,
-		});
+		this.logger.info("Adding new Chat", {payload})
+		try {
+			const state = getState();
+			const newChats = await this.processChats([payload]);
+			const newChat = newChats[0];
+			const chatsToday = [newChat, ...state.chatsToday];
+			patchState({
+				chatsToday: chatsToday,
+			});
+		} catch (error) {
+			const errMsg: string = "Failed to Add new Chat"
+			const context: Chat = payload
+			this.store.dispatch(new ChatActions.Error(errMsg, context))
+		}
 	}
 
 	/**
@@ -62,16 +72,22 @@ export class ChatState {
 	 */
 	@Action(ChatActions.Update)
 	update({ setState, getState }: StateContext<ChatStateModel>, { payload }: ChatActions.Update) {
-		
-		setState(
-			patch<ChatStateModel>({
-				// If the exisiting chat is in older chats, remove it
-				chats: removeItem<Chat>((chat) => chat.chatId === payload.chatId),
-				// Put the updated chat first, copy existing chat array but exclude the existing item
-				// If the chat is newly created this would also work
-				chatsToday: [payload.updatedChat, ...getState().chatsToday.filter((chat) => chat.chatId !== payload.chatId)],
-			}),
-		);
+		this.logger.info("Update Chat State", {payload})
+		try {
+			setState(
+				patch<ChatStateModel>({
+					// If the exisiting chat is in older chats, remove it
+					chats: removeItem<Chat>((chat) => chat.chatId === payload.chatId),
+					// Put the updated chat first, copy existing chat array but exclude the existing item
+					// If the chat is newly created this would also work
+					chatsToday: [payload.updatedChat, ...getState().chatsToday.filter((chat) => chat.chatId !== payload.chatId)],
+				}),
+			);
+		} catch (error) {
+			const errMsg: string = "Failed to Add new Chat"
+			const context: any = payload
+			this.store.dispatch(new ChatActions.Error(errMsg, context))
+		}
 	}
 
 
@@ -81,6 +97,7 @@ export class ChatState {
 	 */
 	@Action(ChatActions.Get)
 	get({ patchState, dispatch, getState }: StateContext<ChatStateModel>) {
+		this.logger.info("Fetching Chats from user")
 		patchState({ status: "loading" });
 
 		// Subscribe to the user status and wait for it to successfully fetch the user first
@@ -106,9 +123,8 @@ export class ChatState {
 				}),
 				// When the response is not 2xx, then dispatch an error
 				catchError((error) => {
-					console.error(error);
-					patchState({ status: "error" });
-					dispatch(new ChatActions.Error(error));
+					const errMsg: string = "Unexpected Error when fetching chats"
+					dispatch(new ChatActions.Error(errMsg));
 					return of({ chatsToday: [], olderChats: [] });
 				}),
 			)
@@ -132,13 +148,20 @@ export class ChatState {
 	 */
 	@Action(ChatActions.Delete)
 	delete({ setState }: StateContext<ChatStateModel>, { chatId }: ChatActions.Delete) {
-		setState(
-			// Check for both Today and older if they include the chat with the give id and remove it
-			patch<ChatStateModel>({
-				chatsToday: removeItem<Chat>((chat) => chat.chatId === chatId),
-				chats: removeItem<Chat>((chat) => chat.chatId === chatId),
-			}),
-		);
+		this.logger.info("Deleting Chat", {chatId})
+		try {
+			setState(
+				// Check for both Today and older if they include the chat with the give id and remove it
+				patch<ChatStateModel>({
+					chatsToday: removeItem<Chat>((chat) => chat.chatId === chatId),
+					chats: removeItem<Chat>((chat) => chat.chatId === chatId),
+				}),
+			);
+		} catch (error) {
+			const errMsg: string = "Failed to Delete Chat"
+			const context: any = chatId
+			this.store.dispatch(new ChatActions.Error(errMsg, context))
+		}
 	}
 
 	/**
@@ -147,21 +170,37 @@ export class ChatState {
 	 */
 	@Action(ChatActions.Select)
 	selectChat({ patchState, getState }: StateContext<ChatStateModel>, { chatId }: ChatActions.Select) {
-		const state = getState();
-		let chat = state.chatsToday.find((chat) => chat.chatId === chatId);
-		if (!chat) {
-			chat = state.chats.find((chat) => chat.chatId === chatId);
-		}
+		this.logger.info("Selecting Chat", {chatId})
+		try {
+			const state = getState();
+			let chat = state.chatsToday.find((chat) => chat.chatId === chatId);
+			if (!chat) {
+				chat = state.chats.find((chat) => chat.chatId === chatId);
+			}
 
-		patchState({
-			selectedChat: chat ? chat : null,
-		});
+			patchState({
+				selectedChat: chat ? chat : null,
+			});
+		} catch (error) {
+			const errMsg: string = "Selecting Chat failed"
+			const context: any = chatId
+			this.store.dispatch(new ChatActions.Error(errMsg, context))
+		}
 	}
 
 	@Action(ChatActions.Clear)
 	clearSelectedChat({ patchState }: StateContext<ChatStateModel>) {
 		patchState({
 			selectedChat: null,
+		});
+	}
+
+	@Action(ChatActions.Error)
+	error({patchState}: StateContext<ChatStateModel>, {payload, context}: ChatActions.Error) {
+		this.logger.error(`${payload}`, {context})
+		this.store.dispatch(new ShowToast(`${payload}`, "error"));
+		patchState({
+			status: "error"
 		});
 	}
 
@@ -237,7 +276,8 @@ export class ChatState {
 				// Add the friend to the chat
 				return { ...chat, friend };
 			} else if (!friend && !friendId) {
-				throw new Error("Friend Id not extracted");
+				const errMsg: string = "Friend Id not extracted"
+				this.store.dispatch(new ChatActions.Error(errMsg));
 			}
 			// Add the friend
 			return { ...chat, friend };
