@@ -15,6 +15,7 @@ export class FriendProfileService {
     this.logger.updateConfig(environment.logger);
   }
 
+  //fetches a friend profile
   getFriendProfile(userId: string): Observable<any> {
     const url = `${this.friendProfileUrl}/${userId}`;
     this.logger.debug('Fetching friend profile', { userId, url });
