@@ -73,6 +73,7 @@ export class ProfileComponent implements OnInit {
         () => {
           this.editableUser = updatedUser; // Updating local state with updated user data
           this.showSuccessToast = true; // Displaying success toast
+          console.log(this.showSuccessToast)
           this.showSToast(); // Calling method to show success toast
         },
         (error) => {
