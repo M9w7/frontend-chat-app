@@ -4,8 +4,6 @@ import { Friend, User } from '../models/user.model';
 import { AuthService } from '@auth0/auth0-angular';
 import { catchError, map, take } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
-import { NGXLogger } from 'ngx-logger';
-
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +11,7 @@ import { NGXLogger } from 'ngx-logger';
 export class UserService {
   private apiUrl = 'http://localhost:3000/api';
 
-  constructor(private authService: AuthService, private httpClient: HttpClient,  private logger: NGXLogger) { }
+  constructor(private authService: AuthService, private httpClient: HttpClient) { }
 
 fetchMyUser(userId: string): Observable<User> {
   return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
@@ -40,6 +38,7 @@ async fetchUserById(userId: string, friendId: string): Promise<Friend> {
 }
 
 
+
 fetchSearchResults(userId: string, searchString?: string) {
   let params = new HttpParams();
   if (searchString) {
@@ -52,11 +51,10 @@ fetchSearchResults(userId: string, searchString?: string) {
 
 
 
-
    updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
      console.log("did call")
     const url = `${this.apiUrl}/users`;
-    const body = { userId, ...updates };  
+    const body = { userId, ...updates };  // Including userId in the request body
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
