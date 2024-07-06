@@ -1,6 +1,6 @@
 import { Message } from "src/app/models/message.model";
-import { ChatEvent, MessageEvent } from "./socket.state";
 import { Chat } from "src/app/models/chat.model";
+
 
 export namespace SocketActions {
 	export class Connect {
@@ -20,15 +20,6 @@ export namespace SocketActions {
 		constructor(public payload: string) {}
 	}
 
-	export class Message {
-		static readonly type = "[Socket] Message";
-		constructor(public payload: MessageEvent) {}
-	}
-
-	export class Chat {
-		static readonly type = "[Socket] Chat";
-		constructor(public payload: ChatEvent) {}
-	}
 }
 
 export namespace MessageEventActions {
@@ -54,19 +45,10 @@ export namespace MessageEventActions {
 }
 
 export namespace ChatEventActions {
-	export class Create {
-		static readonly type = "[Socket] Create";
-		constructor(public payload: Chat) {}
-	}
 
 	export class Delete {
 		static readonly type = "[Socket] Delete";
 		constructor(public payload: { chat: Chat; senderId: string; receiverId: string }) {}
-	}
-
-	export class Update {
-		static readonly type = "[Socket] Update";
-		constructor(public payload: Chat) {}
 	}
 
 	export class Error {

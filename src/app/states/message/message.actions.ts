@@ -5,10 +5,6 @@ export namespace MessageActions {
 		constructor(public payload: Message) {}
 	}
 
-	// export class MessageStream {
-	//   static readonly type = '[Message] Stream';
-	// }
-
 	export class Get {
 		static readonly type = "[Message] Get messages for a chat from database";
 		constructor(public payload: string) {}

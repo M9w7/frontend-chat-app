@@ -61,30 +61,19 @@ export class ChatState {
 	 * @param payload From Actions, {updatedChat: Chat, chatId: string} is expected
 	 */
 	@Action(ChatActions.Update)
-	update({ setState, getState, dispatch }: StateContext<ChatStateModel>, { payload }: ChatActions.Update) {
-		this.chatService
-			// Send update to the database
-			.updateLastMessage(payload.chatId, payload.updatedChat.lastMessage!)
-			.then(async (response: Chat) => {
-				// Process the chat to have the defined format
-				const updatedChat: Chat[] = await this.processChats([response]);
-				// Update the chat state with the updated chat
-				setState(
-					patch<ChatStateModel>({
-						chats: removeItem<Chat>((chat) => chat.chatId === payload.chatId),
-						chatsToday: [updatedChat[0], ...getState().chatsToday.filter((chat) => chat.chatId !== payload.chatId)],
-					}),
-				);
-			})
-			// If the update succeeded then dispatch a success message
-			.then(() => {
-				dispatch(new ChatActions.Success());
-			})
-			// Catch errors and dispatch the error
-			.catch((error) => {
-				dispatch(new ChatActions.Error(error));
-			});
+	update({ setState, getState }: StateContext<ChatStateModel>, { payload }: ChatActions.Update) {
+		
+		setState(
+			patch<ChatStateModel>({
+				// If the exisiting chat is in older chats, remove it
+				chats: removeItem<Chat>((chat) => chat.chatId === payload.chatId),
+				// Put the updated chat first, copy existing chat array but exclude the existing item
+				// If the chat is newly created this would also work
+				chatsToday: [payload.updatedChat, ...getState().chatsToday.filter((chat) => chat.chatId !== payload.chatId)],
+			}),
+		);
 	}
+
 
 	/**
 	 * Here we fetch our chats from the database and push them to the state
