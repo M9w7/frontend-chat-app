@@ -1,28 +1,33 @@
-<app-toast-list></app-toast-list>
-<div class="min-h-screen bg-background px-4 flex flex-col items-center">
-  <app-app-header class="fixed top-0 left-0 right-0 bg-background z-20" [Page]="'friends'" [Title]="'New Chat'"></app-app-header>
+<app-toast-list></app-toast-list> <!-- Component responsible for displaying toast notifications -->
+<div class="min-h-screen bg-background px-4 flex flex-col items-center"><!-- Main container with minimum screen height, centered content -->
+  <app-app-header class="fixed top-0 left-0 right-0 bg-background z-20" [Page]="'friends'" [Title]="'New Chat'"></app-app-header><!-- Header component for the friends page with title 'New Chat' -->
   <div class="sticky mt-32 sm:mt-28 bg-background z-10 my-12 w-full">
+      <!-- Search form -->
     <form class="max-w-2xl mx-auto w-full" (submit)="search($event)">
       <label for="default-search" class="mb-2 text-base font-medium text-gray-900 sr-only dark:text-white">Search</label>
       <div class="relative">
+        <!-- Search icon -->
         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-primary-3 dark:text-gray-400" fill="none" viewBox="0 0 20 20">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
           </svg>
         </div>
+        <!-- Search input -->
         <input type="search" id="default-search" name="defaultSearch" class="block w-full p-4 pl-10 text-base text-white border-2 placeholder-white rounded-full bg-surface focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Search the person you want to text..." required />
       </div>
     </form>
   </div>
   
+  <!-- Display search results or friends list -->
   <div class="app-search-results grid gap-4 w-full max-w-2xl items-center">
+    <!-- Display friends if no search results -->
     <div *ngIf="searchResults == null || searchResults.length === 0">
       <app-start-conversation-card *ngFor="let friend of friends" [friend]="friend" class="my-4"></app-start-conversation-card>
     </div>
+    <!-- Display search results if available -->
 
     <div *ngIf="searchResults && searchResults.length > 0">
       <app-start-conversation-card *ngFor="let result of searchResults" [friend]="result" class="my-4"></app-start-conversation-card>
     </div>
   </div>
 </div>
-
