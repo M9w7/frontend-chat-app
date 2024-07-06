@@ -166,14 +166,16 @@ export class MessageState {
 			const previousTimestamp: Date = new Date(lastGroup.endTimestamp);
 			const timeDiff = Math.abs((timestamp.getTime() - previousTimestamp.getTime()) / (1000 * 60));
 
-			const displayBadge: Boolean = !this.areDatesOnTheSameDay(timestamp, previousTimestamp);
-
+			// const displayBadge: Boolean = !this.areDatesOnTheSameDay(timestamp, previousTimestamp);
+			// console.log("displayBadge:", displayBadge, "Message", message.content, "Message timestamp", timestamp.getDate(), "Previous", previousTimestamp.getDate())
 			if (timeDiff < 2 && message.senderId === lastGroup.messages[0].senderId) {
 				// Fügt die Nachricht zur letzten Gruppe hinzu
-				this.updateLastGroup(ctx, state, lastGroupId, lastGroup, message, displayBadge);
+				const displayBadgeLastGroup = lastGroup.displayBadge!
+				this.updateLastGroup(ctx, state, lastGroupId, lastGroup, message, displayBadgeLastGroup);
 			} else {
 				// Erstellt eine neue Gruppe
 				const newGroupId = (parseInt(lastGroupId) + 1).toString();
+				const displayBadge: Boolean = !this.areDatesOnTheSameDay(timestamp, previousTimestamp);
 				this.createNewGroup(ctx, state, myId, newGroupId, message, displayBadge);
 			}
 		}

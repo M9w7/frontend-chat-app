@@ -9,7 +9,6 @@ import { UserState } from "../user/user.state";
 import { ChatState } from "../chat/chat.state";
 import { ChatActions } from "../chat/chat.actions";
 import { Subscription } from "rxjs";
-import { set } from "lodash";
 import { MessageActions } from "../message/message.actions";
 import { UserActions } from "../user/user.actions";
 import { UserService } from "src/app/services/user.service";
@@ -50,52 +49,62 @@ export class SocketState {
 		private store: Store,
 		private userService: UserService,
 		private socketService: SocketService,
-	) {
-		this.store.dispatch(new SocketActions.Connect());
-	}
+	) {}
 
+	/////////////////////////////////// Socket Actions ///////////////////////////////////
+
+	// Try to establish a connection to the socket via the socketservice
 	@Action(SocketActions.Connect)
 	connect(ctx: StateContext<SocketStateModel>) {
+		// Dispatch the state connecting
 		ctx.patchState({
 			status: "connecting",
 		});
 
+		// Call the socketservice and establisch a connection
 		this.socketService.connect();
 	}
 
+	// When we have connected to the socket, then add subscriptions to listen for incoming messages or deltion of chats
 	@Action(SocketActions.Connected)
 	connected(ctx: StateContext<SocketStateModel>) {
-		// Empfangen
+		// Receive Messages and dispatch a action that will handle it
 		const receiveSub = this.socketService.receivePrivateTextMessage().subscribe({
 			next: (data) => {
 				this.store.dispatch(new MessageEventActions.Receive(data.RECEIVED_MESSAGE));
 			},
+			// If a error occurs, handle it
 			error: (error) => {
+				//TODO Toast Error
 				console.error("Fehler beim Empfang der Nachricht:", error);
 			},
 		});
 
-		// Chat löschen
+		// Listen for chat deletion commands from the socket and handle it
 		const chatDeletedSub = this.socketService.onChatDeleted().subscribe({
 			next: (data) => {
 				this.store.dispatch(new ChatActions.Delete(data.chat.chatId!));
 			},
+			// If a error occurs, handle it
 			error: (error) => {
 				//TODO Toast Error
 				console.error("Error receiving chat deleted notification:", error);
 			},
 		});
 
+		// Add the subscriptions for receiving and deletion
 		const subscription = new Subscription();
-		// subscription.add(sendSub);
 		subscription.add(receiveSub);
 		subscription.add(chatDeletedSub);
+
+		// Dispatch that the socket is connected and the application listens for changes
 		ctx.patchState({
 			subscription: subscription,
 			status: "connected",
 		});
 	}
 
+	// Stop the subscriptions to the socket
 	@Action(SocketActions.Disconnected)
 	disconnected(ctx: StateContext<SocketStateModel>) {
 		if (ctx.getState().subscription) {
@@ -108,52 +117,44 @@ export class SocketState {
 		}
 	}
 
+	// Handle errors
 	@Action(SocketActions.Error)
 	socketError({ patchState }: StateContext<SocketStateModel>, { payload }: SocketActions.Error) {
+		//TODO: Integrate Toast and use this for error handling
 		patchState({
 			error: payload,
 		});
 	}
 
-	@Action(SocketActions.Chat)
-	chat({ patchState }: StateContext<SocketStateModel>, { payload }: { payload: ChatEvent }) {
-		patchState({
-			events: payload,
-		});
+	/////////////////////////////////// Socket Selectors ///////////////////////////////////
 
-		switch (payload.type) {
-			case "create":
-				this.store.dispatch(new ChatEventActions.Create(payload.chat));
-				break;
-			case "delete":
-				// this.store.dispatch(new ChatEventActions.Delete(payload.chat));
-				break;
-			case "update":
-				this.store.dispatch(new ChatEventActions.Update(payload.chat));
-				break;
-			case "error":
-				this.store.dispatch(new ChatEventActions.Error(payload.error ? payload.error : "Error for a chat event"));
-				break;
-		}
-	}
+	// These actions currently not used, but are kept in case this would change in the future
 
-	@Selector()
-	static status(state: SocketStateModel) {
-		return state.status;
-	}
+	// @Selector()
+	// static status(state: SocketStateModel) {
+	// 	return state.status;
+	// }
 
-	@Selector()
-	static events(state: SocketStateModel) {
-		return state.events;
-	}
+	// @Selector()
+	// static events(state: SocketStateModel) {
+	// 	return state.events;
+	// }
 
-	@Selector()
-	static error(state: SocketStateModel) {
-		return state.error;
-	}
+	// @Selector()
+	// static error(state: SocketStateModel) {
+	// 	return state.error;
+	// }
 
+	/////////////////////////////////// MessageEvent Actions ///////////////////////////////////
+
+	/**
+	 * Pass in the new message that has been received and handle the updates
+	 * @param payload : A Message Object 
+	 */
 	@Action(MessageEventActions.Receive)
-	async receive(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
+	async receive({}: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
+		// If the user is in the chat with the person who sent the message, 
+		// directly add the new message to the message state, so it shows up in the chat
 		let friend = this.store.selectSnapshot(UserState.getSelectedFriend);
 		const friendId = friend?.userId;
 		if (friendId && friendId === payload.senderId) {
@@ -161,20 +162,31 @@ export class SocketState {
 		}
 
 		if (payload.chatId) {
+			// Find the chat, to which the new message should be added
 			let chat = this.store.selectSnapshot(ChatState.getChatById(payload.chatId!));
-			console.log("Chat to be updated:", chat);
+			// If the message belongs to an exisitng conversation, 
+			// then update the chat to show the newly received message as last message
 			if (chat) {
 				let updatedChat: Chat = { ...chat, lastMessage: payload, event: "update" };
-				console.log("Updated chat:", updatedChat);
 				this.store.dispatch(new ChatActions.Update({ chatId: payload.chatId!, updatedChat: updatedChat }));
+			// If the message belongs to a newly started conversation add the new chat to the state.
+			// This is the case, when a user is on the overview page and receives a new message from someone he currently has no conversation with.
+			// Because a update from the database would require a refresh of the page, we simulate the current state of the database
 			} else {
+				// When the user previously had a conversation with the person and deleted then we would have the friendID
+				// But if this is a completly new conversation with someone the user never wrote, we need the friend object from the database
 				if (!friend) {
+					// Call the backend and get a up to date list of friends 
 					this.store.dispatch(new UserActions.FetchMyFriends());
+					// After we have a update then check for the friend in the state 
 					friend = this.store.selectSnapshot(UserState.getFriendById)(payload.senderId);
+					// If we still have no friend then manually fetch him from the databse
 					if (!friend) {
 						friend = await this.userService.fetchUserById(payload.receiverId, payload.senderId);
 					}
 				}
+
+				// Create a chat object manually
 				let newChat: Chat = {
 					chatId: payload.chatId!,
 					lastMessage: payload,
@@ -182,10 +194,16 @@ export class SocketState {
 					friend: friend,
 					event: "create",
 				};
+
+				// Add the new chat to the chat state
 				this.store.dispatch(new ChatActions.Add(newChat));
 			}
+		} else {
+			//TODO: implement toast / logger
+			console.error("The received message has no chat id")
 		}
 	}
+
 
 	@Action(MessageEventActions.Sending)
 	sending(ctx: StateContext<SocketStateModel>, { payload }: { payload: Message }) {
@@ -225,10 +243,6 @@ export class SocketState {
 		console.error("Error:", payload);
 	}
 
-	@Action(ChatEventActions.Create)
-	create(ctx: StateContext<SocketStateModel>, { payload }: { payload: Chat }) {
-		console.log("Chat created:", payload);
-	}
 
 	@Action(ChatEventActions.Delete)
 	delete(ctx: StateContext<SocketStateModel>, { payload }: { payload: { chat: Chat; senderId: string; receiverId: string } }) {
@@ -253,11 +267,6 @@ export class SocketState {
 				// TODO: Implement Toast Error
 			},
 		});
-	}
-
-	@Action(ChatEventActions.Update)
-	update(ctx: StateContext<SocketStateModel>, { payload }: { payload: Chat }) {
-		console.log("Chat updated:", payload);
 	}
 
 	@Action(ChatEventActions.Error)

@@ -8,6 +8,7 @@ import { DOCUMENT } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { UserActions } from './states/user/user.actions';
 import { SocketActions } from './states/socket/socket.actions';
+import { Subject } from 'rxjs';
 
 
 @Component({
@@ -19,6 +20,7 @@ import { SocketActions } from './states/socket/socket.actions';
 })
 export class AppComponent {
   title = 'frontend';
+  private destroy$: Subject<boolean> = new Subject<boolean>();
   
   constructor(private store: Store, public auth: AuthService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
   }
@@ -35,6 +37,15 @@ export class AppComponent {
   getObjectKeys(obj: any): string[] {
     return Object.keys(obj);
   }
+
+  ngOnDestory(): void {
+		// When the Application is no longer used, desubscribe from the state
+		this.destroy$.next(true);
+		this.destroy$.unsubscribe();
+    this.store.dispatch(new SocketActions.Disconnected)
+	}
+
+  
 
 
 }
