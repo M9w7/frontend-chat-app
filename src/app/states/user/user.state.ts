@@ -251,15 +251,15 @@ export class UserState {
 		});
 	}
 
-	@Action(FavoriteActions.Add)
-	addFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Add) {
-		const state = getState();
-		const myUser: User = { ...state.myUser }; // Erstellen Sie eine Kopie des myUser-Objekts
-		myUser.favorites = [userId, ...myUser.favorites];
-		patchState({
-			myUser: myUser,
-		});
-	}
+  @Action(FavoriteActions.Add)
+  addFavorite({ getState, patchState }: StateContext<UserStateModel>, { userId }: FavoriteActions.Add) {
+    const state = getState();
+    const myUser: User = { ...state.myUser }; 
+    myUser.favorites = [userId, ...myUser.favorites];
+    patchState({
+      myUser: myUser,
+    });
+  }
 
 	@Action(FavoriteActions.UpdateOrder)
 	updateFavoriteOrder(ctx: StateContext<UserStateModel>, { favorites }: FavoriteActions.UpdateOrder) {

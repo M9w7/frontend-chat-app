@@ -1,9 +1,11 @@
-import { HttpClient, HttpParams, HttpHeaders } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { Friend, User } from "../models/user.model";
-import { AuthService } from "@auth0/auth0-angular";
-import { catchError, map, take } from "rxjs/operators";
-import { Observable, of } from "rxjs";
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Friend, User } from '../models/user.model';
+import { AuthService } from '@auth0/auth0-angular';
+import { catchError, map, take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { NGXLogger } from 'ngx-logger';
+import { environment } from '../logger.config';
 
 @Injectable({
 	providedIn: "root",
@@ -11,99 +13,87 @@ import { Observable, of } from "rxjs";
 export class UserService {
 	private apiUrl = "http://localhost:3000/api";
 
-	constructor(
-		private authService: AuthService,
-		private httpClient: HttpClient,
-	) {}
+  constructor(
+    private authService: AuthService, 
+    private httpClient: HttpClient, 
+    private logger: NGXLogger
+  ) {
+    // Initialisierung des Loggers
+    this.logger.updateConfig(environment.logger);
+  }
 
-	fetchMyUser(userId: string): Observable<User> {
-		return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
-	}
+  fetchMyUser(userId: string): Observable<User> {
+    this.logger.debug('Fetching user data', { userId });
+    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`).pipe(
+      catchError(error => {
+        this.logger.error('Error fetching user data', { userId, error });
+        throw error;
+      })
+    );
+  }
 
-	fetchMyFriends(userId: string): Observable<Friend[]> {
-		return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
-	}
+  fetchMyFriends(userId: string): Observable<Friend[]> {
+    this.logger.debug('Fetching friends data', { userId });
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`).pipe(
+      catchError(error => {
+        this.logger.error('Error fetching friends data', { userId, error });
+        throw error;
+      })
+    );
+  }
 
-	async fetchUserById(userId: string, friendId: string): Promise<Friend> {
-		const myHeaders = new Headers();
-		myHeaders.append("Content-Type", "application/json");
+  async fetchUserById(userId: string, friendId: string): Promise<Friend> {
+    this.logger.debug('Fetching friend by ID', { userId, friendId });
+    const myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
 
-		const requestOptions: RequestInit = {
-			method: "GET",
-			headers: myHeaders,
-		};
+    const requestOptions: RequestInit = {
+      method: "GET",
+      headers: myHeaders,
+    };
 
-		const response = await fetch(`${this.apiUrl}/users/${userId}/friend/${friendId}`, requestOptions);
-		if (!response.ok) {
-			throw new Error("Failed to fetch friend");
-		}
-		return await response.json();
-	}
+    try {
+      const response = await fetch(`${this.apiUrl}/users/${userId}/friend/${friendId}`, requestOptions);
+      if (!response.ok) {
+        throw new Error('Failed to fetch friend');
+      }
+      const friend = await response.json();
+      this.logger.debug('Fetched friend by ID', { userId, friendId, friend });
+      return friend;
+    } catch (error) {
+      this.logger.error('Error fetching friend by ID', { userId, friendId, error });
+      throw error;
+    }
+  }
 
-	// fetchUserById(userId: string, friendId: string) {
+  fetchSearchResults(userId: string, searchString?: string) {
+    this.logger.debug('Fetching search results', { userId, searchString });
+    let params = new HttpParams();
+    if (searchString) {
+      params = params.append('searchString', searchString);
+    }
 
-	// return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friend/${friendId}`, { observe: 'response' });
-	// }
+    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params, observe: 'response' }).pipe(
+      catchError(error => {
+        this.logger.error('Error fetching search results', { userId, searchString, error });
+        throw error;
+      })
+    );
+  }
 
-	fetchSearchResults(userId: string, searchString?: string) {
-		let params = new HttpParams();
-		if (searchString) {
-			params = params.append("searchString", searchString);
-		}
+  updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
+    this.logger.debug('Updating user data', { userId, updates });
+    const url = `${this.apiUrl}/users`;
+    const body = { userId, ...updates };  
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json'
+    });
 
-		return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`, { params, observe: "response" });
-	}
-
-	/*  updateUser(userId: string, updates: Partial<User>): Observable<any> {
-    const url = `${this.apiUrl}/${userId}`;
-    console.log("tried to update" + updates)
-    return this.httpClient.put<any>(url, updates);
-  } */
-
-	updateMyUser(userId: string, updates: Partial<User>): Observable<User> {
-		console.log("did call");
-		const url = `${this.apiUrl}/users`;
-		const body = { userId, ...updates }; // Including userId in the request body
-		const headers = new HttpHeaders({
-			"Content-Type": "application/json",
-		});
-		return this.httpClient.patch<User>(url, body, { headers, withCredentials: true });
-	}
+    return this.httpClient.patch<User>(url, body, { headers, withCredentials: true }).pipe(
+      catchError(error => {
+        this.logger.error('Error updating user data', { userId, updates, error });
+        throw error;
+      })
+    );
+  }
 }
-
-/* 
-
-@Injectable({
-  providedIn: 'root'
-})
-export class UserService {
-  private apiUrl = 'http://localhost:3000/api';
-
-  constructor(private httpClient: HttpClient) { }
-
-  fetchMyUser(): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/me`);
-  }
-
-  fetchMyFriends(): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
-  }
-}
-  getMyFriends(): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/me/friends`);
-  }
-
-  updateMyUser(updates: Partial<User>): Observable<User> {
-    return this.httpClient.patch<User>(`${this.apiUrl}/users/me`, updates);
-  }
-
-  getUserById(userId: string): Observable<User> {
-    return this.httpClient.get<User>(`${this.apiUrl}/users/${userId}`);
-  }
-
-  getFriendsByUserId(userId: string): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/users/${userId}/friends`);
-  }
-  searchFriends(query: string): Observable<Friend[]> {
-    return this.httpClient.get<Friend[]>(`${this.apiUrl}/search?query=${query}`);
-  }*/
