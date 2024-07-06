@@ -1,75 +1,78 @@
+<div class="page-overview relative">
+
     <!-- Inject the Toast List component, to show Error and Success informations -->
-    <app-toast-list></app-toast-list>
-
-    <!-- Inject the Header component. Depending on the given input parameters, it varies. -->
-    <section class="header">
-        <app-app-header [Page]="'overview'" [Title]="'Community'"></app-app-header>
-    </section>
-
-    <!-- Inject the favorite list component, to show a list of added favorites benath the header -->
-    <section class="favorites">
-        <app-overview-favorite-list></app-overview-favorite-list>
-    </section>
-
-    <!-- A wrapper for both Lists: Messages and Today -->
-    <section class="conversation-list">   
-
-        <!-- Present the Messages that have been send or received today. If there are no messages noChatsToday === false, then this section is not shown-->
-        @if (!noChatsToday) {
-            <div class="my-4 px-4">
-                <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
-                    <header class="flex items-center justify-between mb-4">
-                        <h2 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h2>
-                    </header>
-                
-                    <div class="flex flex-col mt-4">
-                        <div class="flow-root divide-y divide-color-1">
-                            <ul role="list">
-                                @for (chat of chatsToday$ | async; track chat;) {
-                                    <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart( chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
-                                }   
-                            </ul>
+        <app-toast-list></app-toast-list>
+    
+        <!-- Inject the Header component. Depending on the given input parameters, it varies. -->
+        <section class="header">
+            <app-app-header class="fixed top-0 left-0 right-0 bg-background z-10" [Page]="'overview'" [Title]="'Community'"></app-app-header>
+            <!-- Inject the favorite list component, to show a list of added favorites benath the header -->
+            <section class="favorites mt-28 sm:mt-24">
+                <app-overview-favorite-list></app-overview-favorite-list>
+            </section>
+        </section>
+    
+    
+        <!-- A wrapper for both Lists: Messages and Today -->
+        <section class="conversation-list">   
+    
+            <!-- Present the Messages that have been send or received today. If there are no messages noChatsToday === false, then this section is not shown-->
+            @if (!noChatsToday) {
+                <div class="my-4 px-4">
+                    <div class="w-full p-4 bg-color-5 rounded-xl shadow sm:p-8">
+                        <header class="flex items-center justify-between mb-4">
+                            <h2 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-primary-2 to-secondary-2 bg-clip-text text-transparent">Today</h2>
+                        </header>
+                    
+                        <div class="flex flex-col mt-4">
+                            <div class="flow-root divide-y divide-color-1">
+                                <ul role="list">
+                                    @for (chat of chatsToday$ | async; track chat;) {
+                                        <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart( chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
+                                    }   
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
+            }     
+    
+            
+            <!-- Present messages that are from yesterday or older. There are different cases, how this section is displayed 
+                 Case1: You are a new user and dont have any messages. Then you will get the no chats found banner.
+                 Case2: You only have one conversation, and you get new message today, then this message will be removed from this section to today. You will see a badge that you don't have older conversation
+                 Case3: You have older messages, then you will se a list of them
+            -->
+            <div class="w-full px-8 py-4 sm:px-12 sm:py-8">
+                <header class="flex items-center justify-between mb-4">
+                    <h2 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Messages</h2>
+                </header>
+                @if (noChatsToday && noOlderChats) {
+                    <div class="flex justify-center">
+                        <app-overview-no-chat></app-overview-no-chat>
+                    </div>
+                } @else if (noOlderChats) {
+                    <div class="flex justify-center">
+                        <app-overview-no-older-chat></app-overview-no-older-chat>
+                    </div>
+                }
+    
+                <div class="flex flex-col mt-4">
+                    <div class="flow-root divide-y divide-color-1">
+                        <ul role="list">
+                            @for (chat of chats$ | async; track chat;) {
+                                <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart(chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
+                            }
+                        </ul>
+                    </div>
+                </div>
             </div>
-        }     
-
-        
-        <!-- Present messages that are from yesterday or older. There are different cases, how this section is displayed 
-             Case1: You are a new user and dont have any messages. Then you will get the no chats found banner.
-             Case2: You only have one conversation, and you get new message today, then this message will be removed from this section to today. You will see a badge that you don't have older conversation
-             Case3: You have older messages, then you will se a list of them
+        </section>
+    
+        <!-- Both favorite and deletion modal are injected into the page. By default they are hidden. The variables "hideFavoriteModal" and "hideDeleteModal" are connected to the state.
+             When for example the delete context gets pressed, the state changes to hideDeleteModal = false, and the modal is no more hidden.
+             Same goes for the favorite modal
         -->
-        <div class="w-full px-8 py-4 sm:px-12 sm:py-8">
-            <header class="flex items-center justify-between mb-4">
-                <h2 class="py-1 text-3xl font-bold leading-none bg-gradient-to-r from-secondary-2 to-secondary-1 bg-clip-text text-transparent">Messages</h2>
-            </header>
-            @if (noChatsToday && noOlderChats) {
-                <div class="flex justify-center">
-                    <app-overview-no-chat></app-overview-no-chat>
-                </div>
-            } @else if (noOlderChats) {
-                <div class="flex justify-center">
-                    <app-overview-no-older-chat></app-overview-no-older-chat>
-                </div>
-            }
-
-            <div class="flex flex-col mt-4">
-                <div class="flow-root divide-y divide-color-1">
-                    <ul role="list">
-                        @for (chat of chats$ | async; track chat;) {
-                            <app-overview-chat [Chat]="chat" (click)="selectChat(chat)" (touchstart)="onTouchStart(chat)" (touchend)="onTouchEnd(chat)"></app-overview-chat>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Both favorite and deletion modal are injected into the page. By default they are hidden. The variables "hideFavoriteModal" and "hideDeleteModal" are connected to the state.
-         When for example the delete context gets pressed, the state changes to hideDeleteModal = false, and the modal is no more hidden.
-         Same goes for the favorite modal
-    -->
-    <app-favorite-modal [class]="{'hidden': !hideFavoriteModal}"></app-favorite-modal>
-    <app-delete-modal [class]="{'hidden': !hideDeleteModal}"></app-delete-modal>
+        <app-favorite-modal [class]="{'hidden': !hideFavoriteModal}"></app-favorite-modal>
+        <app-delete-modal [class]="{'hidden': !hideDeleteModal}"></app-delete-modal>
+</div>

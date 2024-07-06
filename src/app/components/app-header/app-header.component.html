@@ -1,7 +1,7 @@
 <!-- If the header for the overview page should be shown -->
 @if (Page === "overview") {
 	<!-- Show a light gradient at the top of the header, to mark the entry page of the application -->
-	<div class="flex w-full flex-row items-center justify-between bg-gradient-to-b from-primary-3/20 to-background px-4 pt-11 sm:pt-4">
+	<div class="flex w-full flex-row items-center justify-between bg-gradient-to-b from-primary-3/20 to-background px-4 pt-11 pb-4 sm:py-4">
 		<!-- Show the user's avatar. When clicking on it, the user gets directed to his profile -->
 		<button type="button" (click)="goToProfile()">
 			<app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
@@ -25,7 +25,7 @@
 	<!-- Unlike the overview page don't display a light gradient at the top of the page
          Instead show a border to separate the header from the content
     -->
-	<div class="z-30 flex w-full flex-row items-center justify-between border-b-2 border-surface bg-background px-4 pb-3 pt-9 backdrop-blur-md sm:pt-4">
+	<div class="fixed z-30 flex w-full flex-row items-center justify-between border-b-2 border-surface bg-background px-4 pb-3 pt-9 backdrop-blur-md sm:pt-4">
 		<!-- Show a button to return to the overview page -->
 		<app-back-button class="z-40"></app-back-button>
 
