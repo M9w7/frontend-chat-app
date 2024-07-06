@@ -20,9 +20,9 @@ export class ToastListComponent {
 
 	@Select(ComponentState.getToasts) toasts$!: Observable<ToastModel[]>;
 
-	ngOnInit() {
-		this.toasts$.subscribe((toasts) => {
-			// console.log('Toasts:', toasts);
-		});
-	}
+  ngOnInit() {
+    this.toasts$.subscribe(toasts => {
+    });
+  }
+
 }
