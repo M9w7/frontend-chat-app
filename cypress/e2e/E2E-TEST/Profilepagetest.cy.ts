@@ -25,8 +25,8 @@ describe('Login and Update Helper Text Tests', () => {
     cy.url().should('eq', 'http://localhost:4200/profile');
 
     // Aktualisiere den Namen in der Profilansicht
-    cy.get(':nth-child(1) > .name').clear().type('Hallo, Test');
-    cy.get(':nth-child(2) > .name').clear().type('Hallo@Test.com');
+    cy.get(':nth-child(1) > .relative > .name').clear().type('Hallo, Test');
+    cy.get(':nth-child(2) > .relative > .name').clear().type('Hallo@Test.com');
 
     // Finde das Textfeld mit der ID '#helper-text' und ändere den Text
     cy.get('#helper-text').clear().type('Hallo, Test');
@@ -37,8 +37,8 @@ describe('Login and Update Helper Text Tests', () => {
     cy.wait(5000);
 
     // Setze die Änderungen auf der Profilseite zurück
-    cy.get(':nth-child(1) > .name').clear().type('Korbinian Kuhn');  // Ersetze 'Ursprünglicher Name' durch den tatsächlichen ursprünglichen Namen
-    cy.get(':nth-child(2) > .name').clear().type('Exampleemail@thisemailexists.com');  // Ersetze 'ursprung@test.com' durch die tatsächliche ursprüngliche E-Mail
+    cy.get(':nth-child(1) > .relative > .name').clear().type('Korbinian Kuhn');  // Ersetze 'Ursprünglicher Name' durch den tatsächlichen ursprünglichen Namen
+    cy.get(':nth-child(2) > .relative > .name').clear().type('Exampleemail@thisemailexists.com');  // Ersetze 'ursprung@test.com' durch die tatsächliche ursprüngliche E-Mail
 
     // Finde das Textfeld mit der ID '#helper-text' und setze den Text zurück
     cy.get('#helper-text').clear().type('Happy Programming');  // Ersetze 'Ursprünglicher Hilfetext' durch den tatsächlichen ursprünglichen Hilfetext
@@ -48,5 +48,5 @@ describe('Login and Update Helper Text Tests', () => {
 
   });
 
-  // Weitere Tests hier
+
 });
