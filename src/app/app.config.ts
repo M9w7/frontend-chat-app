@@ -32,7 +32,7 @@ export const appConfig: ApplicationConfig = {
       NgxsModule.forRoot([
         MessageState, UserState, ChatState, ComponentState, SocketState
       ], 
-      { developmentMode: true})
+      { developmentMode: true })
     ),
     importProvidersFrom(
       NgxsReduxDevtoolsPluginModule.forRoot({})

@@ -84,6 +84,13 @@ export class ProfileComponent implements OnInit {
     }
   }
 
+  onCancelChanges(): void {
+    // Fetching current user data from store
+    this.store.select(UserState.getMyUser).subscribe((user) => {
+      this.editableUser = { ...user }; // Copying fetched user data to editableUser
+    });
+  }
+
   // Method to show success toast and auto-hide after 3 seconds
   showSToast(): void {
     this.showSuccessToast = true;

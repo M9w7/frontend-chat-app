@@ -68,7 +68,7 @@
       <!-- Fixed action buttons at the bottom of the screen -->
       <div class="fixed bottom-0 left-0 right-0 p-4 flex flex-row justify-between mx-4 h-sm:p-2">
         <!-- Cancel button component with 'Cancel' text, 'cancel' variant, and 'large' size -->
-        <app-action-button [ButtonText]="'Cancel'" [Variant]="'cancel'" [Size]="'large'"></app-action-button>
+        <app-action-button (click)="onCancelChanges()"[ButtonText]="'Cancel'" [Variant]="'cancel'" [Size]="'large'"></app-action-button>
         <!-- Save changes button component triggering onSaveChanges method with 'Save Changes' text, 'confirm' variant, and 'large' size -->
         <app-action-button (click)="onSaveChanges($event)" [ButtonText]="'Save Changes'" [Variant]="'confirm'" [Size]="'large'"></app-action-button>
       </div>
