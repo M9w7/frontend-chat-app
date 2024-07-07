@@ -4,6 +4,8 @@ import { environment } from '@environments/environment';
 import { DOCUMENT } from '@angular/common';
 import { AuthService } from '@auth0/auth0-angular';
 import { Inject } from '@angular/core';
+import { NGXLogger } from 'ngx-logger';
+//import { environment } from '../logger.config';
 
 @Injectable({
   providedIn: 'root'
@@ -11,14 +13,17 @@ import { Inject } from '@angular/core';
 export class AuthenticationService {
   privateData: string = '';
 
-  constructor(public auth: AuthService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient) { // ChatService injizieren
-    console.log('userInformation:', auth);
+  // Injecting dependencies: AuthService, Document, and HttpClient
+  constructor(public auth: AuthService,  @Inject(DOCUMENT) public document: Document, private http: HttpClient, private logger: NGXLogger) { // ChatService injizieren
+    this.logger.info('userInformation:', auth);
   }
 
+   // Angular lifecycle hook that is called after the constructor
   ngOnInit(): void {
     this.startAuthFlow();
   }
 
+  // Method to start the authentication flow
   startAuthFlow(): void {
     this.auth.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
@@ -26,23 +31,25 @@ export class AuthenticationService {
           if (user) {
             const userId = user.sub ?? '';
             const userEmail = user.email ?? '';
-            console.log("Spezieller Test 3")
+            this.logger.info('User ID:', userId);
+            this.logger.info('User Email:', userEmail);
             this.sendUserIdToBackend(userId, userEmail);
-            console.log("Ausgeführt")
+            this.logger.info('User ID sent to backend');
           }
         });
       }
     });
   }
 
+  // Method to send user ID and email to the backend
   sendUserIdToBackend(userId: string, userEmail: string): void {
     const payload = { userId: userId, userEmail: userEmail };
-    this.http.post(.backendUrl + '/api/user-database-insert', payload).subscribe({
+    this.http.post(environment.backendUrl + '/api/user-database-insert', payload).subscribe({
       next: (response) => {environment
         this.privateData = 'Data sent to backend';
-        console.log("response: ", response)
+        this.logger.info("response: ", response)
       },
-      error: (error) => console.error('Error sending user ID to backend', error)
+      error: (error) => this.logger.error('Error sending user ID to backend', error)
     });
   }
 }

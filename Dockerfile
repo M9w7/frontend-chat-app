@@ -1,35 +1,36 @@
-# Stufe 1: Baue die Angular App
+# Stage 1: Build the Angular App
 FROM node:alpine AS build
 
+# Set the working directory inside the container
 WORKDIR /usr/src/app
 
-# Kopiere package.json und package-lock.json
+# Copy package.json and package-lock.json to the working directory
 COPY package.json package-lock.json ./
 
-# Installiere Abhängigkeiten
+# Install dependencies
 RUN npm install
 
-# Installiere Angular CLI
+# Install Angular CLI globally
 RUN npm install -g @angular/cli
 
-# Kopiere alle Dateien
+# Copy all files from the current directory to the working directory
 COPY . .
 
-# Baue die App im Produktionsmodus
+# Build the app in production mode
 RUN ng build --configuration production
 
-# Stufe 2: Serviere die Angular App mit Nginx
+# Stage 2: Serve the Angular App with Nginx
 FROM nginx:alpine
 
-# Entferne die Standardkonfiguration und kopiere deine eigene Nginx-Konfiguration
+# Remove the default Nginx configuration and copy your custom Nginx configuration
 RUN rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d
 
-# Kopiere das Build-Output-Verzeichnis zu Nginx's HTML-Verzeichnis
+# Copy the build output directory to Nginx's HTML directory
 COPY --from=build /usr/src/app/dist/frontend/browser /usr/share/nginx/html
 
-# Öffne Port 4200
+# Expose port 4200
 EXPOSE 4200
 
-# Starte den Nginx Server
+# Start the Nginx server
 CMD ["nginx", "-g", "daemon off;"]
