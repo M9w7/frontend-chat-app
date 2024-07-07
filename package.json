@@ -6,8 +6,10 @@
     "start": "ng serve",
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "e2etest": "npx cypress open"
+    "test": "npx cypress open", 
+    "test:e2e": "npx cypress run --e2e",
+    "test:component": "npx cypress run --component"
+
   },
   "private": true,
   "dependencies": {
