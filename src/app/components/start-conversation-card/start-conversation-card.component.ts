@@ -7,6 +7,7 @@ import { UserActions } from "src/app/states/user/user.actions";
 import { UserState } from "src/app/states/user/user.state";
 import { Router } from "@angular/router";
 import { ChatState } from "src/app/states/chat/chat.state";
+import { CloseDeleteModal, CloseFavoritModal } from "src/app/states/component/component.action";
 
 @Component({
   selector: 'app-start-conversation-card', // Custom HTML tag for this component
@@ -50,13 +51,16 @@ export class StartConversationCardComponent {
     } else {
       selectedChat = chatIdTwo; // Use chatIdTwo if neither exists
     }
-
-		this.store.dispatch(new ChatActions.Select(selectedChat));
-
-		this.router.navigate(["/chat"]);
 	
     // Dispatch an action to select the chat
 		this.store.dispatch(new ChatActions.Select(selectedChat));
+
+    // Close all modals and to make sure nothing is blocking the view
+		this.store.dispatch(new CloseDeleteModal());
+		this.store.dispatch(new CloseFavoritModal());
+
+		// Navigate the user to the chat page
+		this.router.navigate(["/chat"]);
 
     // Navigate to the chat page
     this.router.navigate(['/chat']);

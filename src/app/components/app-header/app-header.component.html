@@ -39,15 +39,15 @@
 			</h1>
 
 			<!-- For the pages profile and friends add a placeholder, so that the heading is positioned in the middle -->
-			<div class="z-30" style="width: 48px"></div>
+			<div class="z-30 size-12"></div>
 		} @else if (Page == "chat") {
 			<!-- Show a solid white heading for a better readabillity. Display the name of the selected friend -->
-			<h1 class="font-small mx-2 truncate text-3xl font-bold text-onSurface lg:text-4xl">
+			<h1 class=" font-small mx-2 truncate text-3xl font-bold text-onSurface lg:text-4xl">
 				{{ (selectedFriend$ | async)?.username }}
 			</h1>
 
 			<!-- Show the friends Avatar -->
-			<div class="px-2.5">
+			<div class="">
 				<app-avatar [AvatarUrl]="avatarUrl" [UserName]="username" [Size]="'base'"></app-avatar>
 			</div>
 		}
