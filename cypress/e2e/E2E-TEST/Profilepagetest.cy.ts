@@ -32,7 +32,7 @@ describe('Login and Update Helper Text Tests', () => {
     cy.get('#helper-text').clear().type('Hallo, Test');
 
     // Finde den Button, der die Änderungen speichert und klicke darauf
-    cy.get('[ng-reflect--button-text="Save Changes"] > .font-normal').click();  
+    cy.get(':nth-child(2) > .inline-flex').click();  
 
     cy.wait(5000);
 
@@ -44,7 +44,8 @@ describe('Login and Update Helper Text Tests', () => {
     cy.get('#helper-text').clear().type('Happy Programming');  // Ersetze 'Ursprünglicher Hilfetext' durch den tatsächlichen ursprünglichen Hilfetext
 
     // Finde den Button, der die Änderungen speichert und klicke darauf
-    cy.get('[ng-reflect--button-text="Save Changes"] > .font-normal').click();
+    // cy.get('[ng-reflect--button-text="Save Changes"] > .font-normal').click();
+    cy.get(':nth-child(2) > .inline-flex').click();  
 
   });
 
