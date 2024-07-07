@@ -1,23 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { StartConversationCardComponent } from './start-conversation-card.component';
+import { StartConversationCardComponent } from "./start-conversation-card.component";
 
-describe('StartConversationCardComponent', () => {
-  let component: StartConversationCardComponent;
-  let fixture: ComponentFixture<StartConversationCardComponent>;
+describe("StartConversationCardComponent", () => {
+	let component: StartConversationCardComponent;
+	let fixture: ComponentFixture<StartConversationCardComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [StartConversationCardComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(StartConversationCardComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [StartConversationCardComponent],
+		}).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+		fixture = TestBed.createComponent(StartConversationCardComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
+
+	it("should create", () => {
+		expect(component).toBeTruthy();
+	});
 });

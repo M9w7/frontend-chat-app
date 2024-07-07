@@ -2,25 +2,19 @@
 <!-- If Variant === danger: Display a red button with white textn on hover it gets darker -->
 <!-- If Variant === confirm: Display blue button with white text, on hover it gets darker -->
 @if (Variant === "cancel") {
-  <button type="button"
-    class=" font-normal rounded-xl inline-flex items-center justify-center text-center focus:z-10 text-nowrap transition-colors duration-100 border-2 border-color-3 text-color-3 hover:bg-color-3/40 hover:text-color-1"
-    [class]="size">
-    {{ ButtonText }}
-  </button>
-}
-
-@else if (Variant === "danger") {
-  <button type="button"
-  class=" font-normal rounded-xl inline-flex items-center justify-center text-center focus:z-10 text-nowrap  transition-colors duration-100 border-2 border-error-3 text-white bg-error-3 hover:bg-error-3/80"
-  [class]="size">
-  {{ ButtonText }}
-</button>
-}
-
-@else if (Variant === "confirm") {
-  <button type="button"
-  class=" font-normal rounded-xl inline-flex items-center justify-center text-center focus:z-10 text-nowrap transition-colors duration-100 border-2 border-primary-3 text-white bg-primary-3 hover:bg-primary-3/80"
-  [class]="size">
-  {{ ButtonText }}
-</button>
+	<button
+		type="button"
+		class="inline-flex items-center justify-center text-nowrap rounded-xl border-2 border-color-3 text-center font-normal text-color-3 transition-colors duration-100 hover:bg-color-3/40 hover:text-color-1 focus:z-10"
+		[class]="size"
+	>
+		{{ ButtonText }}
+	</button>
+} @else if (Variant === "danger") {
+	<button type="button" class="inline-flex items-center justify-center text-nowrap rounded-xl border-2 border-error-3 bg-error-3 text-center font-normal text-white transition-colors duration-100 hover:bg-error-3/80 focus:z-10" [class]="size">
+		{{ ButtonText }}
+	</button>
+} @else if (Variant === "confirm") {
+	<button type="button" class="inline-flex items-center justify-center text-nowrap rounded-xl border-2 border-primary-3 bg-primary-3 text-center font-normal text-white transition-colors duration-100 hover:bg-primary-3/80 focus:z-10" [class]="size">
+		{{ ButtonText }}
+	</button>
 }

@@ -1,27 +1,33 @@
-<li class="chat-list-element py-3 sm:py-6 cursor-pointer hover:show-svg">
-    <div class="flex items-center">
-        <div class="flex-shrink-0">
-            <app-avatar [AvatarUrl]="chat.friend?.avatar" [UserName]="chat.friend?.username" [Size]="'small'"></app-avatar>            
-        </div>
-        <div class="flex-1 min-w-0 ms-4">
-            <h3 class="text-base lg:text-lg font-medium text-onSurface truncate pr-4">
-                {{ chat.friend?.username }}
-            </h3>
-            <p class="text-sm lg:text-base font-medium text-color-3 truncate pr-4">
-                {{ chat.lastMessage?.content }}
-            </p>
-        </div>
-        <div class="flex flex-col self-start text-sm lg:text-base font-normal text-color-3 items-end">
-            @if (chat.lastMessage) {
-                {{ displayDate(chat.lastMessage.timestamp) }}
-            }
-            <button class="context-menu mt-2 text-color-2 hover:text-primary-1 block" (click)="showDeleteModal($event, chat)">
-                <div class="max-w-12 max-h-4 hover:rounded-full hover:bg-primary-3/50 flex justify-center items-center">
-                    <svg class="w-9 h-8 hidden-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 12h.01m6 0h.01m5.99 0h.01"/>
-                    </svg>
-                </div>
-            </button>
-        </div>
-    </div>
+<!-- Component for displaying a chat with an avatar, user information and the last message -->
+<li class="chat-list-element hover:show-svg cursor-pointer py-3 sm:py-6">
+	<div class="flex items-center">
+		<!-- Displaying the avatar component on the left side -->
+		<div class="flex-shrink-0">
+			<app-avatar [AvatarUrl]="chat.friend?.avatar" [UserName]="chat.friend?.username" [Size]="'small'"></app-avatar>
+		</div>
+		<div class="ms-4 min-w-0 flex-1">
+			<!-- Displaying the username abvove the last message frmo the chat -->
+			<h3 class="truncate pr-4 text-base font-medium text-onSurface lg:text-lg">
+				{{ chat.friend?.username }}
+			</h3>
+			<!-- The last received or sent message -->
+			<p class="truncate pr-4 text-sm font-medium text-color-3 lg:text-base">
+				{{ chat.lastMessage?.content }}
+			</p>
+		</div>
+		<!-- If we have a message in our chat object, then display the date when it was sent or received -->
+		<div class="flex flex-col items-end self-start text-sm font-normal text-color-3 lg:text-base">
+			@if (chat.lastMessage) {
+				{{ displayDate(chat.lastMessage.timestamp) }}
+			}
+			<!-- A button with 3 points, for openinng the deletion modal -->
+			<button class="context-menu mt-2 block text-color-2 hover:text-primary-1" (click)="showDeleteModal($event, chat)">
+				<div class="flex max-h-4 max-w-12 items-center justify-center hover:rounded-full hover:bg-primary-3/50">
+					<svg class="hidden-svg h-8 w-9" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+						<path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 12h.01m6 0h.01m5.99 0h.01" />
+					</svg>
+				</div>
+			</button>
+		</div>
+	</div>
 </li>

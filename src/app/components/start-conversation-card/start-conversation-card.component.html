@@ -1,14 +1,21 @@
+<!-- Card for starting a conversation, styled with rounded corners and shadows -->
 <div class="mb-4 w-full mx-auto bg-color-4/80 rounded-full shadow flex justify-between items-center p-4 sm:p-3 lg:p-4">
+    <!-- Avatar for small screens, hidden on medium and larger screens -->
   <div class="flex-shrink-0 mr-4 md:hidden">
     <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'base'"></app-avatar>
   </div>
+    <!-- Avatar for medium and larger screens, hidden on small screens -->
   <div class="flex-shrink-0 mr-4 hidden md:block">
     <app-avatar [AvatarUrl]="friend.avatar" [UserName]="friend.username"[Size]="'medium'"></app-avatar>
   </div>
+    <!-- User information section with username and status -->
   <div class="flex flex-col flex-grow items-center">
+        <!-- Username with text overflow handling -->
     <h5 class="flex-grow text-ellipsis text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 mb-1 text-base lg:text-lg font-medium text-primary-2 dark:text-white">{{ friend.username }}</h5>    
+        <!-- User status with text overflow handling -->
     <span class="text-nowrap overflow-hidden max-w-32 sm:max-w-40 md:max-w-64 text-sm lg:text-base font-medium text-primary-1 dark:text-gray-400">{{ friend.status }}</span>
   </div>
+    <!-- Button to start a new conversation -->
   <div class="ml-4">
     <button type="button" (click)="startConversation()"
       class="py-2 px-8 sm:py-3 sm:px-10 lg:py-4 lg:px-12 text-xl sm:text-2xl lg:text-3xl font-large text-white focus:outline-none border-2 border-primary-3 rounded-full hover:bg-primary-3 hover:text-white-500 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"

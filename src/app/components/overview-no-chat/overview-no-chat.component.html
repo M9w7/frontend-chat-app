@@ -1,24 +1,23 @@
-<div class="relative p-4 w-full max-w-md" [class]="{'hidden': hideForm}">
-    <div class="relative bg-surface rounded-xl">
-        <div class="p-6 md:p-5 text-center flex flex-col h-full">
-            <h3 class="mb-5 text-lg font-normal text-onSurface">No Chats found</h3>
-              <svg class="mx-auto mb-4 w-12 h-12 text-color-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17h6l3 3v-3h2V9h-2M4 4h11v8H9l-3 3v-3H4V4Z"/>
-              </svg>
-              
-              
-            <p class="mb-2 text-base font-normal text-color-3 dark:text-gray-400">
-                You don't have any chats yet. 
-            </p>
-            <p class="mb-5 text-base font-normal text-color-3 dark:text-gray-400">
-                Follow this link and search for friends by their username or email address.
-            </p>
-            <button type="button" (click)="navigateToFriends()" class="min-w-24 text-white bg-primary-3 hover:bg-primary-3/80 font-medium rounded-xl text-base inline-flex items-center px-5 py-2.5 text-center justify-center">
-                Search for a new chat
-                <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
-                </svg>
-            </button>
-        </div>
-    </div>
-</div> 
+<!-- HideForm here defines if the form is hidden or not -->
+<!-- For a more detailed explanation look into .ts -->
+<div class="relative w-full max-w-md p-4" [class]="{ hidden: hideForm }">
+	<div class="relative rounded-xl bg-surface">
+		<div class="flex h-full flex-col p-6 text-center md:p-5">
+			<h3 class="mb-5 text-lg font-normal text-onSurface">No Chats found</h3>
+			<svg class="mx-auto mb-4 h-12 w-12 text-color-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+				<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17h6l3 3v-3h2V9h-2M4 4h11v8H9l-3 3v-3H4V4Z" />
+			</svg>
+
+			<p class="mb-2 text-base font-normal text-color-3 dark:text-gray-400">You don't have any chats yet.</p>
+			<p class="mb-5 text-base font-normal text-color-3 dark:text-gray-400">Follow this link and search for friends by their username or email address.</p>
+
+			<!-- This button is linked to the search, so the user is encouraged to directly go to the search page -->
+			<button type="button" (click)="navigateToFriends()" class="inline-flex min-w-24 items-center justify-center rounded-xl bg-primary-3 px-5 py-2.5 text-center text-base font-medium text-white hover:bg-primary-3/80">
+				Search for a new chat
+				<svg class="ms-2 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+					<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9" />
+				</svg>
+			</button>
+		</div>
+	</div>
+</div>
