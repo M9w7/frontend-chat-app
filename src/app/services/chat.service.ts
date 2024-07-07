@@ -41,6 +41,7 @@ export class ChatService {
 			return await response.json();
 		} catch (error) {
 			this.logger.error("An unexpected error occurred:", error);	
+			this.store.dispatch(new ShowToast("Failed to fetch Chats", "error"));
 			return []
 		}
 	}
@@ -73,6 +74,7 @@ export class ChatService {
 			return await response.json();
 		} catch (error) {
 			this.logger.error("An unexpected error occurred:", error);
+			this.store.dispatch(new ShowToast("Failed to fetch Chats", "error"));
 			return []
 		}
 	}

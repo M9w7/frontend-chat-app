@@ -1,4 +1,4 @@
-<div [hidden]="hideToast" class="fixed top-0 right-0 z-40 max-h-60 overflow-auto bg-background/80 px-8 py-4">
+<div [hidden]="hideToast" class="fixed top-0 right-0 z-40 max-h-72 overflow-auto bg-background/80 px-8 py-4">
 	@for (toast of toasts$ | async; track toast; let i = $index) {
 		@if (toast.type === "error") {
 			<app-toast-error class="mb-2" [hidden]="hideToast" [errorMessage]="toast.message"></app-toast-error>

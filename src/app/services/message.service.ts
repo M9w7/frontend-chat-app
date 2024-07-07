@@ -38,6 +38,7 @@ export class MessageService {
 			return await response.json();
 		} catch (error) {
 			this.logger.error("An unexpected error occurred:", error);	
+			this.store.dispatch(new ShowToast("Failed to fetch Messages", "error"));
 			return []
 		}
 	}
