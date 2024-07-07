@@ -25,4 +25,9 @@ export namespace MessageActions {
 	export class Success {
 		static readonly type = "[Message] Success";
 	}
+
+	export class Error {
+		static readonly type = "[Message] Error";
+		constructor(public payload: string, public context?: any) {}
+	}
 }

@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { State, Action, StateContext, Selector, Store } from "@ngxs/store";
-import { FavoriteActions, UserActions, SearchActions } from "./user.actions"; // Hier importieren
+import { FavoriteActions, UserActions, SearchActions } from "./user.actions"; 
 import { Friend, User } from "src/app/models/user.model";
 import { UserService } from "src/app/services/user.service";
 import _ from "lodash";
@@ -8,6 +8,8 @@ import { catchError, of, skip, switchMap, tap } from "rxjs";
 import { AuthService } from "@auth0/auth0-angular";
 import { HttpResponse } from "@angular/common/http";
 import { ShowToast } from "../component/component.action";
+import { throwError } from 'rxjs';
+
 
 export type UserStateModel = {
 	myUser: User;
@@ -166,7 +168,7 @@ export class UserState {
 			catchError((error) => {
 				console.error("Failed to update user", error);
 				this.store.dispatch(new ShowToast("Failed to update user", "error"));
-				return of(null); // Return observable to continue flow
+				return throwError(error);
 			}),
 		);
 	}

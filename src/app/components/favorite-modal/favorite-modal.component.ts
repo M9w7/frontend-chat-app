@@ -54,10 +54,8 @@ export class FavoriteModalComponent {
 				this.store.dispatch(new CloseFavoritModal());
 			},
 			onShow: () => {
-				console.log("modal is shown");
 			},
 			onToggle: () => {
-				console.log("modal has been toggled");
 			},
 		};
 

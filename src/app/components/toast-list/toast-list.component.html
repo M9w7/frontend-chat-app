@@ -1,10 +1,10 @@
-<div class="absolute right-2 top-2 z-40">
+<div [hidden]="hideToast" class="fixed top-0 right-0 z-40 max-h-60 overflow-auto bg-background/80 px-8 py-4">
 	@for (toast of toasts$ | async; track toast; let i = $index) {
 		@if (toast.type === "error") {
-			<app-toast-error class="mb-2" [hidden]="!showToast" [errorMessage]="toast.message"></app-toast-error>
+			<app-toast-error class="mb-2" [hidden]="hideToast" [errorMessage]="toast.message"></app-toast-error>
 		}
 		@if (toast.type === "success") {
-			<app-toast-success class="mb-2" [hidden]="!showToast" [successMessage]="toast.message"></app-toast-success>
+			<app-toast-success class="mb-2" [hidden]="hideToast" [successMessage]="toast.message"></app-toast-success>
 		}
 	}
 </div>
