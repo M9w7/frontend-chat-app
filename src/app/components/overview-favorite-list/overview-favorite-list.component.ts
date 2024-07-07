@@ -12,7 +12,7 @@ import { Subject } from "rxjs";
 import { Store } from "@ngxs/store";
 import { UserState } from "src/app/states/user/user.state";
 import { FavoriteActions, UserActions } from "src/app/states/user/user.actions";
-import { ShowToast } from "src/app/states/component/component.action";
+import { CloseDeleteModal, CloseFavoritModal, ShowToast } from "src/app/states/component/component.action";
 import { ChatActions } from "src/app/states/chat/chat.actions";
 import { ChatState } from "src/app/states/chat/chat.state";
 
@@ -140,6 +140,12 @@ export class OverviewFavoriteListComponent {
 
 		// Finally select the chat and navigate the user to the conversation page
 		this.store.dispatch(new ChatActions.Select(chatId));
+
+		// Close all modals and to make sure nothing is blocking the view
+		this.store.dispatch(new CloseDeleteModal());
+		this.store.dispatch(new CloseFavoritModal());
+
+		// Navigate the user to the chat page
 		this.router.navigate(["/chat"]);
 	}
 }

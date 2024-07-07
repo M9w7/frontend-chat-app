@@ -3,7 +3,7 @@
   <div class="min-h-screen mx-auto bg-background gap-4 px-4 h-sm:gap-2 h-sm:px-2">
     
     <!-- App header component with 'friends' page and 'Profile' title -->
-    <app-app-header [Page]="'friends'" [Title]="'Profile'"></app-app-header>
+    <app-app-header class="fixed top-0 left-0 right-0 bg-background z-20" [Page]="'friends'" [Title]="'Profile'"></app-app-header>
     <!-- Success toast notification component, hidden when showSuccessToast is false -->
     <app-toast-success [hidden]="!showSuccessToast" class="fixed top-5 right-5 z-40"></app-toast-success>
     <!-- Error toast notification component, hidden when showErrorToast is false, displaying errorMessage -->
